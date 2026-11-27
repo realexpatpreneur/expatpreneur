@@ -143,6 +143,8 @@ export async function saveCircle(
     name: String(formData.get("name") ?? "").trim(),
     whatsapp_url: String(formData.get("whatsapp_url") ?? "").trim() || null,
     status: String(formData.get("status") ?? "preparing"),
+    // The banner (0088). Empty clears it.
+    cover_url: String(formData.get("cover_url") ?? "").trim() || null,
   };
 
   if (!row.name) return { error: "A Circle needs a name." };

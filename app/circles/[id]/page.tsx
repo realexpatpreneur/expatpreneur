@@ -1,3 +1,4 @@
+import { bannerStyle } from "@/lib/banner";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +20,7 @@ export default async function CirclePage({
 
   const { data: circle } = await supabase
     .from("circles")
-    .select("id, name, village_id, capacity, status, host_id")
+    .select("id, name, village_id, capacity, status, host_id, cover_url")
     .eq("id", id)
     .maybeSingle();
 
@@ -83,7 +84,7 @@ export default async function CirclePage({
         <span>{circle.name}</span>
       </nav>
 
-      <header className="m-chead">
+      <header className="m-chead" style={bannerStyle(circle.cover_url, { minHeight: circle.cover_url ? 260 : undefined })}>
         <div>
           <span className="m-kind" style={{ color: "#A8DCD1" }}>
             {mine ? "Your home base" : `${village?.name ?? "This"} Village`}

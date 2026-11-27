@@ -1,3 +1,4 @@
+import { bannerStyle } from "@/lib/banner";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
@@ -22,7 +23,7 @@ export default async function VillageCirclesPage() {
 
   const ids = (circles ?? []).map((c) => c.circle_id);
   const { data: rows } = ids.length
-    ? await supabase.from("circles").select("id, status, host_id").in("id", ids)
+    ? await supabase.from("circles").select("id, status, host_id, cover_url").in("id", ids)
     : { data: [] };
   const hostIds = (rows ?? []).map((r) => r.host_id).filter(Boolean) as string[];
   const { data: hosts } = hostIds.length
@@ -51,7 +52,10 @@ export default async function VillageCirclesPage() {
               href={`/circles/${c.circle_id}`}
               key={c.circle_id}
             >
-              <span className={`ctile ct-${TONES[i % TONES.length]}`}>
+              <span
+                className={`ctile ct-${TONES[i % TONES.length]}`}
+                style={bannerStyle(row?.cover_url, row?.cover_url ? { height: 140 } : undefined)}
+              >
                 <b>{c.name}</b>
                 <span>
                   {c.members ? `${c.members} members` : "Opening soon"}

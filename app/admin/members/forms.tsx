@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Uploader } from "@/components/uploader";
 import {
   updateMember,
   saveCircle,
@@ -119,6 +120,7 @@ export function CircleForm({
     whatsapp_url: string | null;
     status: string;
     village_id: string;
+    cover_url?: string | null;
   };
 }) {
   const [state, action, pending] = useActionState<MemberAdminState, FormData>(
@@ -149,6 +151,16 @@ export function CircleForm({
           </select>
         </label>
       )}
+
+      <div className="field">
+        <Uploader
+          name="cover_url"
+          folder="circles"
+          label="Banner image"
+          hint="Across the top of the Circle page and on its card. A wide photo works best."
+          current={circle?.cover_url ?? null}
+        />
+      </div>
 
       <label className="field">
         <span>WhatsApp group link</span>

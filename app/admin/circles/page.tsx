@@ -1,3 +1,4 @@
+import { bannerStyle } from "@/lib/banner";
 import { PageHead } from "@/components/workspace-shell";
 import { Cap, Flag } from "@/components/admin-bits";
 import { createClient } from "@/lib/supabase/server";
@@ -58,7 +59,10 @@ export default async function AdminCirclesPage({
                   className={`circlecard has-cover ${full ? "full" : ""}`}
                   key={circle.id}
                 >
-                  <span className={`ctile ct-${TONES[i % TONES.length]}`}>
+                  <span
+                    className={`ctile ct-${TONES[i % TONES.length]}`}
+                    style={bannerStyle(circle.cover_url, circle.cover_url ? { height: 140 } : undefined)}
+                  >
                     <b>{circle.name}</b>
                     <span>{counts.members} members</span>
                   </span>
