@@ -8,7 +8,7 @@ export function bannerStyle(url: string | null | undefined, extra?: CSSPropertie
   if (!clean) return extra;
   return {
     ...extra,
-    backgroundImage: `linear-gradient(180deg, rgba(15,20,25,.15) 0%, rgba(15,20,25,.8) 100%), url('${clean}')`,
+    backgroundImage: `linear-gradient(180deg, rgba(15,20,25,0) 35%, rgba(15,20,25,.62) 100%), url('${clean}')`,
     backgroundSize: "cover",
     backgroundPosition: "center",
     color: "#FFFFFF",
@@ -21,7 +21,6 @@ export function bannerStyle(url: string | null | undefined, extra?: CSSPropertie
 const DEFAULT_BANNERS = [
   "/brand/members.jpg",
   "/brand/invite.jpg",
-  "/brand/table.jpg",
   "/brand/cafe.jpg",
 ];
 
