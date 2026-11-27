@@ -14,3 +14,20 @@ export function bannerStyle(url: string | null | undefined, extra?: CSSPropertie
     color: "#FFFFFF",
   };
 }
+
+// The photograph a Circle shows until its admins upload their own. One of
+// the site's pictures of members, chosen from the Circle's id so the same
+// Circle always gets the same one and neighbours tend to differ.
+const DEFAULT_BANNERS = [
+  "/brand/members.jpg",
+  "/brand/invite.jpg",
+  "/brand/table.jpg",
+  "/brand/cafe.jpg",
+];
+
+export function circleBanner(id: string, uploaded: string | null | undefined): string {
+  if (uploaded && uploaded.trim()) return uploaded;
+  let n = 0;
+  for (const ch of id) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return DEFAULT_BANNERS[n % DEFAULT_BANNERS.length];
+}

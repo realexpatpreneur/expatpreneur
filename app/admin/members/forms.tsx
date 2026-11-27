@@ -157,7 +157,7 @@ export function CircleForm({
           name="cover_url"
           folder="circles"
           label="Banner image"
-          hint="Across the top of the Circle page and on its card. A wide photo works best."
+          hint="Across the top of the Circle page and on its card. A wide photo works best. Until one is added, the Circle shows one of the site's photos of members."
           current={circle?.cover_url ?? null}
         />
       </div>

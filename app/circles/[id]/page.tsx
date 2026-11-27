@@ -1,4 +1,4 @@
-import { bannerStyle } from "@/lib/banner";
+import { bannerStyle, circleBanner } from "@/lib/banner";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -84,7 +84,7 @@ export default async function CirclePage({
         <span>{circle.name}</span>
       </nav>
 
-      <header className="m-chead" style={bannerStyle(circle.cover_url, { minHeight: circle.cover_url ? 260 : undefined })}>
+      <header className="m-chead" style={bannerStyle(circleBanner(circle.id, circle.cover_url), { minHeight: 260 })}>
         <div>
           <span className="m-kind" style={{ color: "#A8DCD1" }}>
             {mine ? "Your home base" : `${village?.name ?? "This"} Village`}

@@ -1,4 +1,4 @@
-import { bannerStyle } from "@/lib/banner";
+import { bannerStyle, circleBanner } from "@/lib/banner";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
@@ -54,7 +54,7 @@ export default async function VillageCirclesPage() {
             >
               <span
                 className={`ctile ct-${TONES[i % TONES.length]}`}
-                style={bannerStyle(row?.cover_url, row?.cover_url ? { height: 140 } : undefined)}
+                style={bannerStyle(circleBanner(c.circle_id, row?.cover_url), { height: 140 })}
               >
                 <b>{c.name}</b>
                 <span>
