@@ -102,9 +102,7 @@ export default async function AdminReportsPage() {
           <div className="panel panel-wash" style={{ marginTop: 20 }}>
             <h3>When to send one up</h3>
             <p className="muted small" style={{ marginTop: 8 }}>
-              Anything involving safety, money, or a member you would have to
-              remove. A Village should not be deciding those on its own, and
-              the Global team has the record and the authority.
+              Safety, money, or anything that could mean removing a member.
             </p>
           </div>
         </section>

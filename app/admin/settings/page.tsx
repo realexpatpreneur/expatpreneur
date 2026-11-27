@@ -70,8 +70,7 @@ export default async function VillageSettingsPage() {
           <Crumbs trail={[["The Local Admin workspace", "/admin/members"], ["Village settings"]]} />
           <h1>Village settings</h1>
           <p className="lead">
-            Settings a Local Admin can change. Anything touching brand, money
-            or membership rules is a Global decision.
+            Brand, money and membership rules sit with the Global team.
           </p>
         </section>
 

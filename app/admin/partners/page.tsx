@@ -27,8 +27,7 @@ export default async function AdminPartnersPage({
           <Crumbs trail={[["Events", "/admin/events"], ["Partnered events"]]} />
           <h1>Partnered events</h1>
           <p className="lead">
-            A sponsor paying for an event, or putting their name on one.
-            Global approves these before anything is agreed.
+            Sponsored and co-branded events. Global approves them.
           </p>
           {done ? (
             <div className="flag ok">
@@ -75,8 +74,7 @@ export default async function AdminPartnersPage({
               <div className="panel panel-wash">
                 <h3>The usual conditions</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
-                  No member data is shared with the partner, and no sales
-                  pitch at the table. Global can add others.
+                  No member data is shared with partners.
                 </p>
               </div>
             </div>

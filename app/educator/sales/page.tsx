@@ -117,9 +117,7 @@ export default async function SalesPage() {
                 <div className="panel">
                   <h3>Refunds asked for</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    The Global team decides these, since the money went
-                    through the platform. You see them so nothing happens
-                    behind your back.
+                    The Global team decides refunds.
                   </p>
                   <div className="divide" style={{ marginTop: 12 }}>
                     {(refunds ?? []).map((request) => (

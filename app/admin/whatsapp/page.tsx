@@ -174,17 +174,13 @@ export default async function WhatsappTasksPage() {
         <div className="panel panel-wash">
           <h3 style={{ fontSize: 14 }}>How this is meant to go</h3>
           <p className="muted small" style={{ marginTop: 8 }}>
-            Open the group, add the number, come back and tick it off. The
-            member has been told in the platform which Circle they are in.
+            Add the number in WhatsApp, then tick it off here.
             {emailReady
-              ? " They have had the same by email, so nobody is waiting in silence while you work through this."
-              : " Email is not connected yet, so that notification is the only thing they have had. Somebody who does not open the platform is waiting in silence until you get to them."}
+              ? " They were told by email too."
+              : " Email is not connected, so they only know from the platform."}
           </p>
           <p className="muted small" style={{ marginTop: 8 }}>
-            WhatsApp does not let any platform add somebody to a group, ours
-            included. Anything claiming otherwise is either using an
-            unofficial tool that gets numbers banned, or the Business API,
-            which is a different thing and a paid one.
+            WhatsApp does not let any platform add people to a group.
           </p>
         </div>
       </section>

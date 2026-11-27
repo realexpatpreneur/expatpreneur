@@ -24,8 +24,7 @@ export default async function AdminMediaPage({
       <section className="sec">
         <h1>Watch and Listen</h1>
         <p className="lead">
-          Videos, podcast episodes and articles. Published pieces appear on the
-          public site unless they are kept for members.
+          Videos, podcasts and articles.
         </p>
         {done ? <div className="flag ok">Saved.</div> : null}
         {!admin.isGlobal ? (

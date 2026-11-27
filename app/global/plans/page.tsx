@@ -39,8 +39,7 @@ export default async function PlansPage() {
           <Crumbs trail={[["The Global team", "/global"], ["Plans"]]} />
           <h1>Plans and benefits</h1>
           <p className="lead">
-            What each plan is called and what it says it gives you, and below
-            it the rates each Village charges.
+            Plan names, what they give, and the rate in each Village.
           </p>
         </section>
 
@@ -76,8 +75,7 @@ export default async function PlansPage() {
           {(rates ?? []).length === 0 ? (
             <div className="panel panel-wash">
               <p className="muted small" style={{ margin: 0 }}>
-                No Village has a rate yet, so the membership page has nothing
-                to show and the checkout cannot open.
+                No Village has a rate yet.
               </p>
             </div>
           ) : null}
@@ -87,9 +85,7 @@ export default async function PlansPage() {
           <div className="panel panel-wash">
             <h3>Changing a rate</h3>
             <p className="muted small" style={{ marginTop: 8 }}>
-              The checkout builds its charge from these figures at the moment
-              somebody pays, so there is nothing to make in Stripe. Members
-              who already pay keep the rate they joined on until they cancel.
+              Members keep the rate they joined on.
             </p>
           </div>
         </section>

@@ -154,8 +154,7 @@ export default async function VillageMixPage() {
 
           <div className="panel panel-wash">
             <p className="small muted">
-              Keep this rule internal. It never appears on the website, in
-              emails or in member documents.
+              Internal only.
             </p>
           </div>
         </div>

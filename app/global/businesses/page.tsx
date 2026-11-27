@@ -32,8 +32,7 @@ export default async function GlobalBusinessesPage() {
           <Crumbs trail={[["The Global team", "/global"], ["Business listings"]]} />
           <h1>Business listings</h1>
           <p className="lead">
-            Listings and offers across the network, and a way to take down
-            one that breaks the rules.
+            Listings across the network.
           </p>
         </section>
 

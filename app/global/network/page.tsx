@@ -172,9 +172,7 @@ export default async function NetworkIntelligencePage() {
               <div className="panel panel-wash">
                 <h3>What this is not</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
-                  Every figure here comes from what members posted and
-                  answered. Nothing is inferred from what they read, and
-                  nothing here identifies who looked at whom.
+                  Built from posts and answers only.
                 </p>
               </div>
             </div>

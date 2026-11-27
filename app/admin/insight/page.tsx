@@ -115,8 +115,7 @@ export default async function VillageInsightPage() {
             <div className="panel">
               <h3>Does asking here work?</h3>
               <p className="muted small" style={{ marginTop: 8 }}>
-                The one number that says whether a Village is alive. A post
-                that goes unanswered is what makes people stop posting.
+                The clearest sign a Village is alive.
               </p>
               <dl className="kv">
                 <dt>Posts</dt>
@@ -153,9 +152,7 @@ export default async function VillageInsightPage() {
                 </dd>
               </dl>
               <p className="muted small">
-                Registering is easy. Turning up is the test. If checking in is
-                not being done at the door, this number will read low whatever
-                the room looked like.
+                Low if nobody checks people in at the door.
               </p>
             </div>
 
@@ -217,9 +214,7 @@ export default async function VillageInsightPage() {
             <div className="panel panel-wash">
               <h3>What these numbers cannot tell you</h3>
               <p className="muted small" style={{ marginTop: 8 }}>
-                Whether people like each other. Whether the last dinner was any
-                good. Whether someone is about to leave. For that, look at
-                Care and speak to people.
+                For how people feel, look at Care and talk to them.
               </p>
             </div>
           </div>

@@ -63,9 +63,7 @@ export default async function WordingPage() {
         <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
           <Ic name="info" />
           <p className="muted small" style={{ margin: 0 }}>
-            This changes wording, not layout. Whole pages made of prose,
-            such as How it works, Membership and the legal pages, are
-            edited under Pages instead.
+            Wording only. Prose pages are edited under Pages.
           </p>
         </div>
       </div>

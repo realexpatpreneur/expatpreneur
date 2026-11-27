@@ -129,9 +129,7 @@ export default async function PayoutsPage() {
               <div className="panel panel-wash">
                 <h3>How it is paid</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
-                  By bank transfer, monthly, arranged by the Global team. A
-                  refunded sale comes off before the next payout, so the
-                  figure here is what is genuinely yours.
+                  Monthly, by bank transfer. Refunds come off first.
                 </p>
               </div>
             </div>

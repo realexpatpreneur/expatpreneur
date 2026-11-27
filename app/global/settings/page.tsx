@@ -109,10 +109,7 @@ export default async function SystemSettingsPage({
                 <div className="panel panel-wash">
                   <h3>What the chips mean</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    Email, payments and live rooms say Connected when their
-                    keys are set in the hosting, so nobody can mark them
-                    connected by typing it. The rest are notes, because
-                    nothing on the platform reads them yet.
+                    Connected means the key is set in hosting.
                   </p>
                 </div>
               </>
@@ -124,9 +121,7 @@ export default async function SystemSettingsPage({
                 <div className="panel">
                   <h3>The record</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    Every decision a leader makes is recorded: memberships,
-                    roles, moderation, applications approved, waitlisted or
-                    declined, and anything called off.
+                    Every leader decision is recorded.
                   </p>
                   <Link className="btn btn-ghost" href="/global/audit">
                     Audit log

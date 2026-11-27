@@ -140,8 +140,7 @@ export default async function LeadPage({
         <div className="flag ok" style={{ marginBottom: 16 }}>
           <Ic name="shield" />
           <span>
-            You see what you lead and nothing else. Applications, the Village
-            mix and other Circles stay with the Local Admins.
+            You see only what you lead.
           </span>
         </div>
 
@@ -183,8 +182,7 @@ export default async function LeadPage({
                 <div className="panel">
                   <h3>Your Circle</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    Knowing who has gone quiet is most of the job. A message
-                    from you lands better than anything the platform sends.
+                    A message from you beats any reminder.
                   </p>
                   <div className="divide" style={{ marginTop: 12 }}>
                     {(circleMembers ?? []).map((person) => (
@@ -255,9 +253,7 @@ export default async function LeadPage({
               <div className="panel panel-wash">
                 <h3>What the role is</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
-                  Turning up, noticing who has gone quiet, and making
-                  introductions. It is reviewed once a year, and stepping down
-                  is normal rather than a failure.
+                  Turn up, notice who has gone quiet, make introductions.
                 </p>
               </div>
             </div>

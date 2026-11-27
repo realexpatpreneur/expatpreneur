@@ -44,8 +44,7 @@ export default async function AdminLivePage({
       <section className="sec">
         <h1>Live rooms</h1>
         <p className="lead">
-          Roundtables, clinics and Circle calls. Who runs them, who can come
-          in, and who turned up.
+          Roundtables, clinics and Circle calls.
         </p>
         {done ? <div className="flag ok">Saved.</div> : null}
         <p>

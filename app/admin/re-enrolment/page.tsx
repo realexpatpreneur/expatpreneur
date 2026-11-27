@@ -202,10 +202,7 @@ export default async function ReEnrolmentPage({
           <div className="panel panel-wash">
             <h3 style={{ fontSize: 14 }}>After the deadline</h3>
             <p className="muted small" style={{ marginTop: 8 }}>
-              People who did not re-enrol become tasks to remove from the
-              WhatsApp group. Nobody is removed automatically, because the
-              last thing you want is a machine cutting off a member who was
-              simply on holiday.
+              Anyone who did not re-enrol becomes a task to remove from WhatsApp. Nobody is removed automatically.
             </p>
             {villageId ? <CloseOutButton villageId={villageId} /> : null}
           </div>
@@ -235,10 +232,7 @@ export default async function ReEnrolmentPage({
           <div className="panel panel-wash">
             <h3 style={{ fontSize: 14 }}>How the link works</h3>
             <p className="muted small" style={{ marginTop: 8 }}>
-              Each person has their own address. Send it by WhatsApp or email.
-              It opens a page with their details already filled in, where they
-              confirm, set a password and keep their founding member badge, or
-              say it is not for them.
+              Each person gets their own link to confirm their details.
             </p>
           </div>
         </div>

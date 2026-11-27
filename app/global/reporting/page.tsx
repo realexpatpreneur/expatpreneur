@@ -221,9 +221,7 @@ export default async function GlobalReportingPage() {
             <div className="panel panel-wash">
               <h3>Reading these</h3>
               <p className="muted small" style={{ marginTop: 8 }}>
-                The share of asks answered is the one worth watching. A Village
-                where posts go unanswered will lose people months before the
-                membership numbers show it.
+                Watch the share of asks answered.
               </p>
             </div>
           </div>

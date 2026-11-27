@@ -73,9 +73,7 @@ export default async function GlobalRequestsPage() {
           <Crumbs trail={[["The Global team", "/global"], ["Requests"]]} />
           <h1>Requests</h1>
           <p className="lead">
-            Messages from the contact page, Pods members want to start, and
-            members asking about their own data. All three have somebody
-            waiting at the other end.
+            Contact messages, Pod proposals and data requests.
           </p>
         </section>
 
@@ -180,11 +178,7 @@ export default async function GlobalRequestsPage() {
                     </p>
                   ) : null}
                   <p className="muted small">
-                    This records your decision and tells the member it was
-                    looked at. It does not export or delete anything: a copy
-                    is put together by hand and sent to that address, and a
-                    removal is carried out by hand too. Nothing here touches
-                    the profile, the posts or the messages.
+                    This records your decision. Copies and removals are done by hand.
                   </p>
                   <DataDecision id={request.id} />
                 </div>

@@ -75,8 +75,7 @@ export default async function AnnouncementsPage({
             <div className="panel panel-wash">
               <h3>A word on frequency</h3>
               <p className="muted small" style={{ marginTop: 8 }}>
-                One a week at most. Everything else belongs in Ask and Offer or
-                in the WhatsApp group.
+                One a week at most.
               </p>
             </div>
           </div>

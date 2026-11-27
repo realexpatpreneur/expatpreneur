@@ -72,8 +72,7 @@ export default async function MemberCarePage({
       <section className="sec">
         <h1>Member care</h1>
         <p className="lead">
-          Who is finding their feet, who has gone quiet, and who is due to be
-          asked about another year.
+          Who is settling in, who has gone quiet, and who is up for renewal.
         </p>
         {asked ? (
           <div className="flag ok">
@@ -103,8 +102,7 @@ export default async function MemberCarePage({
       <section className="sec">
         <h2>Gone quiet</h2>
         <p className="muted small">
-          Nothing posted, nothing answered, nothing attended. A message from a
-          person beats any reminder the platform can send.
+          No posts, answers or events. A personal message works best.
         </p>
         {quiet.length === 0 ? (
           <div className="panel panel-wash">
@@ -197,9 +195,7 @@ export default async function MemberCarePage({
             <div className="panel panel-wash">
               <h3>Before you open a round</h3>
               <p className="muted small" style={{ marginTop: 8 }}>
-                Speak to the quiet ones first. Someone who has drifted will
-                usually say leaving to a form and staying to a person, and the
-                honest version is worth more either way.
+                Speak to the quiet ones first.
               </p>
             </div>
           </div>

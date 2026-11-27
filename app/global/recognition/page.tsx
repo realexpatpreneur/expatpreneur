@@ -84,8 +84,7 @@ export default async function RecognitionPage() {
           <Crumbs trail={[["The Global team", "/global"], ["Team recognition"]]} />
           <h1>Team recognition</h1>
           <p className="lead">
-            A monthly thank you for the people building the community. It uses
-            the same payout system as educators.
+            A monthly thank you to the people building the community.
           </p>
           <div className="row" style={{ marginTop: 12 }}>
             <RunButton />

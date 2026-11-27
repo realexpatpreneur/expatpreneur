@@ -149,9 +149,7 @@ export default async function PhotosConsentPage() {
                   <li>Wide shots and event photographs carry the pages between rotations</li>
                 </ul>
                 <p className="muted small">
-                  When a member leaves, their photographs are marked to come
-                  down at the next rotation, and sooner if they ask. The
-                  platform does that marking itself.
+                  Photos of members who leave come down at the next rotation.
                 </p>
               </div>
             </div>

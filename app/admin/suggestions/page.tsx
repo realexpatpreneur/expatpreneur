@@ -109,8 +109,7 @@ export default async function AdminSuggestionsPage({
         )}
         <div className="panel panel-wash" style={{ marginTop: 16 }}>
           <p className="muted small" style={{ margin: 0 }}>
-            Anonymous suggestions carry no name, no email and no Circle, so
-            there is nobody to go back to. Judge them on what they say.
+            Anonymous suggestions have no name to reply to.
           </p>
         </div>
       </section>

@@ -102,9 +102,7 @@ export default async function GlobalLibraryPage({
           <div className="panel panel-wash" style={{ marginTop: 20 }}>
             <h3>Sharing one with every Village</h3>
             <p className="muted small" style={{ marginTop: 8 }}>
-              A resource marked for every Village is shared with all of them. Local
-              Admins add their own in their workspace, and anything worth
-              copying across the network belongs here.
+              Shared with every Village.
             </p>
             <Link className="btn btn-ghost" href="/admin/resources">
               Add a resource

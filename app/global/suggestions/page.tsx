@@ -37,8 +37,7 @@ export default async function GlobalSuggestionsPage() {
       <section className="sec">
         <h1>Suggestion box, everywhere</h1>
         <p className="lead">
-          What members across the network would change. The same thing said in
-          three cities is worth acting on.
+          What members would change, across the network.
         </p>
       </section>
 

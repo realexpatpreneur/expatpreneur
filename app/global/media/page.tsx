@@ -48,8 +48,7 @@ export default async function GlobalMediaPage({
           <Crumbs trail={[["The Global team", "/global"], ["Media"]]} />
           <h1>Media</h1>
           <p className="lead">
-            The stories and guides that are read, as against Watch and Listen,
-            which is what is watched.
+            Stories and guides.
           </p>
           {done ? <div className="flag ok">Saved.</div> : null}
         </section>

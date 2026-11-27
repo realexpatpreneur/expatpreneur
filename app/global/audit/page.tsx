@@ -72,8 +72,7 @@ export default async function AuditPage({
           <Crumbs trail={[["The Global team", "/global"], ["The record"]]} />
           <h1>Audit log</h1>
           <p className="lead">
-            Who did what, and when. Decisions somebody may have to answer for
-            later: memberships, roles, moderation, and anything called off.
+            Who decided what, and when.
           </p>
 
           <form className="searchrow" action="/global/audit" style={{ marginTop: 20 }}>
@@ -137,10 +136,7 @@ export default async function AuditPage({
           <div className="panel panel-wash" style={{ marginTop: 20 }}>
             <h3>What is not here</h3>
             <p className="muted small" style={{ marginTop: 8 }}>
-              Not everything that happens, only what somebody decided.
-              Reading a page, opening a profile and searching the Directory
-              are not recorded, and should not be: a log of what members look
-              at is surveillance, not accountability.
+              Decisions only. What members read or open is never logged.
             </p>
           </div>
         </section>

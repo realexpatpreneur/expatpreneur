@@ -53,8 +53,7 @@ export default async function GlobalLearningPage() {
           <Crumbs trail={[["The Global team", "/global"], ["Learning"]]} />
           <h1>Educators and courses</h1>
           <p className="lead">
-            Who teaches here, and what they teach. A course reaches members
-            only once somebody has read it.
+            Who teaches, and what. Courses go live once reviewed.
           </p>
         </section>
 
