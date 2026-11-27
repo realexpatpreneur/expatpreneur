@@ -257,3 +257,27 @@
 :where(.mapp.ws) p a{text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--s-line2)}
 :where(.mapp.ws) p a:hover{text-decoration-color:currentColor}
 .mapp.ws .task b{font-weight:500}
+
+/* Room. The page breathes between its parts: sections sit well apart,
+   surfaces in a grid keep a clear gutter, and rows inside a surface get
+   more air than they had. */
+.mapp.ws .sec{margin-bottom:44px}
+.mapp.ws .sec:last-child{margin-bottom:0}
+.mapp.ws .g2,.mapp.ws .g3,.mapp.ws .g4{gap:20px}
+.mapp.ws .gside{gap:28px}
+.mapp.ws .sechead{margin-bottom:14px}
+.mapp.ws .li{padding:12px 0}
+.mapp.ws .divide > * + *{border-top-color:var(--s-line)}
+.mapp.ws .kv{font-size:13.5px;gap:12px 20px}
+.mapp.ws .kv dt,.mapp.ws .kv > span:nth-child(odd){color:var(--s-sub)}
+.mapp.ws .panel > p,.mapp.ws .m-card > p{font-size:13.5px;line-height:1.55;color:var(--s-sub)}
+.mapp.ws .panel h3 + p,.mapp.ws .m-card h3 + p{margin-top:4px}
+.mapp.ws .flag{border-radius:10px;padding:12px 14px;font-size:13.5px}
+.mapp.ws .m-dl{font-size:13.5px}
+.mapp.ws .m-dl dt{color:var(--s-sub)}
+
+/* The profile header and the business mark, in the same quiet hand */
+.mapp.ws .m-phero h1{font-size:30px;font-weight:600;letter-spacing:-.028em}
+@container app (max-width: 860px){.mapp.ws .m-phero h1{font-size:24px}}
+.mapp.ws .m-portrait{border-radius:12px;overflow:hidden}
+.mapp.ws .m-biz{border:1px solid var(--s-line);border-radius:12px;overflow:hidden;background:#FFFFFF}
