@@ -118,7 +118,7 @@ export default async function VillageAskOfferPage({
               ))}
             </div>
           ) : (
-            <div className="m-card" style={{ marginTop: 18, background: "#F4F6F8", borderColor: "#F4F6F8" }}>
+            <div className="m-card" style={{ marginTop: 18 }}>
               <h3>Nothing open right now</h3>
               <p className="m-muted" style={{ marginTop: 8, fontSize: 14 }}>
                 Post the first one. An Ask is something you need; an Offer is

@@ -114,7 +114,7 @@ export default async function ThreadPage({
         </div>
 
         <aside>
-          <div className="m-card" style={{ background: "#F4F6F8", borderColor: "#F4F6F8" }}>
+          <div className="m-card">
             <h3>How messages work here</h3>
             <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55 }}>
               Inside a Village, members write to each other directly. Across

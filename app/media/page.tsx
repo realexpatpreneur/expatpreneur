@@ -186,10 +186,7 @@ export default async function MediaPage({
       <PageBlocks data={{ articles: articles ?? [] }} slug="media">
         <section className={me ? "sec" : "pubsec hero-center"}>
           <h1>Media</h1>
-          <p className="lead">
-            Stories about members building a business away from home, and what
-            they learned doing it.
-          </p>
+          <p className="lead">Stories of members building away from home.</p>
           <div className="tabs">
             <Link className={`chip ${kind ? "" : "chip-mint"}`} href="/media">
               Everything
@@ -252,9 +249,7 @@ export default async function MediaPage({
           <div className="panel panel-wash" style={{ maxWidth: 520 }}>
             <h3>The newsletter</h3>
             <p className="muted small" style={{ marginTop: 8 }}>
-              Member stories and what is opening where, once a month. Members
-              can switch it off in their settings, and anybody can
-              unsubscribe from the email itself.
+              Member stories, once a month.
             </p>
             <SubscribeForm source="media" />
           </div>
@@ -265,8 +260,7 @@ export default async function MediaPage({
             <div className="panel panel-wash">
               <h3>There is a story here</h3>
               <p className="muted small" style={{ marginTop: 8 }}>
-                Something you did, something another member did, or something
-                two of you did together. Tell the team about it.
+                Something you or another member did? Tell the team.
               </p>
               <Link className="btn btn-ghost" href="/media/suggest">
                 Suggest a story

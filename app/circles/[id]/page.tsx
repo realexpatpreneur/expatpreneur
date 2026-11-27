@@ -116,7 +116,7 @@ export default async function CirclePage({
       <div className="m-vgrid">
         <div style={{ minWidth: 0 }}>
           {mine ? null : (
-            <div className="m-card" style={{ background: "#F4F6F8", borderColor: "#F4F6F8", marginBottom: 24 }}>
+            <div className="m-card" style={{ marginBottom: 24 }}>
               <p className="m-muted" style={{ margin: 0, fontSize: 15 }}>
                 {circle.status === "preparing"
                   ? `${circle.name} is being prepared for new members.`
@@ -201,14 +201,6 @@ export default async function CirclePage({
             </div>
           ) : null}
 
-          <div className="m-card" style={{ background: "#F4F6F8", borderColor: "#F4F6F8" }}>
-            <h3>What a Circle is</h3>
-            <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55 }}>
-              Up to fifty people who are meant to know each other, inside a
-              Village that can be any size. Yours is where the WhatsApp group
-              and the smaller gatherings live.
-            </p>
-          </div>
         </aside>
       </div>
     </WorkspaceShell>

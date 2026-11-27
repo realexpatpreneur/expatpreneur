@@ -188,8 +188,7 @@ export default async function SearchPage({
         <section className="sec">
           <h1>Search</h1>
           <p className="lead">
-            Members, businesses, posts, events, resources and courses. You only
-            ever see what you could open anyway.
+            Members, businesses, posts, events and courses.
           </p>
           <form className="searchrow">
             <input
@@ -214,8 +213,7 @@ export default async function SearchPage({
           ) : hits.length === 0 ? (
             <div className="panel panel-wash">
               <p className="muted" style={{ margin: 0 }}>
-                Nothing matches that. Try a shorter word, or ask in your
-                Village.
+                Nothing matches. Try a shorter word.
               </p>
               <Link className="btn btn-ghost" href="/village/new">
                 Post an ask

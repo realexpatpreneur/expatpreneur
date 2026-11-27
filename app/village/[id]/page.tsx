@@ -207,7 +207,7 @@ export default async function PostPage({
         </div>
 
         <aside style={{ display: "grid", gap: 20 }}>
-          <div className="m-card" style={{ background: "#F4F6F8", borderColor: "#F4F6F8" }}>
+          <div className="m-card">
             <h3>Tips</h3>
             <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55 }}>
               Introductions work best with a short reason. Move to a private

@@ -31,9 +31,7 @@ export default async function MarketsPage() {
         <section className="sec">
           <h1>Market pathways</h1>
           <p className="lead">
-            Market Exploration is where you ask. A pathway is the route:
-            the steps of getting into one country, in order, from members who
-            have already done it.
+            The steps into a new country, from members who have done it.
           </p>
         </section>
 
@@ -41,8 +39,7 @@ export default async function MarketsPage() {
           {(pathways ?? []).length === 0 ? (
             <div className="panel panel-wash">
               <p className="muted" style={{ margin: 0 }}>
-                None published yet. They are written from what members work out
-                in Market Exploration, so the questions come first.
+                None published yet.
               </p>
               <Link className="btn btn-ghost" href="/market-exploration">
                 Go to Market Exploration

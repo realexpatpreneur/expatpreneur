@@ -32,9 +32,7 @@ export default async function GroupsPage() {
         <section className="sec">
           <h1>Industry Groups</h1>
           <p className="lead">
-            The people in your trade, across every Village. A restaurant in
-            Dubai and one in Lisbon have more in common than either has with the
-            software company next door.
+            The people in your trade, across every Village.
           </p>
           {paid ? null : (
             <Lock style={{ marginTop: 16 }}>
@@ -47,8 +45,7 @@ export default async function GroupsPage() {
           {(groups ?? []).length === 0 ? (
             <div className="panel panel-wash">
               <p className="muted" style={{ margin: 0 }}>
-                None open yet. The Global team starts these once there are
-                enough members in a trade.
+                None open yet.
               </p>
             </div>
           ) : (

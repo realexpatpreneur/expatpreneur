@@ -235,9 +235,7 @@ export default async function BusinessesPage({
       <PageBlocks data={{ businesses: businesses ?? [] }} slug="businesses">
         <section className={member ? "sec" : "pubsec hero-center"}>
           <h1>Businesses</h1>
-          <p className="lead">
-            What members actually do, and which markets they already sell into.
-          </p>
+          <p className="lead">What members do, and where they sell.</p>
           {done ? <div className="flag ok">Saved.</div> : null}
           {member ? (
             <p>

@@ -105,16 +105,11 @@ export default async function MyProfilePage({
               <span>
                 {person.public_profile ? (
                   <>
-                    <b>This is the whole of what a visitor sees.</b> They
-                    reach it from the Directory on the website, without
-                    signing in.
+                    <b>This is what a visitor sees.</b>
                   </>
                 ) : (
                   <>
-                    <b>Nobody outside can reach this page.</b> Your profile is
-                    off the public site, so a visitor opening this address is
-                    told there is nothing here. This is what they would see if
-                    you turned it on.
+                    <b>Your profile is off the public site.</b> This is how it would look.
                   </>
                 )}
               </span>
@@ -127,8 +122,8 @@ export default async function MyProfilePage({
               <h3>What the public can see</h3>
               <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55 }}>
                 {person.public_profile
-                  ? "Your profile appears on the website. What you are looking for stays with members, and your email and phone are never shown."
-                  : "Your profile is hidden from the public site. Members can still find you in the Directory."}
+                  ? "Shown on the website. Email and phone never are."
+                  : "Hidden from the website. Members still see you."}
               </p>
               <Link className="m-ulink" href="/settings" style={{ display: "inline-block", marginTop: 12, fontSize: 14 }}>
                 Change this

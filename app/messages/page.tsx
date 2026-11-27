@@ -60,8 +60,7 @@ export default async function MessagesPage() {
         <section className="sec">
           <h1>Messages</h1>
           <p className="lead">
-            Members in your Village can write to you directly. Members elsewhere
-            ask first.
+            Members elsewhere ask before writing.
           </p>
         </section>
 

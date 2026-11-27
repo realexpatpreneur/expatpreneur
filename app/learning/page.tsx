@@ -283,10 +283,7 @@ export default async function LearningPage({
       <PageBlocks data={{ courses: courses ?? [] }} slug="learning">
         <section className={member ? "sec" : "pubsec hero-center"}>
           <h1>Learning</h1>
-          <p className="lead">
-            Short courses from members who have already done the thing, not
-            from people who read about it.
-          </p>
+          <p className="lead">Short courses from members who have done it.</p>
 
           <div className="filters">
             {(
@@ -368,9 +365,7 @@ export default async function LearningPage({
           <div className="panel panel-wash">
             <h3 style={{ fontSize: 15 }}>Teach in the network</h3>
             <p className="muted" style={{ marginTop: 4 }}>
-              Village Members can apply to become educators and earn from their
-              workshops. ExpatPreneurs handles the payment and pays you your
-              share.
+              Members can teach a workshop and earn from it.
             </p>
             {member ? (
               <Link className="btn btn-ghost btn-sm" href="/educator">

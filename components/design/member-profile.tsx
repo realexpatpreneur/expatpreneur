@@ -239,12 +239,6 @@ export function MemberProfileView({
             </dl>
           </div>
           {aside}
-          <div className="m-card" style={{ background: "#F4F6F8", borderColor: "#F4F6F8" }}>
-            <h3>What is never shown</h3>
-            <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.5 }}>
-              Email, phone and anything written for admins stay private.
-            </p>
-          </div>
         </aside>
       </div>
     </>

@@ -42,8 +42,7 @@ export default async function JobsPage({
         <section className="sec">
           <h1>Jobs and freelance</h1>
           <p className="lead">
-            Members hiring members, and the work that goes with it. Say what it
-            pays.
+            Members hiring members.
           </p>
           {done ? <div className="flag ok">Posted.</div> : null}
           <p>

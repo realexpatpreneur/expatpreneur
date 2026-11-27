@@ -268,7 +268,7 @@ export default async function EventsPage({
         ) : null}
 
         {rows.length === 0 ? (
-          <div className="m-card" style={{ background: "#F4F6F8", borderColor: "#F4F6F8" }}>
+          <div className="m-card">
             <h3>Nothing on the calendar yet</h3>
             <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14 }}>
               When your Village or another one plans a gathering, it appears here.

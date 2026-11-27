@@ -41,8 +41,7 @@ export default async function LibraryPage({
         <section className="sec">
           <h1>Resources</h1>
           <p className="lead">
-            What members worked out the hard way, written down so the next
-            person does not have to.
+            What members worked out, written down.
           </p>
           <div className="tabs">
             {[

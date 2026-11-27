@@ -281,9 +281,7 @@ export default async function MemberHomePage() {
         <section style={{ marginTop: 32 }}>
           <h2 className="m-h2">Say hello first</h2>
           <p className="m-muted" style={{ margin: "6px 0 14px", fontSize: 15 }}>
-            {villageName
-              ? `${villageName} cannot help somebody it has not met. This is already written from what you told us.`
-              : "Your Village cannot help somebody it has not met. This is already written from what you told us."}
+            Written from your answers. Post it so your Village can meet you.
           </p>
           <IntroduceForm
             name={firstName}
@@ -319,7 +317,7 @@ export default async function MemberHomePage() {
             {items.length ? (
               items.map((item, i) => <FeedPost key={i} item={item} />)
             ) : (
-              <div className="m-card" style={{ marginTop: 18, background: "#F4F6F8", borderColor: "#F4F6F8" }}>
+              <div className="m-card" style={{ marginTop: 18 }}>
                 <h3>Nothing here yet</h3>
                 <p className="m-muted" style={{ marginTop: 8, fontSize: 14 }}>
                   When members post an Ask or an Offer, and when your Village

@@ -34,8 +34,7 @@ export default async function PodsPage() {
         <section className="sec">
           <h1>Pods</h1>
           <p className="lead">
-            Small and committed. A handful of members who meet on a rhythm and
-            hold each other to what they said they would do.
+            A few members who meet on a rhythm and keep each other going.
           </p>
           {paid ? (
             <p>
@@ -54,8 +53,7 @@ export default async function PodsPage() {
           {(pods ?? []).length === 0 ? (
             <div className="panel panel-wash">
               <p className="muted" style={{ margin: 0 }}>
-                None forming yet. If there is one you would want, propose it:
-                whoever proposes a Pod leads it.
+                None forming yet. Whoever proposes a Pod leads it.
               </p>
             </div>
           ) : (

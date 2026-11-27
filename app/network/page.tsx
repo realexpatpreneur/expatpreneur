@@ -145,8 +145,7 @@ export default async function NetworkPage() {
           <div className="panel panel-wash">
             <h3>Moving city?</h3>
             <p className="muted small" style={{ marginTop: 4 }}>
-              Your profile and your history come with you. Ask to transfer to
-              the Village in your new city.
+              Your profile comes with you.
             </p>
             <Link className="btn btn-ghost" href="/settings/transfer">
               Request a transfer

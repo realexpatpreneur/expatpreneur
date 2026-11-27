@@ -236,10 +236,7 @@ export default async function WatchPage({
       <PageBlocks slug="watch">
         <section className={user ? "sec" : "pubsec hero-center"}>
           <h1>Watch and Listen</h1>
-          <p className="lead">
-            Members talking about what building a business away from home
-            actually takes.
-          </p>
+          <p className="lead">Members on building away from home.</p>
           <div className="tabs">
             {[
               ["all", "Everything"],
