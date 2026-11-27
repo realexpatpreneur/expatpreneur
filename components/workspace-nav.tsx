@@ -119,7 +119,7 @@ export function WorkspaceNav({
           ))}
         </nav>
         <div className="sidefoot">
-          {others.length ? <span className="navlabel">Switch workspace</span> : null}
+          {others.length ? <span className="navlabel">Workspaces</span> : null}
           {others.map(([k, icon, label]) => (
             <Link key={k} className="nav" href={WORKSPACE_START[k]}>
               <Ic name={icon} />
