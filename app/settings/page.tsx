@@ -222,9 +222,11 @@ export default async function SettingsPage({
                                 month: "long",
                                 year: "numeric",
                               })}`
-                            : member.complimentary
-                              ? "Complimentary, given by an admin."
-                              : "Active"
+                            : member.free
+                              ? "Free for now. Membership costs nothing at the moment."
+                              : member.complimentary
+                                ? "Complimentary, given by an admin."
+                                : "Active"
                           : hasLeft(member)
                             ? "This account has been closed. Your Local Admin can tell you where it stands, and can open it again."
                             : "Village Membership is not active on this account."}
@@ -244,7 +246,14 @@ export default async function SettingsPage({
                     )}
                   </div>
 
-                  {isPaid(member) ? (
+                  {isPaid(member) && member.free && !subscription ? (
+                    /* Payments are set aside: nothing to pay, no card, no
+                       renewal date. The plan is named and that is all. */
+                    <dl className="kv">
+                      <dt>Plan</dt>
+                      <dd>Village Member, free for now</dd>
+                    </dl>
+                  ) : isPaid(member) ? (
                     <>
                       <dl className="kv">
                         <dt>Plan</dt>

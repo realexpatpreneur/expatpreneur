@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { paymentsOn } from "@/lib/payments";
 
 export type Member = {
   id: string;
@@ -15,6 +16,9 @@ export type Member = {
   // or it was given by hand, which is what the people already in a
   // Village get at launch.
   complimentary?: boolean;
+  // Payments are set aside (lib/payments.ts), so membership costs
+  // nothing for anybody. Counted wherever complimentary is counted.
+  free?: boolean;
 };
 
 // The roles her framework gives membership to, in one place. Two pages
@@ -78,7 +82,7 @@ export const currentMember = cache(async function currentMember(): Promise<
 
   // The two lookups that follow the profile are independent, so they go
   // together rather than one after the other.
-  const [byRole, { data: village }] = await Promise.all([
+  const [byRole, { data: village }, paying] = await Promise.all([
     roleCarriesMembership(user.id),
     profile.village_id
       ? supabase
@@ -87,11 +91,16 @@ export const currentMember = cache(async function currentMember(): Promise<
           .eq("id", profile.village_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    paymentsOn(),
   ]);
 
   return {
     ...profile,
-    complimentary: Boolean(profile.complimentary) || byRole,
+    // With payments set aside everybody in place counts as given
+    // membership, which is how the event, live room and paid checks
+    // below all read it without each having to ask.
+    complimentary: Boolean(profile.complimentary) || byRole || !paying,
+    free: !paying,
     villageName: village?.name ?? null,
     onboarding: profile.status === "onboarding",
     // Approved and signed in, but membership has not been paid for yet.

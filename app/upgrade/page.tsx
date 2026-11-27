@@ -1,3 +1,4 @@
+import { paymentsOn } from "@/lib/payments";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +27,10 @@ export default async function UpgradePage({
   // Left or removed. There is nothing to buy: only an admin can put the
   // status back, so this page would sell access that would not arrive.
   if (hasLeft(member)) redirect("/settings?show=membership");
+
+  // Membership is free while payments are set aside, so there is nothing
+  // to sell here. An approved person still has their profile to finish.
+  if (!(await paymentsOn())) redirect(member.invited ? "/welcome" : "/home");
 
   const supabase = await createClient();
 

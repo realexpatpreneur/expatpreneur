@@ -1,3 +1,4 @@
+import { paymentsOn } from "@/lib/payments";
 import Link from "next/link";
 import { livePage } from "@/lib/pages";
 import { Blocks } from "@/components/blocks";
@@ -6,13 +7,13 @@ import { currentMember, isPaid, hasLeft } from "@/lib/member";
 import { PublicPage } from "@/components/public-page";
 import { type Plan } from "@/components/plans";
 import { MembershipPlans } from "@/components/design/membership-plans";
-import { Faces, Pm, Tick, PHOTO } from "@/components/design/parts";
+import { Arrow, Faces, Pm, Tick, PHOTO } from "@/components/design/parts";
 import { type Pricing } from "@/lib/pricing";
 
 export const metadata = {
   title: "Membership, ExpatPreneurs Global",
   description:
-    "Membership is by invitation. Village Membership is priced in the currency of your own Village.",
+    "Membership is by invitation, for people building a business in a country that is not their own.",
 };
 
 const QUESTIONS: [string, string][] = [
@@ -27,6 +28,22 @@ const QUESTIONS: [string, string][] = [
   ["Can I change membership later?", "Yes. Both are on the Village Membership page, and cancelling runs to the end of the period you have paid for."],
 ];
 
+// While payments are set aside (lib/payments.ts) the answers about cost
+// say so, and the one about cancelling has nothing to answer.
+const FREE_ANSWERS: Record<string, string> = {
+  "Does membership cost anything?":
+    "Not at the moment. Membership is free for now, and it is still by invitation.",
+  "I am already in the Dubai WhatsApp group. Do I pay?":
+    "Not at the moment. Re-enrolling keeps your place in the group and opens the platform itself.",
+};
+const questionsFor = (free: boolean): [string, string][] =>
+  free
+    ? QUESTIONS.filter(([q]) => q !== "Can I change membership later?").map(([q, a]) => [
+        q,
+        FREE_ANSWERS[q] ?? a,
+      ])
+    : QUESTIONS;
+
 const EXPECTED = [
   "Human before transaction",
   "Collaboration over competition",
@@ -40,7 +57,8 @@ export default async function MembershipPage() {
 
   // A public page, but it is read by signed in members too, and the
   // paid card used to say "Sign in" to every one of them.
-  const me = await currentMember();
+  const [me, paying] = await Promise.all([currentMember(), paymentsOn()]);
+  const free = !paying;
   const viewer: "visitor" | "unpaid" | "paid" | "closed" = !me
     ? "visitor"
     : hasLeft(me)
@@ -107,17 +125,44 @@ export default async function MembershipPage() {
 
         <section className="d-sec d-sec-top0">
           <div className="d-wrap">
-            <MembershipPlans
-              plans={(plans ?? []) as Plan[]}
-              pricing={rates}
-              seats={seats}
-              viewer={viewer}
-            />
-            <p className="d-small" style={{ marginTop: 22 }}>
-              Membership is by invitation, and it begins when it is paid for.
-              Once your request is accepted you finish your profile and then
-              Village Membership opens the rest.
-            </p>
+            {free ? (
+              <div className="d-card-paper" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 24, padding: "32px 36px" }}>
+                <div style={{ maxWidth: "58ch" }}>
+                  <p className="d-eyebrow">Free for now</p>
+                  <h2 className="d-h2" style={{ marginTop: 12 }}>Membership costs nothing at the moment.</h2>
+                  <p className="d-body" style={{ marginTop: 12 }}>
+                    It is still by invitation. Every request is read by people in
+                    the Village you are asking to join, and once you are accepted
+                    and your profile is complete, you are in: your Village, your
+                    Circle and its WhatsApp group, and every other Village in the
+                    network.
+                  </p>
+                </div>
+                {viewer === "visitor" ? (
+                  <Link className="d-btn d-btn-dark d-shine" href="/apply">
+                    Request your invitation <Arrow />
+                  </Link>
+                ) : viewer === "closed" ? null : (
+                  <Link className="d-btn d-btn-dark d-shine" href="/home">
+                    Go to your home <Arrow />
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <>
+                <MembershipPlans
+                  plans={(plans ?? []) as Plan[]}
+                  pricing={rates}
+                  seats={seats}
+                  viewer={viewer}
+                />
+                <p className="d-small" style={{ marginTop: 22 }}>
+                  Membership is by invitation, and it begins when it is paid for.
+                  Once your request is accepted you finish your profile and then
+                  Village Membership opens the rest.
+                </p>
+              </>
+            )}
           </div>
         </section>
 
@@ -174,7 +219,7 @@ export default async function MembershipPage() {
             <div>
               <h2 className="d-h2">Questions</h2>
               <div style={{ marginTop: 24 }}>
-                {QUESTIONS.map(([q, a], i) => (
+                {questionsFor(free).map(([q, a], i) => (
                   <details key={q} open={i === 0}>
                     <summary>{q}<Pm /></summary>
                     <p>{a}</p>

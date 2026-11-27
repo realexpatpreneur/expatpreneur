@@ -1,3 +1,4 @@
+import { paymentsOn } from "@/lib/payments";
 import Link from "next/link";
 import { FlowPage } from "@/components/design/flow-page";
 import { PHOTO } from "@/components/design/parts";
@@ -15,7 +16,7 @@ export const metadata = {
 // above their place being offered. Both were true of a request still
 // waiting and neither of a decided one, so they say something true of
 // every outcome now.
-export default function ApplicationStatusPage() {
+export default async function ApplicationStatusPage() {
   return (
     <FlowPage
       title="Where your request stands"
@@ -24,7 +25,7 @@ export default function ApplicationStatusPage() {
       photoAlt="A member reading invitation requests"
       card={{ title: "Read by a person", line: "Never by a machine" }}
     >
-      <StatusForm />
+      <StatusForm free={!(await paymentsOn())} />
       <div className="d-aside-note">
         <b>Why it takes a while</b>
         Requests go to the Local Admins of the city you named, and they are

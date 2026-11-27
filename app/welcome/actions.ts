@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { paymentsOn } from "@/lib/payments";
+import { beginMembership } from "@/lib/membership";
 
 const list = (value: FormDataEntryValue | null) =>
   String(value ?? "")
@@ -59,6 +61,16 @@ export async function completeProfile(
     .eq("id", user.id);
 
   if (error) return { error: error.message };
+
+  // While payments are set aside there is nothing to wait for: finishing
+  // the profile is the moment an approved person becomes a member.
+  if (stillInvited && !(await paymentsOn())) {
+    try {
+      await beginMembership(user.id);
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : "Your membership could not be started." };
+    }
+  }
 
   redirect("/welcome/done");
 }

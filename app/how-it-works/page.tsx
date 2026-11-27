@@ -1,3 +1,4 @@
+import { paymentsOn } from "@/lib/payments";
 import Link from "next/link";
 import { livePage } from "@/lib/pages";
 import { Blocks } from "@/components/blocks";
@@ -7,11 +8,17 @@ import { Arrow, Faces, PHOTO } from "@/components/design/parts";
 
 export const metadata = { title: "How it works, ExpatPreneurs Global" };
 
+const FREE_STEP: [string, string] = [
+  "You are in",
+  "Once your profile is complete, your membership begins. It is free for now.",
+];
+
 const JOURNEY: [string, string][] = [
   ["Request an invitation", "Share your business and your expat journey."],
   ["Review", "Every request is read personally."],
   ["Welcome", "Once accepted, complete your profile and choose what the public can see."],
   ["Village Membership", "Membership begins when it is paid for. That is what opens the member side."],
+  // Replaced by FREE_STEP while payments are set aside.
   ["Join your Circle", "Once your membership begins you are placed in a Circle and added to its WhatsApp group."],
   ["Take part", "Ask, offer, meet people and explore other Villages."],
   ["Move with you", "If you change city, your profile and history come with you."],
@@ -24,6 +31,7 @@ const said: Record<string, [string, string]> = {
 };
 
 export default async function HowItWorksPage() {
+  const free = !(await paymentsOn());
   // A published page replaces what is written below.
   const page = await livePage("how");
 
@@ -266,7 +274,7 @@ export default async function HowItWorksPage() {
               </figure>
             </div>
             <ol>
-              {JOURNEY.map(([title, text], i) => (
+              {(free ? JOURNEY.map((s) => (s[0] === "Village Membership" ? FREE_STEP : s)) : JOURNEY).map(([title, text], i) => (
                 <li className="d-pstep" key={title}>
                   <span className="d-n">{String(i + 1).padStart(2, "0")}</span>
                   <div>

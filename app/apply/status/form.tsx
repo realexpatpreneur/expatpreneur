@@ -19,7 +19,11 @@ const meaning: Record<string, string> = {
   closed: "This one was decided and is closed. You are welcome to ask again later.",
 };
 
-export function StatusForm() {
+// Payments set aside: an approved person is in once their profile is done.
+const APPROVED_FREE =
+  "Your place is offered. Sign in and finish your profile, and your membership begins. It is free for now.";
+
+export function StatusForm({ free = false }: { free?: boolean }) {
   const [state, action, pending] = useActionState<StatusState, FormData>(
     checkStatus,
     {}
@@ -36,7 +40,7 @@ export function StatusForm() {
             ? "Your account is already made. Sign in rather than looking for the link."
             : lapsed
               ? "Your place still stands. The link we sent has run out, which happens, and a new one takes a moment."
-              : (meaning[state.answer] ?? "")}
+              : (free && state.answer === "approved" ? APPROVED_FREE : (meaning[state.answer] ?? ""))}
         </p>
         {lapsed && state.email && state.reference ? (
           <ResendInvitation email={state.email} reference={state.reference} />

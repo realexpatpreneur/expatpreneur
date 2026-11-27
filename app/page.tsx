@@ -1,3 +1,4 @@
+import { paymentsOn } from "@/lib/payments";
 import { livePage } from "@/lib/pages";
 import { Blocks } from "@/components/blocks";
 import { createClient } from "@/lib/supabase/server";
@@ -82,6 +83,7 @@ export default async function HomePage() {
   return (
     <PublicPage>
       <HomeDesign
+        free={!(await paymentsOn())}
         villages={ordered.map((v) => ({
           slug: v.slug,
           name: v.name,

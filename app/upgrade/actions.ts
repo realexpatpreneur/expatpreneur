@@ -1,5 +1,6 @@
 "use server";
 
+import { paymentsOn } from "@/lib/payments";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,6 +19,11 @@ export async function startMembershipCheckout(
 ): Promise<CheckoutState> {
   if (!stripeReady) {
     return { error: "Payments are not switched on yet." };
+  }
+  // Membership is free while payments are set aside, so there is nothing
+  // to take money for.
+  if (!(await paymentsOn())) {
+    return { error: "Membership is free for now, so there is nothing to pay." };
   }
 
   const supabase = await createClient();

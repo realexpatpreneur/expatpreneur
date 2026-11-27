@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { paymentsOn } from "@/lib/payments";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser, roleCarriesMembership, STATUSES_IN_PLACE } from "@/lib/member";
@@ -42,6 +43,7 @@ export default async function MyProfilePage({
     STATUSES_IN_PLACE.includes(person.status) &&
     (person.plan === "paid" ||
       Boolean(person.complimentary) ||
+      !(await paymentsOn()) ||
       (await roleCarriesMembership(user.id)));
 
   const [{ data: village }, { data: circle }] = await Promise.all([

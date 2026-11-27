@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { paymentsOn } from "@/lib/payments";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser, roleCarriesMembership, STATUSES_IN_PLACE } from "@/lib/member";
@@ -46,6 +47,7 @@ export default async function MemberHomePage() {
     STATUSES_IN_PLACE.includes(profile?.status ?? "") &&
     (profile?.plan === "paid" ||
       Boolean(profile?.complimentary) ||
+      !(await paymentsOn()) ||
       (await roleCarriesMembership(user.id)));
 
   if (error) {

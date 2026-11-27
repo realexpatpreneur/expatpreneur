@@ -1,3 +1,4 @@
+import { paymentsOn } from "@/lib/payments";
 import Link from "next/link";
 import { PageBlocks } from "@/components/page-blocks";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,11 @@ import { WhyJoin } from "@/components/why-join";
 import { Faces, Pm, PHOTO } from "@/components/design/parts";
 
 export const metadata = { title: "Request an invitation, ExpatPreneurs Global" };
+
+const FREE_STEP: [string, string] = [
+  "You are in",
+  "Finish your profile and your membership begins, free for now. Your Circle and its WhatsApp group follow.",
+];
 
 const NEXT: [string, string][] = [
   ["Review", "Your request is read personally."],
@@ -22,6 +28,7 @@ const said: Record<string, [string, string]> = {
 };
 
 export default async function ApplyPage() {
+  const free = !(await paymentsOn());
   const supabase = await createClient();
   const { data: villages } = await supabase
     .from("villages")
@@ -77,7 +84,7 @@ export default async function ApplyPage() {
               </div>
               <h2 style={{ marginTop: 28, fontSize: 21, fontWeight: 800, letterSpacing: "-.02em" }}>What happens next</h2>
               <ol className="d-next" style={{ marginTop: 14 }}>
-                {NEXT.map(([title, line], i) => (
+                {(free ? NEXT.map((s) => (s[0] === "Village Membership" ? FREE_STEP : s)) : NEXT).map(([title, line], i) => (
                   <li key={title}>
                     <span className="d-num">{i + 1}</span>
                     <span style={{ fontSize: 15, lineHeight: 1.55 }}>

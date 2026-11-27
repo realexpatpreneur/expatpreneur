@@ -36,6 +36,11 @@ const JOURNEY: [string, string, string, string][] = [
   [PHOTO.ines, "Month three", "An answer from another Village", "A client wants to launch in Lisbon too. He posts an Ask, and Inês replies from Lisbon with the copywriter she trusts."],
 ];
 
+const FREE_STEP: [string, string] = [
+  "You are in",
+  "Finish your profile and your membership begins. Free for now.",
+];
+
 const STEPS: [string, string][] = [
   ["Request an invitation", "Tell us about you, your business and your expat journey."],
   ["Review", "A person in your chosen Village reads it."],
@@ -56,7 +61,14 @@ const ACTS: [string, string, string][] = [
 // The home page as the design board lays it out: a person in every
 // section, the change from arriving alone to belonging told through one
 // member, and the Villages read from the database.
-export function HomeDesign({ villages }: { villages: Village[] }) {
+export function HomeDesign({
+  villages,
+  free = false,
+}: {
+  villages: Village[];
+  // Payments set aside, so the journey says membership is free for now.
+  free?: boolean;
+}) {
   const open = villages.filter((v) => v.status === "open").map((v) => v.name);
   const next = villages.filter((v) => v.status === "launching").map((v) => v.name);
   const pill = [
@@ -333,7 +345,7 @@ export function HomeDesign({ villages }: { villages: Village[] }) {
             </div>
           </div>
           <ol className="d-steps6" style={{ marginTop: 56 }}>
-            {STEPS.map(([title, text], i) => (
+            {(free ? STEPS.map((s) => (s[0] === "Village Membership" ? FREE_STEP : s)) : STEPS).map(([title, text], i) => (
               <li key={title} style={i >= 3 ? { borderTopColor: i === 5 ? "#2F8F77" : "#4074AE" } : undefined}>
                 <span style={{ fontSize: 13, fontWeight: 700, color: i === 5 ? "#2F8F77" : i >= 3 ? "#4074AE" : "#6B7683" }}>
                   {String(i + 1).padStart(2, "0")}
