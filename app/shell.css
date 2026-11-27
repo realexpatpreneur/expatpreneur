@@ -241,6 +241,7 @@
 @container app (max-width: 860px){
   .mapp.ws,.mapp.v2.ws,.mapp.v2.ws.no-rail{grid-template-columns:minmax(0,1fr)}
   .mapp.ws .mside{display:none}
+  .mapp.ws .m-feedgrid{grid-template-columns:minmax(0,1fr)}
   .mapp.ws .mtop{padding:0 16px}
   .mapp.ws .mbody{padding:20px 16px 110px}
   .mapp.ws .pagehead h1,.mapp.ws .sec > h1,.mapp.ws .mbody > h1,.mapp.ws .m-greet h1{font-size:21px!important}
