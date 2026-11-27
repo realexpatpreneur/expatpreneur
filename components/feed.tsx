@@ -39,10 +39,10 @@ export function FeedPost({ item }: { item: FeedItem }) {
           <b>{item.who}</b>
           {item.role ? <span className="m-muted">{item.role}</span> : null}
           <span className="m-muted">{item.when}</span>
+          <span className={`m-kind ${kindClass(item.kind)}`} style={{ marginLeft: "auto", fontSize: 11 }}>
+            {item.kind}
+          </span>
         </div>
-        <span className={`m-kind ${kindClass(item.kind)}`} style={{ display: "inline-block", marginTop: 6 }}>
-          {item.kind}
-        </span>
         {item.embedTitle ? (
           <h3>{item.href ? <Link href={item.href}>{item.embedTitle}</Link> : item.embedTitle}</h3>
         ) : null}

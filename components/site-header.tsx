@@ -51,10 +51,10 @@ export async function SiteHeader() {
               <Ic name="search" />
             </Link>
             <Link className="loginlink hide-m" href="/home" style={{ fontWeight: 600, color: "var(--navy)" }}>
-              Your home
+              Home
             </Link>
-            <Link className="btn btn-ghost btn-sm hide-m" href="/my-village">
-              Your Village
+            <Link className="btn btn-ghost btn-sm hide-m" href="/my-circle">
+              My Circle
             </Link>
             <Link href="/me" aria-label={name ?? "You"}>
               <Av

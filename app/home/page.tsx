@@ -178,6 +178,17 @@ export default async function MemberHomePage() {
       avatar_url: null,
     };
 
+  // The Village each event belongs to, so an event is labelled with its
+  // own Village rather than the reader's.
+  const eventVillageIds = [
+    ...new Set((events ?? []).map((e) => e.village_id).filter(Boolean)),
+  ] as string[];
+  const { data: eventVillages } = eventVillageIds.length
+    ? await supabase.from("villages").select("id, name").in("id", eventVillageIds)
+    : { data: [] };
+  const villageOf = (id: string | null) =>
+    eventVillages?.find((v) => v.id === id)?.name ?? null;
+
   const items: FeedItem[] = [];
 
   for (const a of announcements ?? []) {
@@ -185,15 +196,13 @@ export default async function MemberHomePage() {
     items.push({
       who: person.full_name,
       avatar: person.avatar_url,
-      role: person.headline,
       when: ago(a.sent_at as string),
-      kind: "Village announcement",
+      kind: "Announcement",
       tone: "blue",
-      text: a.body.length > 220 ? `${a.body.slice(0, 220)}\u2026` : a.body,
+      text: a.body,
       embedTitle: a.title,
-      embedLine: villageName ? `${villageName} Village` : null,
       href: "/my-village/announcements",
-      actions: [["Read the announcement", "/my-village/announcements"]],
+      actions: [["Read", "/my-village/announcements"]],
     });
   }
 
@@ -202,7 +211,6 @@ export default async function MemberHomePage() {
     items.push({
       who: person.full_name,
       avatar: person.avatar_url,
-      role: person.headline,
       when: ago(a.created_at),
       kind:
         a.kind === "introduction"
@@ -211,31 +219,29 @@ export default async function MemberHomePage() {
             ? "Offer"
             : "Ask",
       tone: a.kind === "ask" ? "sun" : "mint",
-      text: a.body.length > 220 ? `${a.body.slice(0, 220)}\u2026` : a.body,
+      text: a.body,
       embedTitle: a.title,
-      embedLine: a.village_id === profile.village_id ? "Your Village" : "All Villages",
       href: `/village/${a.id}`,
-      actions: [["Reply", `/village/${a.id}`], ["See all Asks", "/my-village"]],
+      actions: [["Reply", `/village/${a.id}`]],
     });
   }
 
   for (const e of events ?? []) {
     const when = new Date(e.starts_at);
     items.push({
-      who: villageName ? `${villageName} Village` : "ExpatPreneurs",
-      role: "Events",
-      when: "Coming up",
+      who: villageOf(e.village_id) ? `${villageOf(e.village_id)} Village` : "ExpatPreneurs",
+      when: when.toLocaleString("en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
       kind: "Event",
       tone: "navy",
       text: "",
       embedTitle: e.title,
-      embedLine: `${when.toLocaleString("en-GB", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
-      })}${e.is_online ? ", online" : e.venue ? `, ${e.venue}` : ""}`,
+      embedLine: e.is_online ? "Online" : e.venue,
       href: `/events/${e.slug}`,
       image: e.cover_url,
       actions: [["Register", `/events/${e.slug}`]],
@@ -268,11 +274,6 @@ export default async function MemberHomePage() {
           <h1>
             {greeting}, {firstName}
           </h1>
-          <p>
-            {villageName
-              ? `What is happening in ${villageName} and across the network.`
-              : "What is happening across the network."}
-          </p>
         </div>
       </div>
 
@@ -308,7 +309,7 @@ export default async function MemberHomePage() {
                   {newCount ?? newcomers.length} new{" "}
                   {(newCount ?? newcomers.length) === 1 ? "member" : "members"}
                 </b>{" "}
-                joined {villageName ? `${villageName} Village` : "your Village"} this week. Say hello.
+                this week
               </span>
               <span className="m-arrow">Meet them</span>
             </Link>
@@ -335,14 +336,9 @@ export default async function MemberHomePage() {
               <Av name={profile.full_name} className="av-lg" src={profile.avatar_url ?? null} />
               <div style={{ minWidth: 0 }}>
                 <b style={{ display: "block", fontSize: 16 }}>{profile.full_name}</b>
-                {profile.headline ? (
-                  <span className="m-muted" style={{ fontSize: 13 }}>{profile.headline}</span>
-                ) : null}
-                {onMembership ? (
-                  <span className="m-kind m-offer" style={{ display: "block", marginTop: 6, fontSize: 11 }}>
-                    Village Member
-                  </span>
-                ) : null}
+                <Link className="m-ulink" href="/me" style={{ fontSize: 13 }}>
+                  My profile
+                </Link>
               </div>
             </div>
             <div className="m-path" style={{ marginTop: 16 }}>
@@ -359,14 +355,6 @@ export default async function MemberHomePage() {
                   </Link>
                 </>
               ) : null}
-            </div>
-            <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-              <Link className="btn btn-ghost btn-sm" href="/me">
-                My profile
-              </Link>
-              <Link className="btn btn-ghost btn-sm" href="/me/edit">
-                Edit
-              </Link>
             </div>
           </div>
 
@@ -390,9 +378,7 @@ export default async function MemberHomePage() {
                       <span>
                         <b style={{ display: "block" }}>{e.title}</b>
                         <span className="m-muted">
-                          {d.toLocaleDateString("en-GB", { weekday: "long" })},{" "}
                           {d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
-                          {e.is_online ? ", online" : e.venue ? `, ${e.venue}` : ""}
                         </span>
                       </span>
                     </Link>
@@ -404,7 +390,7 @@ export default async function MemberHomePage() {
 
           {circleName ? (
             <div className="m-card">
-              <h3>Your WhatsApp groups</h3>
+              <h3>WhatsApp</h3>
               <div style={{ marginTop: 10 }}>
                 <Link className="m-row" href="/my-circle">
                   <span className="m-ic">
@@ -412,7 +398,6 @@ export default async function MemberHomePage() {
                   </span>
                   <span>
                     <b style={{ display: "block" }}>{circleName}</b>
-                    <span className="m-muted">Your home base</span>
                   </span>
                   <span className="btn btn-primary btn-sm">Open</span>
                 </Link>
@@ -422,7 +407,6 @@ export default async function MemberHomePage() {
                   </span>
                   <span>
                     <b style={{ display: "block" }}>{villageName ?? "Village"} announcements</b>
-                    <span className="m-muted">Village news, read only</span>
                   </span>
                   <span className="btn btn-ghost btn-sm">Open</span>
                 </Link>
