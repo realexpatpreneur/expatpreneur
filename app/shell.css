@@ -1,0 +1,246 @@
+/* The workspace, November 2026.
+
+   Every signed-in screen (member, Local Admin, Global team, leader and
+   educator) shares this. The public website does not: nothing here
+   reaches outside .mapp.ws, except hiding the website's own header
+   while a workspace is on screen.
+
+   One sidebar holds every page. A slim bar across the top holds search
+   and posting. The content sits on white surfaces over a soft grey,
+   in Inter with its optical sizes switched on, so headings draw with
+   the tighter display cut and small text with the open text cut. */
+
+/* The website's header steps aside: the workspace has its own. */
+.app:has(.mapp.ws) > .pubhead{display:none}
+.app{font-optical-sizing:none}
+
+.mapp.ws{
+  --s-canvas:#F6F7F9;
+  --s-line:#E5E7EB;
+  --s-line2:#D4D8DE;
+  --s-hover:#F1F2F4;
+  --s-on:#EBEDF0;
+  --s-ink:#0F1419;
+  --s-text:#363C44;
+  --s-sub:#5E6670;
+  --s-faint:#8B929C;
+  --m-line:var(--s-line);
+  --m-wash:var(--s-hover);
+  --m-ink:var(--s-ink);
+  --m-text:var(--s-text);
+  --m-muted:var(--s-sub);
+  --m-edge:var(--s-line2);
+  font-optical-sizing:auto;
+  font-feature-settings:"cv05","ss03";
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  font-size:14px;
+  line-height:1.55;
+  letter-spacing:-.006em;
+  color:var(--s-text);
+}
+.mapp.ws,.mapp.v2.ws,.mapp.v2.ws.no-rail{grid-template-columns:256px minmax(0,1fr)}
+.mapp.v2.ws.side-shut{grid-template-columns:minmax(0,1fr)}
+.mapp.ws .rail{display:none}
+.mapp.ws .mmain{background:var(--s-canvas)}
+
+/* ------------------------------------------------------------ sidebar */
+.mapp.ws .mside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:0;padding:12px 10px 10px;background:#FFFFFF;border-right:1px solid var(--s-line);overflow-y:auto;scrollbar-width:none}
+
+/* The switcher: which workspace you are in, and the way to the others */
+.mapp.ws .ws-switch{position:relative;margin-bottom:12px}
+.mapp.ws .ws-switch summary{list-style:none;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;cursor:pointer;transition:background .15s}
+.mapp.ws .ws-switch summary::-webkit-details-marker{display:none}
+.mapp.ws .ws-switch summary:hover,.mapp.ws .ws-switch[open] summary{background:var(--s-hover)}
+.mapp.ws .ws-switch .mark{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--s-ink);color:#A8DCD1;font-size:11px;font-weight:700;letter-spacing:.02em;box-shadow:none}
+.mapp.ws.admin .ws-switch .mark,.mapp.ws.shell-global .ws-switch .mark{background:#F2A65A;color:var(--s-ink)}
+.mapp.ws .ws-switch-t{min-width:0;flex:1;line-height:1.25}
+.mapp.ws .ws-switch-t b{display:block;font-size:14px;font-weight:600;color:var(--s-ink);letter-spacing:-.01em}
+.mapp.ws .ws-switch-t small{display:block;font-size:12px;color:var(--s-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .ws-switch summary > .ic{width:16px;height:16px;color:var(--s-faint);transition:transform .2s}
+.mapp.ws .ws-switch[open] summary > .ic{transform:rotate(180deg)}
+.mapp.ws .ws-menu{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;padding:6px;background:#FFFFFF;border:1px solid var(--s-line);border-radius:12px;box-shadow:0 12px 32px -12px rgba(15,20,25,.18)}
+.mapp.ws .ws-menu-l{padding:6px 8px 4px;font-size:12px;font-weight:500;color:var(--s-faint)}
+.mapp.ws .ws-menu-i{display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px;padding:0 8px;border-radius:7px;font-size:13.5px;font-weight:500;color:var(--s-text)}
+.mapp.ws .ws-menu-i:hover{background:var(--s-hover);color:var(--s-ink)}
+.mapp.ws .ws-menu-i.on{color:var(--s-ink);font-weight:600}
+.mapp.ws .ws-menu-i .ic{width:15px;height:15px;color:var(--s-faint)}
+.mapp.ws .ws-menu-i.on .ic{color:var(--s-ink)}
+.mapp.ws .ws-menu i{display:block;height:1px;margin:6px 2px;background:var(--s-line)}
+
+/* Groups of pages, each folding away like Circle's */
+.mapp.ws .ws-groups{display:flex;flex-direction:column;gap:2px}
+.mapp.ws .ws-group{margin-top:6px}
+.mapp.ws .ws-group:first-child{margin-top:0}
+.mapp.ws .ws-group summary{list-style:none;display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--s-faint);cursor:pointer;user-select:none;transition:color .15s}
+.mapp.ws .ws-group summary::-webkit-details-marker{display:none}
+.mapp.ws .ws-group summary:hover{color:var(--s-ink)}
+.mapp.ws .ws-group summary .ic{width:14px;height:14px;opacity:0;transform:rotate(-90deg);transition:transform .2s,opacity .15s}
+.mapp.ws .ws-group summary:hover .ic{opacity:1}
+.mapp.ws .ws-group[open] summary .ic{transform:none}
+.mapp.ws .side-nav{display:flex;flex-direction:column;gap:1px}
+.mapp.ws .mside .nav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border:0;border-radius:7px;font-size:13.5px;font-weight:500;letter-spacing:-.006em;color:var(--s-sub);background:transparent;box-shadow:none;transition:background .12s,color .12s}
+.mapp.ws .mside .nav .ic{width:16px;height:16px;color:var(--s-faint);flex:none;transition:color .12s}
+.mapp.ws .mside .nav .nav-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapp.ws .mside .nav:hover{background:var(--s-hover);color:var(--s-ink);padding-left:10px}
+.mapp.ws .mside .nav:hover .ic{color:var(--s-text)}
+.mapp.ws .mside .nav[aria-current]{background:var(--s-on);color:var(--s-ink);font-weight:500;box-shadow:none}
+.mapp.ws .mside .nav[aria-current] .ic{color:var(--s-ink)}
+.mapp.ws .mside .nav .count{margin-left:auto;background:none;padding:0;font-size:12px;font-weight:500;color:var(--s-faint);font-variant-numeric:tabular-nums}
+
+/* You, at the foot */
+.mapp.ws .ws-you{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:4px;border-top:1px solid var(--s-line)}
+.mapp.ws .ws-you-me{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;color:var(--s-ink);transition:background .15s}
+.mapp.ws .ws-you-me:hover,.mapp.ws .ws-you-me[aria-current]{background:var(--s-hover)}
+.mapp.ws .ws-you-me .av{width:30px;height:30px;font-size:11px;border:0}
+.mapp.ws .ws-you-me span{min-width:0;line-height:1.25}
+.mapp.ws .ws-you-me b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .ws-you-me small{display:block;font-size:12px;color:var(--s-sub)}
+.mapp.ws .ws-you-ic{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--s-faint);transition:background .15s,color .15s}
+.mapp.ws .ws-you-ic:hover{background:var(--s-hover);color:var(--s-ink)}
+.mapp.ws .ws-you-ic .ic{width:17px;height:17px}
+
+/* ------------------------------------------------------------ top bar */
+.mapp.ws .mtop{position:sticky;top:0;z-index:8;min-height:56px;padding:0 28px;gap:10px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--s-line);backdrop-filter:none}
+.mapp.ws .sidefold{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--s-faint);box-shadow:none}
+.mapp.ws .sidefold:hover{background:var(--s-hover);color:var(--s-ink)}
+.mapp.ws .cmd{flex:0 1 420px;height:34px;padding:0 12px;gap:8px;border:0;border-radius:8px;background:#F1F2F4;box-shadow:none;color:var(--s-faint);font-size:13.5px}
+.mapp.ws .cmd:hover{background:#EAECEF;box-shadow:none;color:var(--s-sub)}
+.mapp.ws .cmd .ic{width:16px;height:16px}
+.mapp.ws .iconbtn{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--s-sub);box-shadow:none}
+.mapp.ws .iconbtn:hover{background:var(--s-hover);color:var(--s-ink)}
+.mapp.ws .iconbtn .ic{width:18px;height:18px}
+.mapp.ws .iconbtn .dot{top:7px;right:8px;width:7px;height:7px;background:#E5484D;border:2px solid #FFFFFF;box-sizing:content-box}
+.mapp.ws .m-postbtn{height:34px;padding:0 12px;gap:6px;font-size:13.5px}
+.mapp.ws .m-postbtn .ic{width:15px;height:15px}
+
+/* ------------------------------------------------------------ the page */
+.mapp.ws .mbody{width:100%;max-width:1200px;margin:0 auto;padding:32px 40px 96px}
+
+/* Type */
+.mapp.ws h1,.mapp.ws h2,.mapp.ws h3{text-wrap:balance}
+.mapp.ws p{text-wrap:pretty}
+.mapp.ws .pagehead{margin-bottom:28px;align-items:flex-end}
+.mapp.ws .pagehead h1,.mapp.ws .sec > h1,.mapp.ws .mbody > h1,.mapp.ws .m-greet h1,.mapp.ws .done h1{font-size:24px!important;font-weight:600;line-height:1.2;letter-spacing:-.024em;color:var(--s-ink)}
+.mapp.ws .pagehead p,.mapp.ws .lead,.mapp.ws .m-greet p,.mapp.ws .done p{margin-top:6px;font-size:14px;line-height:1.55;color:var(--s-sub);max-width:60ch}
+.mapp.ws .m-h2,.mapp.ws .sec > h2,.mapp.ws .panel h2{font-size:16px;font-weight:600;letter-spacing:-.014em}
+.mapp.ws .sec > h3,.mapp.ws .m-card h3,.mapp.ws .panel h3,.mapp.ws .sechead h3,.mapp.ws .m-cardhead h3{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.mapp.ws .m-muted,.mapp.ws .muted{color:var(--s-sub)}
+.mapp.ws .crumbs{font-size:13px;color:var(--s-faint)}
+.mapp.ws .crumbs a{font-weight:500;color:var(--s-sub)}
+.mapp.ws .m-ulink,.mapp.ws .sechead a,.mapp.ws .m-cardhead a{border:0;padding:0;font-size:13px;font-weight:500;color:var(--s-sub)}
+.mapp.ws .m-ulink:hover,.mapp.ws .sechead a:hover,.mapp.ws .m-cardhead a:hover{color:var(--s-ink)}
+
+/* Kinds of post: a small coloured dot and the word, in sentence case */
+.mapp.ws .m-kind{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+.mapp.ws .m-kind::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.mapp.ws .m-tag{height:auto;padding:0;background:none!important;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px}
+.mapp.ws .m-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* Surfaces */
+.mapp.ws .panel,.mapp.ws .stat,.mapp.ws .tablewrap,.mapp.ws .circlecard,.mapp.ws .card,.mapp.ws .m-card,.mapp.ws .vcard,.mapp.ws .bizcard,.mapp.ws .coursecard,.mapp.ws .m-evcard,.mapp.ws .mcard,.mapp.ws .m-compose,.mapp.ws .m-ao,.mapp.ws .m-threads,.mapp.ws .m-people,.mapp.ws .m-hello{background:#FFFFFF;border:1px solid var(--s-line);border-radius:12px;box-shadow:none}
+.mapp.ws .panel,.mapp.ws .m-card{padding:20px}
+.mapp.ws .empty{background:#FFFFFF;border:1px dashed var(--s-line2);border-radius:12px}
+.mapp.ws a.panel:hover,.mapp.ws .stat:hover,.mapp.ws .m-evcard:hover,.mapp.ws a.card:hover,.mapp.ws a.circlecard:hover,.mapp.ws .circlecard.linkrow:hover,.mapp.ws .vcard:hover,.mapp.ws .bizcard:hover,.mapp.ws .coursecard:hover,.mapp.ws .mcard:hover{border-color:var(--s-line2);box-shadow:none;transform:none}
+.mapp.ws .stat{padding:16px 18px}
+.mapp.ws .stat b{font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mapp.ws .stat span{font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .m-vhead,.mapp.ws .m-chead,.mapp.ws .m-strip{border-radius:12px}
+.mapp.ws .m-vhead h1,.mapp.ws .m-chead h1,.mapp.ws .m-hello h1{font-size:28px;font-weight:600;letter-spacing:-.028em;color:inherit}
+.mapp.ws .m-hello h1{color:var(--s-ink)}
+.mapp.ws .m-strip{padding:12px 14px;font-size:13.5px}
+.mapp.ws .m-strip:hover{transform:none;box-shadow:none}
+
+/* The feed */
+.mapp.ws .m-greet{gap:14px}
+.mapp.ws .m-greet .av{width:40px;height:40px;border:0;font-size:14px}
+.mapp.ws .m-feedgrid{gap:28px;margin-top:24px;grid-template-columns:minmax(0,1fr) 300px}
+.mapp.ws .m-compose{padding:10px 12px;font-size:14px;color:var(--s-faint)}
+.mapp.ws .m-compose:hover{border-color:var(--s-line2);box-shadow:none}
+.mapp.ws .m-compose .av{width:32px;height:32px}
+.mapp.ws .m-compose .m-go span{height:30px;font-size:12.5px;font-weight:600}
+.mapp.ws article.m-post{margin-top:12px;padding:16px 20px;border-radius:12px;gap:12px;grid-template-columns:36px minmax(0,1fr)}
+.mapp.ws article.m-post:hover{border-color:var(--s-line2);background:#FFFFFF;padding-left:20px;padding-right:20px}
+.mapp.ws article.m-post > .av{width:36px;height:36px;font-size:12px}
+.mapp.ws article.m-post .m-meta{font-size:13.5px;gap:4px 8px}
+.mapp.ws article.m-post .m-meta b{font-weight:600}
+.mapp.ws article.m-post h3{margin-top:6px;font-size:16px;font-weight:600;line-height:1.4;letter-spacing:-.014em}
+.mapp.ws article.m-post p{margin-top:4px;font-size:14px;line-height:1.55;color:var(--s-text)}
+.mapp.ws article.m-post .m-acts{margin-top:12px;padding-top:10px;border-top:1px solid var(--s-line)}
+.mapp.ws .m-act{height:30px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:500}
+
+/* Rows and lists */
+.mapp.ws .m-ao,.mapp.ws .m-threads,.mapp.ws .m-people{padding:0 18px}
+.mapp.ws .m-aorow{padding:16px 0;gap:16px}
+.mapp.ws .m-aorow b{font-size:15px;font-weight:600;letter-spacing:-.012em}
+.mapp.ws .m-thread b,.mapp.ws .m-person b{font-size:14px;font-weight:600}
+.mapp.ws .m-row{padding:10px 0;font-size:13.5px}
+.mapp.ws .m-row .m-ic{width:32px;height:32px;border-radius:8px}
+.mapp.ws .m-row b{font-weight:600}
+.mapp.ws .li b,.mapp.ws .task b{font-weight:600}
+.mapp.ws .date,.mapp.ws .evt .date,.mapp.ws .m-date{border:1px solid var(--s-line);border-radius:8px;background:#FFFFFF}
+.mapp.ws .date b,.mapp.ws .m-date b{font-weight:600}
+.mapp.ws .date span,.mapp.ws .m-date span{font-size:10px;font-weight:500;letter-spacing:.04em}
+
+/* Tables */
+.mapp.ws .table{font-size:13.5px}
+.mapp.ws .table th{padding:10px 14px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--s-faint);background:#FFFFFF;border-bottom:1px solid var(--s-line)}
+.mapp.ws .table td{padding:12px 14px;border-bottom:1px solid var(--s-line)}
+.mapp.ws .table tr:last-child td{border-bottom:0}
+
+/* Tabs, chips and filters */
+.mapp.ws .tabs{gap:2px;border-bottom:1px solid var(--s-line)}
+.mapp.ws .tabs a{margin-right:16px;padding:10px 0;font-size:13.5px;font-weight:500;color:var(--s-sub)}
+.mapp.ws .tabs a[aria-current]{color:var(--s-ink);border-bottom-color:var(--s-ink)}
+.mapp.ws .fchip{height:30px;padding:0 11px;border:1px solid var(--s-line);border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:500;color:var(--s-sub)}
+.mapp.ws .fchip:hover{border-color:var(--s-line2);color:var(--s-ink);transform:none}
+.mapp.ws .fchip.on{background:var(--s-ink);border-color:var(--s-ink);color:#FFFFFF}
+.mapp.ws .chip{border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;background:var(--s-hover);color:var(--s-sub)}
+.mapp.ws .tiertag{border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none}
+
+/* Buttons: quiet, no lift, no sweep */
+.mapp.ws .btn{height:34px;padding:0 14px;gap:6px;border-radius:8px;font-size:13.5px;font-weight:500;letter-spacing:-.006em;box-shadow:none;transform:none}
+.mapp.ws .btn-sm{height:30px;padding:0 11px;font-size:13px}
+.mapp.ws .btn:hover{transform:none}
+.mapp.ws .btn-primary,.mapp.ws .btn-dark{background:var(--s-ink);border:1px solid var(--s-ink);color:#FFFFFF}
+.mapp.ws .btn-primary:hover,.mapp.ws .btn-dark:hover{background:#262D35;border-color:#262D35;box-shadow:none}
+.mapp.ws .btn-primary::after,.mapp.ws .m-shine::after{display:none}
+.mapp.ws .btn-ghost{background:#FFFFFF;border:1px solid var(--s-line);color:var(--s-ink)}
+.mapp.ws .btn-ghost:hover{background:var(--s-hover);border-color:var(--s-line2);box-shadow:none}
+
+/* Forms */
+.mapp.ws .field > span:first-child,.mapp.ws .field > label{margin-bottom:6px;font-size:13px;font-weight:500;color:var(--s-ink)}
+.mapp.ws .field .hint,.mapp.ws .field > span.hint{font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .field input,.mapp.ws .field select,.mapp.ws .field textarea,.mapp.ws .input,.mapp.ws .searchrow input{min-height:36px;padding:7px 11px;border:1px solid var(--s-line2);border-radius:8px;background:#FFFFFF;font-size:14px;color:var(--s-ink);box-shadow:none}
+.mapp.ws .field textarea{padding:9px 11px}
+.mapp.ws .searchrow input,.mapp.ws .searchrow .btn{height:36px}
+.mapp.ws .field input:focus,.mapp.ws .field select:focus,.mapp.ws .field textarea:focus,.mapp.ws .input:focus,.mapp.ws .searchrow input:focus{border-color:var(--s-ink);box-shadow:0 0 0 3px rgba(15,20,25,.08);outline:0}
+.mapp.ws .check,.mapp.ws .radio{padding:12px 14px;border:1px solid var(--s-line);border-radius:10px;background:#FFFFFF}
+.mapp.ws .check:hover,.mapp.ws .radio:hover{border-color:var(--s-line2)}
+.mapp.ws .check:has(input:checked),.mapp.ws .radio:has(input:checked){border-color:var(--s-ink);background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--s-ink)}
+
+/* Messages */
+.mapp.ws .m-chat{border-radius:12px;background:#FFFFFF;border:1px solid var(--s-line)}
+.mapp.ws .m-bubble{font-size:14px;border-radius:14px 14px 14px 4px;background:var(--s-hover);border:0}
+.mapp.ws .m-bubble.me{border-radius:14px 14px 4px 14px;background:var(--s-ink)}
+
+/* Done screens */
+.mapp.ws .doneic,.mapp.ws .doneic.warn{width:44px;height:44px;border-radius:10px;box-shadow:none}
+
+/* ------------------------------------------------------------ sizes */
+@container app (min-width: 861px) and (max-width: 1100px){
+  .mapp.ws,.mapp.v2.ws,.mapp.v2.ws.no-rail{grid-template-columns:232px minmax(0,1fr)}
+  .mapp.ws .mtop{padding:0 20px}
+  .mapp.ws .mbody{padding:28px 24px 96px}
+  .mapp.ws .m-feedgrid{grid-template-columns:minmax(0,1fr)}
+}
+@container app (max-width: 860px){
+  .mapp.ws,.mapp.v2.ws,.mapp.v2.ws.no-rail{grid-template-columns:minmax(0,1fr)}
+  .mapp.ws .mside{display:none}
+  .mapp.ws .mtop{padding:0 16px}
+  .mapp.ws .mbody{padding:20px 16px 110px}
+  .mapp.ws .pagehead h1,.mapp.ws .sec > h1,.mapp.ws .mbody > h1,.mapp.ws .m-greet h1{font-size:21px!important}
+  .mapp.ws .m-vhead h1,.mapp.ws .m-chead h1,.mapp.ws .m-hello h1{font-size:23px}
+  .mapp.ws .mtabs{background:rgba(255,255,255,.97);border-top:1px solid var(--s-line)}
+  .mapp.ws .mtabs a{font-size:11px;font-weight:500}
+}

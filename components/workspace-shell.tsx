@@ -6,7 +6,7 @@ import { Ic } from "@/components/icon";
 import { SidebarToggle } from "@/components/sidebar-toggle";
 import { WorkspaceNav } from "@/components/workspace-nav";
 import { Av } from "@/components/bits";
-import { SPACES, WORKSPACE_START } from "@/components/spaces";
+import { WORKSPACE_START } from "@/components/spaces";
 
 // What the workspace calls itself on a phone, where the bar sits under
 // the site header and repeating the wordmark would say nothing.
@@ -18,9 +18,9 @@ const WORKSPACE_NAME: Record<string, string> = {
   edu: "Educator",
 };
 
-// appShell, as the prototype builds it: a rail of spaces, the sidebar
-// for the space you are in, a command bar, the page, and the tabs that
-// appear in place of all of it on a phone.
+// The workspace: one sidebar with every page in it, a slim bar across
+// the top for search and posting, the page, and the tabs that take the
+// sidebar's place on a phone.
 export async function WorkspaceShell({
   kind = "member",
   nav,
@@ -62,12 +62,11 @@ export async function WorkspaceShell({
     unread = count ?? 0;
   }
 
-  const spaces = SPACES[kind] ?? SPACES.member;
   const dark = kind === "admin" || kind === "global";
   const home = WORKSPACE_START[kind] ?? "/home";
 
   return (
-    <div className={`mapp v2 ws ${spaces.length > 1 ? "" : "no-rail"} ${dark ? "admin" : ""} shell-${kind}`}>
+    <div className={`mapp v2 ws no-rail ${dark ? "admin" : ""} shell-${kind}`}>
       <WorkspaceNav
         kind={kind}
         name={who}
@@ -90,7 +89,6 @@ export async function WorkspaceShell({
           <Link className="cmd" href={searchHref ?? "/search"}>
             <Ic name="search" />
             <span>{searchText ?? "Search people, businesses, events"}</span>
-            <em>Search</em>
           </Link>
           <span className="spacer" />
           {switchTo ? (

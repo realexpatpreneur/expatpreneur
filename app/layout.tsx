@@ -6,6 +6,8 @@ import "./forms.css";
 // The design of the public pages, scoped so the workspaces keep theirs.
 import "./design.css";
 import "./workspace.css";
+// The workspace shell and its type, after Circle's own app.
+import "./shell.css";
 import { siteUrl, siteName, siteDescription } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 
@@ -46,7 +48,7 @@ export default function RootLayout({
           crossOrigin=""
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
           rel="stylesheet"
         />
       </head>

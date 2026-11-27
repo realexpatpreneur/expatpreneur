@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Ic } from "@/components/icon";
 import { Av } from "@/components/bits";
@@ -12,7 +13,7 @@ import {
   type Space,
 } from "@/components/spaces";
 
-// The rail, the sidebar and the bottom tabs. It reads the address
+// The sidebar and the bottom tabs. It reads the address
 // itself, so the page it wraps does not have to say where it is.
 //
 // The sidebar and the phone tabs fetch their pages in full ahead of the
@@ -70,72 +71,103 @@ export function WorkspaceNav({
   const tabs = TABS[kind] ?? TABS.member;
   const others = OTHER_WORKSPACES.filter(([k]) => k !== kind && workspaces.includes(k));
 
+  // The workspace you are in, as the switcher names it.
+  const thisName =
+    OTHER_WORKSPACES.find(([k]) => k === kind)?.[2] ?? "Member space";
+
+  // The switcher closes when you click away from it or open a page.
+  const switcher = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (switcher.current) switcher.current.open = false;
+  }, [path]);
+  useEffect(() => {
+    const away = (e: MouseEvent) => {
+      const el = switcher.current;
+      if (el?.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    document.addEventListener("click", away);
+    return () => document.removeEventListener("click", away);
+  }, []);
+
+  // You is the person at the foot of the menu, so it is not a group too.
+  const groups = spaces.filter((sp) => sp.id !== "you");
+
+  const item = ([href, icon, label, count]: (typeof here.items)[number]) => (
+    <Link
+      key={href}
+      className="nav"
+      href={href}
+      prefetch
+      aria-current={current(href) ? "page" : undefined}
+    >
+      <Ic name={icon} />
+      <span className="nav-t">{label}</span>
+      {count ? <span className="count">{count}</span> : null}
+    </Link>
+  );
+
   return (
     <>
-      {spaces.length > 1 ? (
-        <nav className="rail" aria-label="Spaces">
-          <Link className="rail-mark" href={WORKSPACE_START[kind] ?? "/home"} title="ExpatPreneurs">
+      <aside className="mside ws-side">
+        <details className="ws-switch" ref={switcher}>
+          <summary>
             <span className={`mark${dark ? " alt" : ""}`} aria-hidden="true">
               EP
             </span>
-          </Link>
-          {spaces.map((sp) => (
-            <Link
-              key={sp.id}
-              className={`rail-tile ${sp === here ? "on" : ""}`}
-              href={sp.items[0][0]}
-              title={sp.label}
-              aria-label={sp.label}
-            >
-              <Ic name={sp.icon} />
-              <span className="rail-tip">{sp.label}</span>
+            <span className="ws-switch-t">
+              <b>ExpatPreneurs</b>
+              <small>{sub ?? thisName}</small>
+            </span>
+            <Ic name="chevd" />
+          </summary>
+          <div className="ws-menu">
+            <span className="ws-menu-l">Workspaces</span>
+            <Link className="ws-menu-i on" href={WORKSPACE_START[kind] ?? "/home"}>
+              {thisName}
+              <Ic name="check" />
             </Link>
-          ))}
-          <div className="rail-foot">
-            <Link className="rail-tile rail-you" href="/me" title={name} aria-label={name}>
-              <Av name={name} className="av-sm" src={avatar} />
+            {others.map(([k, , label]) => (
+              <Link key={k} className="ws-menu-i" href={WORKSPACE_START[k]}>
+                {label}
+              </Link>
+            ))}
+            <i />
+            <Link className="ws-menu-i" href="/">
+              The website
+              <Ic name="external" />
             </Link>
           </div>
-        </nav>
-      ) : null}
+        </details>
 
-      <aside className="mside">
-        <div className="side-head">
-          <span className="side-ic">
-            <Ic name={here.icon} />
-          </span>
-          <div>
-            <b>{here.label}</b>
-            <span>{sub ?? "ExpatPreneurs"}</span>
-          </div>
-        </div>
-        <nav className="side-nav">
-          {here.items.map(([href, icon, label, count]) => (
-            <Link
-              key={href}
-              className="nav"
-              href={href}
-              prefetch
-              aria-current={current(href) ? "page" : undefined}
-            >
-              <Ic name={icon} />
-              {label}
-              {count ? <span className="count">{count}</span> : null}
-            </Link>
-          ))}
+        <nav className="ws-groups" aria-label="Pages">
+          {groups.map((sp, i) =>
+            groups.length > 1 ? (
+              <details key={sp.id} className="ws-group" open={i === 0 || sp === here}>
+                <summary>
+                  {sp.label}
+                  <Ic name="chevd" />
+                </summary>
+                <div className="side-nav">{sp.items.map(item)}</div>
+              </details>
+            ) : (
+              <div key={sp.id} className="side-nav">
+                {sp.items.map(item)}
+              </div>
+            )
+          )}
         </nav>
-        <div className="sidefoot">
-          {others.length ? <span className="navlabel">Workspaces</span> : null}
-          {others.map(([k, icon, label]) => (
-            <Link key={k} className="nav" href={WORKSPACE_START[k]}>
-              <Ic name={icon} />
-              {label}
-            </Link>
-          ))}
+
+        <div className="ws-you">
+          <Link className="ws-you-me" href="/me" aria-current={current("/me") ? "page" : undefined}>
+            <Av name={name} className="av-sm" src={avatar} />
+            <span>
+              <b>{name}</b>
+              <small>View profile</small>
+            </span>
+          </Link>
           {kind === "member" ? (
-            <Link className="nav" href="/settings">
+            <Link className="ws-you-ic" href="/settings" aria-label="Settings" title="Settings">
               <Ic name="gear" />
-              Settings
             </Link>
           ) : null}
         </div>
