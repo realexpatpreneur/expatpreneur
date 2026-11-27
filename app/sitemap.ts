@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
+import { membershipHidden, MEMBERSHIP_PATH } from "@/lib/payments";
 import { createClient } from "@/lib/supabase/server";
 
 // The public pages, and the Villages, articles and events that exist
 // today. Built when asked for, so a new Village appears in it the day
 // it is created.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const hidden = await membershipHidden();
   const fixed = [
     "",
     "/discover",
@@ -25,7 +27,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/legal/privacy",
     "/legal/terms",
     "/legal/cookies",
-  ].map((path) => ({
+  ]
+    // The Membership page is hidden while payments are set aside.
+    .filter((path) => !(hidden && path.startsWith(MEMBERSHIP_PATH)))
+    .map((path) => ({
     url: `${siteUrl}${path}`,
     lastModified: new Date(),
     changeFrequency: "weekly" as const,

@@ -1,3 +1,4 @@
+import { withoutMembership } from "@/lib/payments";
 import Link from "next/link";
 import { currentMember } from "@/lib/member";
 import { Ic } from "@/components/icon";
@@ -24,7 +25,7 @@ export async function SiteHeader() {
   const saved = await menu("header");
   const links: [string, string][] = forWho(saved, Boolean(member)).length
     ? forWho(saved, Boolean(member)).map((i) => [i.href, i.label] as [string, string])
-    : PUBNAV;
+    : await withoutMembership(PUBNAV);
   const user = member;
   const name = member?.full_name ?? null;
 

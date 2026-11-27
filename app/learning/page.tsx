@@ -2,6 +2,7 @@ import { DualPage } from "@/components/dual-page";
 import { PublicPage } from "@/components/public-page";
 import { PageBlocks } from "@/components/page-blocks";
 import Link from "next/link";
+import { MembershipLink } from "@/components/membership-link";
 import { createClient } from "@/lib/supabase/server";
 import { whoIsHere, isPaid } from "@/lib/member";
 import { Arrow, Faces, PHOTO } from "@/components/design/parts";
@@ -245,9 +246,9 @@ export default async function LearningPage({
                   share.
                 </p>
               </div>
-              <Link className="d-btn d-btn-line d-shine" href="/membership">
+              <MembershipLink className="d-btn d-btn-line d-shine">
                 See membership
-              </Link>
+              </MembershipLink>
             </div>
           </section>
 
@@ -266,7 +267,7 @@ export default async function LearningPage({
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                   <Link className="d-btn d-btn-mint d-shine" href="/apply">Request an invitation <Arrow /></Link>
-                  <Link className="d-btn d-btn-ghost" href="/membership">What membership costs</Link>
+                  <MembershipLink className="d-btn d-btn-ghost">What membership costs</MembershipLink>
                 </div>
               </div>
             </div>
@@ -371,12 +372,13 @@ export default async function LearningPage({
               workshops. ExpatPreneurs handles the payment and pays you your
               share.
             </p>
-            <Link
-              className="btn btn-ghost btn-sm"
-              href={member ? "/educator" : "/membership"}
-            >
-              {member ? "Your teaching" : "See membership"}
-            </Link>
+            {member ? (
+              <Link className="btn btn-ghost btn-sm" href="/educator">
+                Your teaching
+              </Link>
+            ) : (
+              <MembershipLink className="btn btn-ghost btn-sm">See membership</MembershipLink>
+            )}
           </div>
         </section>
 
@@ -391,9 +393,9 @@ export default async function LearningPage({
               <Link className="btn btn-primary" href="/apply">
                 Request an invitation
               </Link>{" "}
-              <Link className="btn btn-ghost" href="/membership">
+              <MembershipLink className="btn btn-ghost">
                 What membership costs
-              </Link>
+              </MembershipLink>
             </p>
           </section>
         )}

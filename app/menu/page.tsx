@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PublicPage } from "@/components/public-page";
+import { membershipHidden, MEMBERSHIP_PATH } from "@/lib/payments";
 
 export const metadata = { title: "Menu, ExpatPreneurs Global" };
 
@@ -64,7 +65,13 @@ function Go() {
 }
 
 // The menu that opens from the menu button on small screens.
-export default function PublicMenuPage() {
+export default async function PublicMenuPage() {
+  // The Membership page is hidden while payments are set aside.
+  const hidden = await membershipHidden();
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter(([href]) => !(hidden && href.startsWith(MEMBERSHIP_PATH))),
+  }));
   return (
     <PublicPage>
       <main className="d-page">
@@ -78,7 +85,7 @@ export default function PublicMenuPage() {
         <section className="d-sec d-sec-top0">
           <div className="d-wrap">
             <div className="d-biz" style={{ rowGap: 64 }}>
-              {GROUPS.map((group) => (
+              {groups.map((group) => (
                 <section key={group.title}>
                   <h2 className="d-eyebrow">{group.title}</h2>
                   <div className="d-rows" style={{ marginTop: 18 }}>

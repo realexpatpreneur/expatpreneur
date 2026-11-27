@@ -2,6 +2,7 @@ import { DualPage } from "@/components/dual-page";
 import { PageBlocks } from "@/components/page-blocks";
 import { MemberCard } from "@/components/member-card";
 import Link from "next/link";
+import { MembershipLink } from "@/components/membership-link";
 import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
 import { SubscribeForm } from "@/app/media/subscribe-form";
@@ -258,9 +259,9 @@ export default async function PublicMembersPage({
                     Request an invitation
                     <Arrow />
                   </Link>
-                  <Link className="d-btn d-btn-ghost" href="/membership">
+                  <MembershipLink className="d-btn d-btn-ghost">
                     What membership costs
-                  </Link>
+                  </MembershipLink>
                 </div>
               </div>
               <div className="d-boxed d-form">
@@ -396,9 +397,9 @@ export default async function PublicMembersPage({
               <Link className="btn btn-primary" href="/apply">
                 Request an invitation
               </Link>{" "}
-              <Link className="btn btn-ghost" href="/membership">
+              <MembershipLink className="btn btn-ghost">
                 What membership costs
-              </Link>
+              </MembershipLink>
             </p>
 
             <div className="panel panel-wash" style={{ marginTop: 24 }}>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { currentMember, currentRoles, workspacesFor } from "@/lib/member";
+import { membershipHidden, MEMBERSHIP_PATH } from "@/lib/payments";
 import { createClient } from "@/lib/supabase/server";
 import { Ic } from "@/components/icon";
 import { SidebarToggle } from "@/components/sidebar-toggle";
@@ -73,6 +74,7 @@ export async function WorkspaceShell({
         dark={dark}
         avatar={face}
         workspaces={workspacesFor(roles)}
+        hidden={(await membershipHidden()) ? [MEMBERSHIP_PATH] : []}
         sub={kind === "member" && member?.villageName ? `${member.villageName} Village` : undefined}
       />
 

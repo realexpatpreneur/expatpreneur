@@ -1,3 +1,4 @@
+import { membershipHidden, MEMBERSHIP_PATH } from "@/lib/payments";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +19,10 @@ export const menu = cache(async function menu(name: string): Promise<MenuItem[]>
       .select("label, href, new_tab, signed_in")
       .eq("menu", name)
       .order("position");
-    return data ?? [];
+    // The Membership page is hidden while payments are set aside, so
+    // no saved menu links to it.
+    const hidden = await membershipHidden();
+    return (data ?? []).filter((item) => !(hidden && item.href.startsWith(MEMBERSHIP_PATH)));
   } catch {
     return [];
   }

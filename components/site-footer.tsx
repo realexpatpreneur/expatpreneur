@@ -1,3 +1,4 @@
+import { membershipHidden, MEMBERSHIP_PATH } from "@/lib/payments";
 import Link from "next/link";
 import { menu, type MenuItem } from "@/lib/menus";
 import { createClient } from "@/lib/supabase/server";
@@ -39,11 +40,15 @@ export async function SiteFooter() {
     )
   );
 
+  // The Membership page is hidden while payments are set aside.
+  const hidden = await membershipHidden();
   const links = (name: string, fallback: [string, string][]) =>
     (saved[name]?.length
       ? saved[name].map((i) => [i.href, i.label] as [string, string])
       : fallback
-    ).map(([href, label]) => (
+    )
+      .filter(([href]) => !(hidden && href.startsWith(MEMBERSHIP_PATH)))
+      .map(([href, label]) => (
       <Link key={`${href}${label}`} href={href}>
         {label}
       </Link>

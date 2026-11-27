@@ -24,6 +24,7 @@ export function WorkspaceNav({
   avatar = null,
   sub,
   workspaces = ["member"],
+  hidden = [],
 }: {
   kind: string;
   name: string;
@@ -36,9 +37,15 @@ export function WorkspaceNav({
   // a member is no longer shown Local Admin and Global team links that
   // would only send them back home.
   workspaces?: string[];
+  // Pages left out of the menu, such as the Membership page while
+  // payments are set aside.
+  hidden?: string[];
 }) {
   const path = usePathname() ?? "/";
-  const spaces = SPACES[kind] ?? SPACES.member;
+  const spaces = (SPACES[kind] ?? SPACES.member).map((sp) => ({
+    ...sp,
+    items: sp.items.filter(([href]) => !hidden.includes(href)),
+  }));
 
   const depth = (href: string) => (path === href ? 100 : path.startsWith(href + "/") ? href.length : 0);
   let here: Space = spaces[0];

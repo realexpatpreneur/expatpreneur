@@ -25,3 +25,22 @@ export const paymentsOn = cache(async function paymentsOn(): Promise<boolean> {
     return true;
   }
 });
+
+// While payments are set aside the Membership page is hidden from the
+// public rather than rewritten: it answers as if it does not exist, and
+// every link to it is left out. Its words and prices stay exactly as
+// they are, so switching payments back on brings it back unchanged.
+export const MEMBERSHIP_PATH = "/membership";
+
+export async function membershipHidden(): Promise<boolean> {
+  return !(await paymentsOn());
+}
+
+// A list of [href, label] links without the Membership page, while it
+// is hidden.
+export async function withoutMembership<T extends readonly [string, ...unknown[]]>(
+  links: T[]
+): Promise<T[]> {
+  if (!(await membershipHidden())) return links;
+  return links.filter(([href]) => !href.startsWith(MEMBERSHIP_PATH));
+}

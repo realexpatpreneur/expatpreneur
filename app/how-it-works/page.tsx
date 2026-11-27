@@ -1,5 +1,6 @@
 import { paymentsOn } from "@/lib/payments";
 import Link from "next/link";
+import { MembershipLink } from "@/components/membership-link";
 import { livePage } from "@/lib/pages";
 import { Blocks } from "@/components/blocks";
 import { PublicPage } from "@/components/public-page";
@@ -75,7 +76,7 @@ export default async function HowItWorksPage() {
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 32 }}>
                 <Link className="d-btn d-btn-dark d-shine" href="/apply">Request your invitation <Arrow /></Link>
-                <Link className="d-btn d-btn-line d-shine" href="/membership">See membership</Link>
+                <MembershipLink className="d-btn d-btn-line d-shine">See membership</MembershipLink>
               </div>
             </div>
             <div className="d-heroart" style={{ height: 470 }} role="img" aria-label="Members of the network in three Villages">
@@ -297,7 +298,7 @@ export default async function HowItWorksPage() {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                 <Link className="d-btn d-btn-mint d-shine" href="/apply">Request your invitation <Arrow /></Link>
-                <Link className="d-btn d-btn-ghost" href="/membership">See membership</Link>
+                <MembershipLink className="d-btn d-btn-ghost">See membership</MembershipLink>
               </div>
             </div>
           </div>
