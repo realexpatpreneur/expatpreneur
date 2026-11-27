@@ -565,3 +565,68 @@ body .mcard:hover{border-color:#0F1419;transform:translate(-4px,-4px);box-shadow
   .ws .mtop{padding:0 20px}
   .ws .mbody{padding:24px 20px 110px}
 }
+
+/* After Circle's own app (community.circle.so), November 2026: a soft
+   grey canvas, the menu and top bar in white, and the content on white
+   surfaces with a hairline edge and generous rounding. Type in two
+   greys: #191B1F for what matters, #545861 for what supports it. */
+.ws{--m-line:#E4E7EB;--m-wash:#F0F3F5;--m-canvas:#F7F9FA;--m-sub:#545861}
+.ws .mmain{background:var(--m-canvas)}
+.ws .mtop{min-height:64px;background:#FFFFFF;border-bottom:1px solid var(--m-line)}
+
+/* The rail turns light: white, grey icons, the space you are in on a
+   grey tile. */
+.mapp.ws .rail,.mapp.ws.admin .rail{background:#FFFFFF;border-right:1px solid var(--m-line)}
+.ws .rail-tile,.ws.admin .rail-tile{background:transparent;border:0;color:#8A919B}
+.ws .rail-tile:hover,.ws.admin .rail-tile:hover{background:var(--m-wash);color:#191B1F}
+.ws .rail-tile.on,.ws.admin .rail-tile.on{background:var(--m-wash);color:#191B1F}
+.ws .rail-tile.on::before{background:#191B1F}
+.ws .rail-you .av{outline-color:var(--m-line)}
+
+/* The menu in Circle's measures */
+.mapp.ws .mside{border-right:1px solid var(--m-line)}
+.ws .mside .nav{height:36px;padding:0 12px;font-size:14px;font-weight:500;color:var(--m-sub)}
+.ws .mside .nav .ic{color:#8A919B}
+.ws .mside .nav:hover,.ws .mside .nav[aria-current]{background:var(--m-wash);color:#191B1F}
+.ws .mside .nav[aria-current]{font-weight:600}
+.ws .navlabel{font-size:14px;font-weight:600;color:var(--m-sub);padding:0 12px 6px}
+.ws .side-head b{font-size:16px}
+
+/* Words */
+.ws .pagehead h1,.ws .sec > h1,.ws .mbody > h1,.ws .m-greet h1{font-size:24px;font-weight:700;letter-spacing:-.025em;color:#191B1F}
+.ws .pagehead p,.ws .lead,.ws .m-greet p,.ws .m-muted,.ws .muted{color:var(--m-sub)}
+
+/* Surfaces: white, a hairline, sixteen pixel corners */
+.mapp.ws .panel,.mapp.ws .stat,.mapp.ws .tablewrap,.mapp.ws .circlecard,.mapp.ws .card,.ws .m-card,.ws .vcard,.ws .bizcard,.ws .coursecard,.ws .m-evcard,body .ws .mcard,.ws .m-compose{background:#FFFFFF;border:1px solid var(--m-line);border-radius:16px}
+.mapp.ws .panel,.ws .m-card{padding:24px}
+.mapp.ws .empty{background:#FFFFFF;border-radius:16px}
+.ws .m-compose{padding:12px 14px}
+.ws .m-compose:hover{border-color:var(--m-edge);box-shadow:none}
+.ws .m-strip{border-radius:16px}
+.ws .m-vhead,.ws .m-chead{border-radius:16px}
+.ws .m-hello{background:#FFFFFF;border:1px solid var(--m-line);border-radius:16px;padding:24px;border-bottom:1px solid var(--m-line)}
+.ws .m-hello-photo{border-radius:12px}
+
+/* The feed: every post its own white surface */
+.ws article.m-post{background:#FFFFFF;border:1px solid var(--m-line);border-radius:16px;padding:20px 24px;margin-top:16px;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.ws article.m-post:hover{background:#FFFFFF;border-color:var(--m-edge)}
+.ws article.m-post > .av{width:40px;height:40px}
+.ws article.m-post .m-meta{font-size:14px;color:#191B1F}
+.ws article.m-post h3{font-size:18px;color:#191B1F}
+.ws article.m-post p{color:#3B3B3B}
+.ws article.m-post .m-acts{margin-top:14px;padding-top:12px;border-top:1px solid var(--m-line)}
+.ws article.m-post img{border-radius:12px}
+
+/* Lists that used to sit on the page sit on a surface now */
+.ws .m-threads,.ws .m-people{background:#FFFFFF;border:1px solid var(--m-line);border-radius:16px;padding:4px 20px}
+.ws .m-thread:last-child,.ws .m-person:last-child{border-bottom:0}
+
+/* Tables */
+.ws .table th{background:#FFFFFF;color:var(--m-sub);font-size:13px;font-weight:600;border-bottom:1px solid var(--m-line)}
+
+/* Buttons in Circle's measure */
+.ws .btn{height:36px;font-size:14px;font-weight:500;border-radius:8px}
+.ws .btn-sm{height:32px;font-size:13px}
+.ws .btn-ghost{background:#FFFFFF;border:1px solid var(--m-line);color:#191B1F}
+.ws .btn-ghost:hover{background:var(--m-wash);border-color:var(--m-line)}
+.ws .tabs{border-bottom-color:var(--m-line)}
