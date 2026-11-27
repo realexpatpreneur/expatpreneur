@@ -299,3 +299,6 @@
 .mapp.ws .tabs .chip{height:30px;padding:0 11px;border:1px solid var(--s-line);border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:500;color:var(--s-sub);display:inline-flex;align-items:center}
 .mapp.ws .tabs .chip.chip-mint{background:var(--s-ink);border-color:var(--s-ink);color:#FFFFFF}
 .mapp.ws .tabs:has(.chip){border-bottom:0;gap:8px;margin-top:16px}
+.mapp.ws .tiertag{display:inline-flex;align-items:center;gap:6px;height:auto;padding:0;border:0;border-radius:0;background:none;font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:#24806B}
+.mapp.ws .tiertag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.mapp.ws .tiertag.free{color:var(--s-sub)}
