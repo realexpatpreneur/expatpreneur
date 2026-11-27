@@ -302,3 +302,11 @@
 .mapp.ws .tiertag{display:inline-flex;align-items:center;gap:6px;height:auto;padding:0;border:0;border-radius:0;background:none;font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:#24806B}
 .mapp.ws .tiertag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .mapp.ws .tiertag.free{color:var(--s-sub)}
+
+/* A panel that is only a label and a number reads as a figure */
+.mapp.ws .panel > h3:first-child:has(+ p.lead:last-child){font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--s-sub)}
+.mapp.ws .panel > h3:first-child + p.lead:last-child{margin-top:6px!important;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--s-ink);font-variant-numeric:tabular-nums}
+
+/* A list sitting straight on the page gets a surface of its own */
+.mapp.ws .sec > .divide,.mapp.ws .sec > .stack > .divide{background:#FFFFFF;border:1px solid var(--s-line);border-radius:12px;padding:0 18px}
+.mapp.ws .sec > h2 + p.muted{margin:-6px 0 14px;font-size:13.5px}
