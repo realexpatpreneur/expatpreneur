@@ -151,7 +151,7 @@ export default async function ForYouPage({
   const tabs = [
     ["people", "People"],
     ["openings", "Openings"],
-    ["how", "How this is worked out"],
+    ["how", "How it works"],
   ] as const;
 
   return (
@@ -159,8 +159,7 @@ export default async function ForYouPage({
         <section className="sec">
           <h1>For you</h1>
           <p className="lead">
-            People and openings worth a few minutes, picked from what you
-            wrote about yourself and what is happening this week.
+            People and openings picked from your profile.
           </p>
           <div className="tabs">
             {tabs.map(([key, label]) => (
@@ -181,9 +180,7 @@ export default async function ForYouPage({
               <div className="panel">
                 <h3>Nothing to suggest yet</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
-                  This works from your industry, the markets you know and
-                  where you have lived. Filling those in on your profile is
-                  what makes it useful.
+                  Add your industry and markets to your profile to see suggestions.
                 </p>
                 <Link className="btn btn-ghost" href="/settings">
                   Fill in your profile
@@ -269,8 +266,7 @@ export default async function ForYouPage({
                 <h3>Markets you know</h3>
                 {marketsForMe.length === 0 ? (
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    Nobody is asking about the markets on your profile at the
-                    moment.
+                    Nobody is asking about your markets right now.
                   </p>
                 ) : (
                   <div className="divide" style={{ marginTop: 12 }}>
@@ -324,10 +320,6 @@ export default async function ForYouPage({
               {(pods ?? []).length ? (
                 <div className="panel">
                   <h3>Pods forming</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    A few members working towards something together, for a
-                    fixed stretch.
-                  </p>
                   <div className="divide" style={{ marginTop: 12 }}>
                     {(pods ?? []).map((pod) => (
                       <Link className="li linkrow" href={`/pods/${pod.slug}`} key={pod.id}>
@@ -371,10 +363,7 @@ export default async function ForYouPage({
               <div className="panel">
                 <h3>Where these come from</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
-                  Three things you wrote on your profile: your industry, the
-                  markets you know, and where you have lived. A person is
-                  suggested when one of those matches theirs, and the card
-                  says which one, so you can judge it rather than trust it.
+                  A match on your industry, your markets or where you have lived. Each card says which.
                 </p>
                 <dl className="kv">
                   <dt>Your industry</dt>
@@ -395,16 +384,13 @@ export default async function ForYouPage({
                 <div className="panel panel-wash">
                   <h3>What it does not do</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    It does not watch what you read, who you looked at or how
-                    long you stayed. Nothing here is learned about you behind
-                    your back; it is your own profile, read back.
+                    It never tracks what you read or whose profile you open.
                   </p>
                 </div>
                 <div className="panel panel-wash">
                   <h3>Who can see you here</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    The same people who can see you in the Directory, and no
-                    others. Suggestions never reach past the access rules.
+                    Only the people who can see you in the Directory.
                   </p>
                 </div>
               </div>

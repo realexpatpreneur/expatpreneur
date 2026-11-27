@@ -227,7 +227,7 @@ export default async function SettingsPage({
                                 year: "numeric",
                               })}`
                             : member.free
-                              ? "Free for now. Membership costs nothing at the moment."
+                              ? "Free for now."
                               : member.complimentary
                                 ? "Complimentary, given by an admin."
                                 : "Active"
@@ -375,9 +375,7 @@ export default async function SettingsPage({
                   <h3>Where you take part</h3>
                   {village?.kind === "global" ? (
                     <p className="muted small" style={{ marginTop: 4 }}>
-                      Your Village is the Global Village: global events, online
-                      Circles and members in every Village. To add a city, ask
-                      to move to that Village above.
+                      You are in the Global Village. To add a city, ask to move above.
                     </p>
                   ) : (
                     <>
@@ -440,8 +438,7 @@ export default async function SettingsPage({
                 <div className="panel">
                   <h3>Leaving</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
-                    Your profile comes down and your Local Admin takes you out
-                    of the WhatsApp groups.
+                    Your profile comes down and you leave the WhatsApp groups.
                   </p>
                   <LeaveForm />
                 </div>

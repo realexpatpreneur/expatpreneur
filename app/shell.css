@@ -281,3 +281,21 @@
 @container app (max-width: 860px){.mapp.ws .m-phero h1{font-size:24px}}
 .mapp.ws .m-portrait{border-radius:12px;overflow:hidden}
 .mapp.ws .m-biz{border:1px solid var(--s-line);border-radius:12px;overflow:hidden;background:#FFFFFF}
+
+/* A search field drawn as a label around an input: one border, not two */
+.mapp.ws label.input{display:flex;align-items:center;gap:8px;height:36px;min-height:36px;padding:0 11px}
+.mapp.ws label.input .ic{width:16px;height:16px;color:var(--s-faint);flex:none}
+.mapp.ws label.input input,.mapp.ws .searchrow label.input input{flex:1;min-width:0;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;font:inherit;font-size:14px}
+.mapp.ws label.input:focus-within{border-color:var(--s-ink);box-shadow:0 0 0 3px rgba(15,20,25,.08)}
+
+/* Status labels: a coloured dot and the word, not a tinted pill. A
+   plain chip is just quiet grey text. Chips used as tabs keep a frame. */
+.mapp.ws .chip:not(.tabs .chip){display:inline-flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:none;font-size:12.5px;font-weight:500;color:var(--s-sub);white-space:nowrap}
+.mapp.ws :is(.chip-mint,.chip-blue,.chip-sun,.chip-pink):not(.tabs .chip)::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+.mapp.ws .chip-mint:not(.tabs .chip){color:#24806B}
+.mapp.ws .chip-blue:not(.tabs .chip){color:#2F64A8}
+.mapp.ws .chip-sun:not(.tabs .chip){color:#A8621C}
+.mapp.ws .chip-pink:not(.tabs .chip){color:#B5442E}
+.mapp.ws .tabs .chip{height:30px;padding:0 11px;border:1px solid var(--s-line);border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:500;color:var(--s-sub);display:inline-flex;align-items:center}
+.mapp.ws .tabs .chip.chip-mint{background:var(--s-ink);border-color:var(--s-ink);color:#FFFFFF}
+.mapp.ws .tabs:has(.chip){border-bottom:0;gap:8px;margin-top:16px}
