@@ -87,10 +87,10 @@ export function Compose({
       </Link>
       <span className="m-go">
         <Link href="/village/new?kind=ask">
-          <span style={{ background: "#FEEEEC", color: "#8B3A30" }}>Ask</span>
+          <span>Ask</span>
         </Link>
         <Link href="/village/new?kind=offer">
-          <span style={{ background: "#E6F4F1", color: "#24675A" }}>Offer</span>
+          <span>Offer</span>
         </Link>
       </span>
     </div>
