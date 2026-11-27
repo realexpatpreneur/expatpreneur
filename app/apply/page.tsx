@@ -32,7 +32,7 @@ export default async function ApplyPage() {
   const supabase = await createClient();
   const { data: villages } = await supabase
     .from("villages")
-    .select("slug, name, status")
+    .select("slug, name, status, kind")
     .in("status", ["open", "launching"])
     .order("name");
 

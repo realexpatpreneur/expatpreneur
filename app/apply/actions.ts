@@ -50,16 +50,30 @@ export async function submitApplication(
 
   const supabase = await createClient();
 
+  // Local, Global or both. The Global Village (0087) is a Village with
+  // no city: choosing it means Global only. A city Village with the box
+  // ticked means both. Somebody with no Village in their city yet can
+  // take part through the Global Village while they wait, which makes
+  // the Global Village their Village until their city opens.
   const villageSlug = String(formData.get("village") ?? "");
+  const waitInGlobal = villageSlug === "none" && Boolean(formData.get("join_global"));
   let villageId: string | null = null;
-  if (villageSlug) {
-    const { data } = await supabase
-      .from("villages")
-      .select("id")
-      .eq("slug", villageSlug)
-      .maybeSingle();
+  let villageKind = "local";
+  if (villageSlug && (villageSlug !== "none" || waitInGlobal)) {
+    const query = supabase.from("villages").select("id, kind");
+    const { data } = await (waitInGlobal
+      ? query.eq("kind", "global")
+      : query.eq("slug", villageSlug)
+    ).maybeSingle();
     villageId = data?.id ?? null;
+    villageKind = data?.kind ?? "local";
   }
+  const scope =
+    villageKind === "global"
+      ? "global"
+      : formData.get("also_global")
+        ? "both"
+        : "local";
 
   // applications has no read policy an unsigned visitor satisfies, so this
   // ran as anon and came back empty every time rather than erroring. The
@@ -96,6 +110,7 @@ export async function submitApplication(
     city,
     country: String(formData.get("country") ?? "").trim() || null,
     village_id: villageId,
+    scope,
     business_name: String(formData.get("business_name") ?? "").trim() || null,
     industry: String(formData.get("industry") ?? "").trim() || null,
     nationalities,
@@ -150,8 +165,9 @@ export async function submitApplication(
   // not even be approved, because approving needs a Village.
   //
   // Only when there is no Village. A city that already has one does not
-  // need suggesting.
-  if (!villageId) {
+  // need suggesting. Waiting in the Global Village still counts: their
+  // city has no Village, and the Global team should see that it is asked for.
+  if (!villageId || waitInGlobal) {
     const country = String(formData.get("country") ?? "").trim();
     await service.from("city_suggestions").insert({
       city,

@@ -10,6 +10,7 @@ import {
   MyDataButtons,
   UnblockButton,
   LeaveForm,
+  ScopeForm,
 } from "./forms";
 import { signOut } from "./actions";
 
@@ -43,6 +44,7 @@ export default async function SettingsPage({
     { data: blocked },
     { data: plans },
     { data: siteSettings },
+    { data: scopeRow },
   ] = await Promise.all([
     supabase
       .from("member_records")
@@ -62,7 +64,7 @@ export default async function SettingsPage({
     member.village_id
       ? supabase
           .from("villages")
-          .select("name")
+          .select("name, kind")
           .eq("id", member.village_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -83,7 +85,9 @@ export default async function SettingsPage({
       .from("settings")
       .select("key, value")
       .in("key", ["default_language", "languages_prepared"]),
+    supabase.from("profiles").select("scope").eq("id", member.id).maybeSingle(),
   ]);
+  const myScope = (scopeRow?.scope as string | null) ?? null;
 
   // What this member will actually be charged. plans.price_cents is a
   // network wide number that nothing reads at checkout: the price comes
@@ -362,6 +366,29 @@ export default async function SettingsPage({
                   <Link className="btn btn-ghost" href="/settings/transfer">
                     Request a transfer to another Village
                   </Link>
+                </div>
+
+                {/* Local, Global or both (0087). Recorded for the plans
+                    Kristiane described; while membership is free it
+                    closes nothing. */}
+                <div className="panel">
+                  <h3>Where you take part</h3>
+                  {village?.kind === "global" ? (
+                    <p className="muted small" style={{ marginTop: 4 }}>
+                      Your Village is the Global Village: global events, online
+                      Circles and members in every Village. To add a city, ask
+                      to move to that Village above.
+                    </p>
+                  ) : (
+                    <>
+                      <p className="muted small" style={{ marginTop: 4 }}>
+                        {myScope
+                          ? "You can change this at any time."
+                          : "You have not chosen yet. Tell us how you take part."}
+                      </p>
+                      <ScopeForm scope={myScope} villageName={village?.name ?? null} />
+                    </>
+                  )}
                 </div>
               </>
             ) : null}

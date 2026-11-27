@@ -9,6 +9,7 @@ import {
   askAboutMyData,
   unblockMember,
   leaveCommunity,
+  saveScope,
   type SettingsState,
 } from "./actions";
 import { Uploader } from "@/components/uploader";
@@ -410,6 +411,43 @@ export function LeaveForm() {
       <button className="btn btn-ghost" type="submit" disabled={pending}>
         {pending ? "Leaving" : "Leave the community"}
       </button>
+    </form>
+  );
+}
+// ------------------------------------------------- Local, Global or both
+
+export function ScopeForm({
+  scope,
+  villageName,
+}: {
+  scope: string | null;
+  villageName: string | null;
+}) {
+  const [state, action, pending] = useActionState<SettingsState, FormData>(saveScope, {});
+  const here = villageName ? `${villageName} Village` : "My Village";
+  return (
+    <form action={action} className="stack" style={{ gap: 10, marginTop: 12 }}>
+      <label className="check">
+        <input type="radio" name="scope" value="local" defaultChecked={scope === "local"} />
+        <span>
+          <b>{here} only</b>
+          <small>My city, its Circles and its events.</small>
+        </span>
+      </label>
+      <label className="check">
+        <input type="radio" name="scope" value="both" defaultChecked={scope === "both"} />
+        <span>
+          <b>{here} and the Global Village</b>
+          <small>My city, plus global events, an online Circle and members in every Village.</small>
+        </span>
+      </label>
+      {state.error ? <div className="flag hold">{state.error}</div> : null}
+      {state.done ? <div className="flag ok">Saved.</div> : null}
+      <div>
+        <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>
+          {pending ? "Saving" : "Save"}
+        </button>
+      </div>
     </form>
   );
 }

@@ -10,7 +10,7 @@ import { COUNTRIES, NATIONALITIES } from "@/lib/lists/countries";
 import { LANGUAGES } from "@/lib/lists/languages";
 import { CITIES } from "@/lib/lists/cities";
 
-type Village = { slug: string; name: string; status: string };
+type Village = { slug: string; name: string; status: string; kind?: string };
 
 const INDUSTRIES = [
   "Consulting & Coaching",
@@ -108,6 +108,8 @@ const REVIEW: [number, string, Source[]][] = [
   ]],
   [3, "Good fit", [
     ["Village", "village"],
+    ["Global Village too", "also_global"],
+    ["Global Village while waiting", "join_global"],
     ["Heard about us", "heard_about"],
     ["Referred by", "referrer"],
     ["Code of Conduct", "code_of_conduct"],
@@ -132,6 +134,9 @@ export function ApplyForm({ villages }: { villages: Village[] }) {
   // Picking a city with no Village opens the panel that explains what
   // happens next, as the prototype does.
   const [village, setVillage] = useState("");
+  const isGlobal = (slug: string) =>
+    villages.some((v) => v.slug === slug && v.kind === "global");
+  const globalSlug = villages.find((v) => v.kind === "global")?.slug ?? null;
   const [offersAdmin, setOffersAdmin] = useState(false);
   const [step, setStep] = useState(1);
   const [summary, setSummary] = useState<Panel[]>([]);
@@ -358,7 +363,7 @@ export function ApplyForm({ villages }: { villages: Village[] }) {
                 onChange={(e) => setVillage(e.target.value)}
               >
                 <option value="">Choose one</option>
-                {villages.map((v) => (
+                {villages.filter((v) => v.kind !== "global").map((v) => (
                   <option key={v.slug} value={v.slug}>
                     {v.name}
                     {v.status === "open"
@@ -368,9 +373,37 @@ export function ApplyForm({ villages }: { villages: Village[] }) {
                         : " (being explored)"}
                   </option>
                 ))}
+                {villages
+                  .filter((v) => v.kind === "global")
+                  .map((v) => (
+                    <option key={v.slug} value={v.slug}>
+                      The Global Village (online, from anywhere)
+                    </option>
+                  ))}
                 <option value="none">There is no Village in my city yet</option>
               </select>
             </label>
+
+            {/* Local, Global or both. Kristiane's three ways to take part:
+                a city Village, the Global Village on its own, or both. */}
+            {village && village !== "none" && !isGlobal(village) ? (
+              <label className="check full">
+                <input type="checkbox" name="also_global" />
+                <span>
+                  <b>Also join the Global Village</b>
+                  <small>
+                    Global events, an online Circle and members in every
+                    Village, as well as your own city.
+                  </small>
+                </span>
+              </label>
+            ) : null}
+            {isGlobal(village) ? (
+              <p className="muted small full" style={{ margin: 0 }}>
+                No city needed. The Global Village meets online, and its
+                Circles keep their own WhatsApp group like any other.
+              </p>
+            ) : null}
 
             {village === "none" ? (
               <div className="field full novillage">
@@ -402,6 +435,19 @@ export function ApplyForm({ villages }: { villages: Village[] }) {
                       ))}
                     </ul>
                   </div>
+
+                  {globalSlug ? (
+                    <label className="check" style={{ marginTop: 16 }}>
+                      <input type="checkbox" name="join_global" />
+                      <span>
+                        <b>Join the Global Village while you wait</b>
+                        <small>
+                          Take part online from now: global events, an online
+                          Circle and members in every Village.
+                        </small>
+                      </span>
+                    </label>
+                  ) : null}
 
                   {/* The city itself was asked on step one, so it is not
                       asked again here. */}

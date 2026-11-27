@@ -31,7 +31,7 @@ export default async function VillagePublicPage({
 
   const { data: village } = await supabase
     .from("villages")
-    .select("id, slug, name, city, country, status, summary, cover_url")
+    .select("id, slug, name, city, country, status, summary, cover_url, kind")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -154,7 +154,7 @@ export default async function VillagePublicPage({
             <div className="d-wrap d-apply">
               <div>
                 <h2 className="d-h2" style={{ maxWidth: "22ch" }}>
-                  Build in {village.city} without starting from zero.
+                  {village.kind === "global" ? "Build from anywhere" : `Build in ${village.city}`} without starting from zero.
                 </h2>
                 <p className="d-lead" style={{ marginTop: 18, maxWidth: "52ch" }}>
                   {village.summary}
@@ -354,7 +354,7 @@ export default async function VillagePublicPage({
           <div className="gside">
             <div>
               <h2 style={{ fontSize: 20 }}>
-                Build in {village.city} without starting from zero.
+                {village.kind === "global" ? "Build from anywhere" : `Build in ${village.city}`} without starting from zero.
               </h2>
               <p className="intro">{village.summary}</p>
 

@@ -101,6 +101,8 @@ export async function approveApplication(
       email: application.email,
       phone: application.phone,
       village_id: application.village_id,
+      // Local, Global or both, as they asked (0087).
+      scope: application.scope ?? "local",
       // The Circle waits for the payment. So does the status: 'invited'
       // is outside is_member(), so the private side stays shut without
       // any rule having to be changed.

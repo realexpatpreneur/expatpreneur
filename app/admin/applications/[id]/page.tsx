@@ -111,7 +111,12 @@ export default async function ApplicationPage({
         <p className="lead">
           {application.city}
           {application.country ? `, ${application.country}` : ""}.{" "}
-          {village?.name ? `${village.name} Village.` : "No Village chosen."}
+          {village?.name ? `${village.name} Village.` : "No Village chosen."}{" "}
+          {application.scope === "both"
+            ? "Wants the Global Village too."
+            : application.scope === "global"
+              ? "Global Village only."
+              : ""}
         </p>
         <p>
           <span className="chip">{application.status.replace("_", " ")}</span>{" "}

@@ -37,7 +37,7 @@ comment on column villages.kind is
 create unique index if not exists one_global_village
   on villages (kind) where kind = 'global';
 
-insert into villages (slug, name, city, country, timezone, status, kind, summary, launched_on)
+insert into villages (slug, name, city, country, timezone, status, kind, summary, cover_url, launched_on)
 values (
   'global',
   'Global',
@@ -47,6 +47,7 @@ values (
   'open',
   'global',
   'For founders who work across borders and take part online, wherever they live: global events, online Circles and members in every Village.',
+  '/brand/members.jpg',
   current_date
 )
 on conflict (slug) do update set kind = 'global';

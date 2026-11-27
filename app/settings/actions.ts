@@ -283,3 +283,40 @@ export async function leaveCommunity(
   await supabase.auth.signOut();
   redirect("/?left=1");
 }
+// Local, Global or both (0087). A member in a city Village chooses
+// whether they also take part in the Global Village. A member whose
+// Village is the Global Village is Global by definition, so for them
+// there is nothing to choose here: adding a city goes through a move.
+export async function saveScope(
+  _prev: SettingsState,
+  formData: FormData
+): Promise<SettingsState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/settings");
+
+  const choice = String(formData.get("scope") ?? "");
+  if (choice !== "local" && choice !== "both") {
+    return { error: "Choose one of the two." };
+  }
+
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("village_id")
+    .eq("id", user.id)
+    .maybeSingle();
+  const { data: village } = me?.village_id
+    ? await supabase.from("villages").select("kind").eq("id", me.village_id).maybeSingle()
+    : { data: null };
+  if (village?.kind === "global") {
+    return { error: "Your Village is the Global Village already." };
+  }
+
+  const { error } = await supabase.from("profiles").update({ scope: choice }).eq("id", user.id);
+  if (error) return { error: error.message };
+
+  revalidatePath("/settings");
+  return { done: "saved" };
+}
