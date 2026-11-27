@@ -472,3 +472,96 @@ body .mcard:hover{border-color:#0F1419;transform:translate(-4px,-4px);box-shadow
   .ws .m-fab{display:grid;position:fixed;right:16px;bottom:90px;z-index:6;width:56px;height:56px;border-radius:14px;background:var(--m-ink);color:#FFFFFF;place-items:center;box-shadow:4px 4px 0 var(--m-mint)}
   .ws:has(.m-postgrid) .m-fab{display:none}
 }
+
+/* The quieter pass, November 2026. Every workspace screen (member,
+   Local Admin, Global team, leader and educator) in the same restraint
+   as the side menu: smaller headings, one-pixel lines, hover that
+   darkens a border instead of throwing a shadow, and nothing that
+   jumps. The public website is untouched; all of this is scoped to .ws. */
+
+/* Top bar */
+.ws .mtop{min-height:60px;padding:0 36px;gap:12px}
+.ws .cmd{height:38px;border-radius:8px;border:1px solid var(--m-line);background:var(--m-wash);font-size:13.5px}
+.ws .cmd:hover{border-color:var(--m-edge);box-shadow:none;background:#FFFFFF}
+.ws .iconbtn{width:38px;height:38px;border:1px solid var(--m-line);border-radius:8px}
+.ws .iconbtn:hover{border-color:var(--m-edge);background:var(--m-wash)}
+.ws .iconbtn .dot{top:7px;right:8px;width:8px;height:8px}
+.ws .m-postbtn{height:38px;padding:0 14px;font-size:13.5px}
+.ws .mbody{padding:28px 36px 80px}
+
+/* Headings and words */
+.ws .pagehead{margin-bottom:24px}
+.ws .pagehead h1,.ws .sec > h1,.ws .mbody > h1,.ws .m-greet h1{font-size:26px;font-weight:700;letter-spacing:-.025em}
+.ws .pagehead p,.ws .lead{font-size:15px;line-height:1.55;color:var(--m-muted);max-width:62ch}
+.ws .m-greet .av{width:48px;height:48px;border-width:0}
+.ws .m-greet p{font-size:15px;color:var(--m-muted)}
+.ws .m-hello h1,.ws .m-chead h1{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.ws .m-hello p{font-size:15px;color:var(--m-muted)}
+.ws .done h1{font-size:26px!important;font-weight:700}
+.ws .done p{font-size:15px;color:var(--m-muted)}
+.ws .m-h2,.ws .sec > h2,.ws .panel h2{font-size:18px;font-weight:700;letter-spacing:-.015em}
+.ws .sec > h3,.ws .m-card h3,.ws .panel h3,.ws .sechead h3{font-size:15px;font-weight:700}
+.ws .m-kind{font-size:11px;letter-spacing:.06em}
+.ws .m-ulink,.ws .sechead a{border-bottom-width:1px}
+
+/* Buttons: no lift, no drop shadow */
+.ws .btn{border-radius:8px}
+.ws .btn:hover{transform:none}
+.ws .btn-primary:hover,.ws .btn-dark:hover{box-shadow:none;background:#26303A}
+.ws .btn-ghost{border:1px solid var(--m-line)}
+.ws .btn-ghost:hover{border-color:var(--m-edge);background:var(--m-wash);box-shadow:none}
+.ws .sp-cta:hover{box-shadow:none}
+
+/* Panels, cards and stats: a border that darkens, nothing that jumps */
+.mapp.ws .panel,.mapp.ws .stat,.mapp.ws .tablewrap,.mapp.ws .circlecard,.mapp.ws .card,.ws .m-card,.ws .vcard,.ws .bizcard,.ws .coursecard,.ws .m-evcard,body .ws .mcard{border-radius:10px;border-color:var(--m-line)}
+.mapp.ws .panel{padding:20px}
+.ws .m-card{padding:20px}
+.ws a.panel:hover,.mapp.ws .stat:hover,.ws .m-evcard:hover,.mapp.ws a.card:hover,.mapp.ws .circlecard.linkrow:hover,.mapp.ws a.circlecard:hover,.ws .vcard:hover,.ws .bizcard:hover,.ws .coursecard:hover,body .ws .mcard:hover{transform:none;box-shadow:none;border-color:var(--m-edge)}
+.ws .stat b{font-size:26px;font-weight:700}
+.ws .stat span{font-size:12.5px}
+.ws .m-strip{border-radius:10px;padding:14px 16px}
+.ws .m-strip:hover{transform:none;box-shadow:none;background:#1C252E}
+.mapp.ws .empty{border:1px dashed var(--m-edge);border-radius:10px}
+.ws .doneic,.ws .doneic.warn{box-shadow:none;border-radius:10px}
+.ws .m-chead{border-radius:10px}
+.ws .m-fab{box-shadow:none;border-radius:12px}
+
+/* Lists and tables: hairlines, and rows that shade rather than slide */
+.ws .m-people,.ws .m-threads{border-top:1px solid var(--m-line)}
+.ws .m-person:hover,.ws a.m-thread:hover,.ws .divide > .linkrow:hover,.ws .m-post:hover{padding-left:0;padding-right:0;background:transparent}
+.ws .m-person,.ws .m-thread,.ws .divide > .linkrow,.ws .m-post{transition:background .15s}
+.ws .m-person:hover b,.ws a.m-thread:hover b{color:var(--m-blue)}
+.ws .table{font-size:13.5px}
+.ws .table th{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;padding:10px 14px;border-bottom:1px solid var(--m-line);background:var(--m-wash)}
+.ws .table td{padding:12px 14px}
+.ws .date,.ws .evt .date{border:1px solid var(--m-line);border-radius:8px}
+.ws .date.visit{border-color:var(--m-blue)}
+
+/* Forms */
+.ws .field > span:first-child,.ws .field > label{font-size:13px;font-weight:600;margin-bottom:6px}
+.ws .field input,.ws .field select,.ws .field textarea,.ws .input,.ws .searchrow input{border:1px solid var(--m-edge);border-radius:8px;font-size:14.5px}
+.ws .field input,.ws .field select{min-height:40px;padding:8px 12px}
+.ws .field textarea{padding:10px 12px}
+.ws .searchrow input,.ws .searchrow .btn{height:40px}
+.ws .field input:focus,.ws .field select:focus,.ws .field textarea:focus,.ws .input:focus,.ws .searchrow input:focus{border-color:var(--m-ink);box-shadow:0 0 0 3px rgba(168,220,209,.55)}
+.ws .check,.ws .radio{border:1px solid var(--m-line);border-radius:8px;padding:12px 14px}
+.ws .check:hover,.ws .radio:hover{border-color:var(--m-edge)}
+.ws .check:has(input:checked),.ws .radio:has(input:checked){border-color:var(--m-ink);box-shadow:none;background:var(--m-wash)}
+.ws .fchip{height:32px;padding:0 12px;border:1px solid var(--m-line);border-radius:8px;font-weight:500}
+.ws .fchip:hover{transform:none;border-color:var(--m-edge)}
+.ws .tabs a{font-weight:500}
+.ws .tabs a[aria-current]{font-weight:600}
+
+@media (max-width:760px){
+  .ws .mtop{padding:0 16px;min-height:56px}
+  .ws .mbody{padding:20px 16px 96px}
+  .ws .pagehead h1,.ws .sec > h1,.ws .mbody > h1,.ws .m-greet h1{font-size:22px}
+  .ws .m-hello h1,.ws .m-chead h1{font-size:24px}
+}
+@container app (min-width: 861px) and (max-width: 1100px){
+  .ws .mtop,.ws .mbody{padding-left:24px;padding-right:24px}
+}
+@container app (max-width: 860px){
+  .ws .mtop{padding:0 20px}
+  .ws .mbody{padding:24px 20px 110px}
+}
