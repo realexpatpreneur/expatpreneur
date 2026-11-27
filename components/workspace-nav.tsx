@@ -60,7 +60,13 @@ export function WorkspaceNav({
     }
   }
 
-  const current = (href: string) => path === href || path.startsWith(href + "/");
+  // A page is current when the address is it or under it, unless a
+  // longer item in the same menu matches better: Overview at /global no
+  // longer lights up beside Requests at /global/requests.
+  const under = (href: string) => path === href || path.startsWith(href + "/");
+  const current = (href: string) =>
+    under(href) &&
+    !here.items.some(([other]) => other !== href && other.startsWith(href + "/") && under(other));
   const tabs = TABS[kind] ?? TABS.member;
   const others = OTHER_WORKSPACES.filter(([k]) => k !== kind && workspaces.includes(k));
 
