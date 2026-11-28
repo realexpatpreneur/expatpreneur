@@ -3,10 +3,18 @@ import { Empty } from "@/components/empty";
 import { requireGlobal } from "@/lib/access";
 import { PlanForm, VillageRateForm } from "./forms";
 import { Crumbs } from "@/components/crumbs";
+import Link from "next/link";
+import { EditList, EditRow } from "@/components/edit-row";
+import { Monogram, KindMark } from "@/components/tile";
 
 export const metadata = { title: "Plans, the Global team" };
 
-export default async function PlansPage() {
+export default async function PlansPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>;
+}) {
+  const { show = "" } = await searchParams;
   await requireGlobal();
   const supabase = await createClient();
 
@@ -44,48 +52,72 @@ export default async function PlansPage() {
           </p>
         </section>
 
-        <section className="sec">
-          <div className="gside">
+        <nav className="tabs set-tabs" style={{ marginBottom: 20 }}>
+          <Link href="/global/plans" aria-current={show === "rates" ? undefined : "page"}>
+            Plans
+          </Link>
+          <Link href="/global/plans?show=rates" aria-current={show === "rates" ? "page" : undefined}>
+            What each Village charges
+          </Link>
+        </nav>
+
+        {show === "rates" ? (
+          <>
+            <p className="ed-count">Members keep the rate they joined on. Payment is collected centrally.</p>
+            {(rates ?? []).length === 0 ? (
+              <Empty line="No Village has a rate yet." />
+            ) : (
+              <EditList>
+                {(rates ?? []).map((rate) => (
+                  <EditRow
+                    key={rate.village_id}
+                    mark={<Monogram name={rate.village_name ?? "Village"} />}
+                    title={rate.village_name ?? "Village"}
+                    meta={
+                      rate.month_cents
+                        ? `${(rate.month_cents / 100).toFixed(0)} ${rate.currency} a month, ${((rate.year_cents ?? 0) / 100).toFixed(0)} a year`
+                        : "No rate set"
+                    }
+                    status={
+                      <span className={`ed-status ${rate.founding_open ? "on" : "off"}`}>
+                        {rate.founding_open
+                          ? `Founding ${rate.founding_taken ?? 0} of ${rate.founding_seats ?? 0}`
+                          : "Founding closed"}
+                      </span>
+                    }
+                  >
+                    <VillageRateForm
+                      planId={paidPlanId}
+                      rate={{
+                        ...rate,
+                        founding_days:
+                          (days ?? []).find((d) => d.village_id === rate.village_id)?.founding_days ?? 90,
+                      }}
+                    />
+                  </EditRow>
+                ))}
+              </EditList>
+            )}
+          </>
+        ) : (
+          <EditList>
             {(plans ?? []).map((plan) => (
-              <PlanForm key={plan.id} plan={plan} />
+              <EditRow
+                key={plan.id}
+                mark={<KindMark icon="card" tone={plan.slug === "paid" ? "ink" : "mint"} />}
+                title={plan.name}
+                meta={plan.blurb ?? undefined}
+                status={
+                  <span className={`ed-status ${plan.active ? "on" : "off"}`}>
+                    {plan.active ? "Offered" : "Not offered"}
+                  </span>
+                }
+              >
+                <PlanForm plan={plan} />
+              </EditRow>
             ))}
-          </div>
-        </section>
-
-        <section className="sec">
-          <h2>What each Village charges</h2>
-          <p className="lead">
-            The rate is per Village, in its own currency, and the Global team
-            is the only one who can change it. Payment itself is collected
-            centrally; no Village or Circle takes money.
-          </p>
-          <div className="gside" style={{ marginTop: 16 }}>
-            {(rates ?? []).map((rate) => (
-              <VillageRateForm
-                key={rate.village_id}
-                planId={paidPlanId}
-                rate={{
-                  ...rate,
-                  founding_days:
-                    (days ?? []).find((d) => d.village_id === rate.village_id)
-                      ?.founding_days ?? 90,
-                }}
-              />
-            ))}
-          </div>
-          {(rates ?? []).length === 0 ? (
-            <Empty line="No Village has a rate yet." />
-          ) : null}
-        </section>
-
-        <section className="sec">
-          <div className="panel panel-wash">
-            <h3>Changing a rate</h3>
-            <p className="muted small" style={{ marginTop: 8 }}>
-              Members keep the rate they joined on.
-            </p>
-          </div>
-        </section>
+          </EditList>
+        )}
     </main>
   );
 }
