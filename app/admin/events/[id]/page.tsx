@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Ic } from "@/components/icon";
 import { Empty } from "@/components/empty";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -59,32 +60,49 @@ export default async function AdminEventPage({
 
   return (
     <main className="wrap">
-      <section className="sec">
-        <Crumbs trail={[["Events", "/admin/events"]]} />
-        <h1>{event.title}</h1>
-        <p className="lead">
-          {whenText(event)}. {event.venue ?? "Online"}. {priceText(event)}.
-        </p>
-        {done ? (
-          <div className="flag ok">
-            {done === "published" ? "Event published." : "Saved."}
+      <Crumbs trail={[["Events", "/admin/events"], [event.title]]} />
+      <section className="ev-hero">
+        <div
+          className="ev-hero-photo"
+          style={{ backgroundImage: `url('${(event.cover_url || "/brand/members.jpg").replace(/'/g, "%27")}')` }}
+        />
+        <div className="ev-hero-t">
+          <span className={`ed-status ${event.status === "published" ? "on" : "off"}`}>
+            {event.status === "published" ? "Published" : event.status === "cancelled" ? "Called off" : "Draft"}
+          </span>
+          <h1>{event.title}</h1>
+          <p>
+            <Ic name="clock" />
+            {whenText(event)}
+          </p>
+          <p>
+            <Ic name="pin" />
+            {event.venue ?? "Online"}
+          </p>
+          <p>
+            <Ic name="card" />
+            {priceText(event)}
+          </p>
+          <div className="ev-hero-do">
+            <Link className="btn btn-primary" href={`/admin/events/${id}/edit`}>
+              <Ic name="edit" />
+              Edit
+            </Link>
+            <Link
+              className="btn btn-ghost"
+              href={event.visibility === "public" ? `/e/${event.slug}` : `/events/${event.slug}`}
+            >
+              {event.visibility === "public" ? "See the public page" : "See the member page"}
+              <Ic name="arrowr" />
+            </Link>
           </div>
-        ) : null}
-        <p>
-          <Link className="btn btn-ghost" href={`/admin/events/${id}/edit`}>
-            Edit
-          </Link>{" "}
-          {event.visibility === "public" ? (
-            <Link className="btn btn-ghost" href={`/e/${event.slug}`}>
-              See the public page
-            </Link>
-          ) : (
-            <Link className="btn btn-ghost" href={`/events/${event.slug}`}>
-              See the member page
-            </Link>
-          )}
-        </p>
+        </div>
       </section>
+      {done ? (
+        <div className="flag ok" style={{ marginBottom: 16 }}>
+          {done === "published" ? "Event published." : "Saved."}
+        </div>
+      ) : null}
 
       <section className="sec">
         <div className="g3">
