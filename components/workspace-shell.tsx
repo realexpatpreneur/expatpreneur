@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { currentMember, currentRoles, workspacesFor } from "@/lib/member";
+import { currentMember, currentUser, currentRoles, workspacesFor } from "@/lib/member";
 import { membershipHidden, MEMBERSHIP_PATH } from "@/lib/payments";
 import { createClient } from "@/lib/supabase/server";
 import { Ic } from "@/components/icon";
@@ -41,26 +41,27 @@ export async function WorkspaceShell({
   // The shell knows who is signed in, so no page has to pass it along.
   // The same lookup the header and the page use, so the shell costs
   // nothing extra.
-  const [member, roles] = await Promise.all([
+  // Who they are, their roles and the unread count are fetched side by
+  // side rather than one after another: the count only needs their id,
+  // which the signed session already holds.
+  const user = await currentUser();
+  const [member, roles, unread] = await Promise.all([
     name ? Promise.resolve(null) : currentMember(),
     currentRoles(),
+    user
+      ? createClient()
+          .then((supabase) =>
+            supabase
+              .from("notifications")
+              .select("id", { count: "exact", head: true })
+              .eq("profile_id", user.id)
+              .is("read_at", null)
+          )
+          .then(({ count }) => count ?? 0)
+      : Promise.resolve(0),
   ]);
   const who: string = name ?? member?.full_name ?? "You";
   const face = member?.avatar_url ?? null;
-
-  // How many are actually unread, for the dot. Own rows only, which the
-  // notifications policy already enforces, and a head count rather than
-  // the rows themselves because the number is all this needs.
-  let unread = 0;
-  if (member?.id) {
-    const supabase = await createClient();
-    const { count } = await supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("profile_id", member.id)
-      .is("read_at", null);
-    unread = count ?? 0;
-  }
 
   const dark = kind === "admin" || kind === "global";
   const home = WORKSPACE_START[kind] ?? "/home";
