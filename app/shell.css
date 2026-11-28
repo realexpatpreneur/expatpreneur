@@ -687,3 +687,6 @@
 .mapp.ws .person-hero > .av{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;font-size:20px;font-weight:600;display:grid;place-items:center}
 .mapp.ws .person-hero > .av img{width:100%;height:100%;object-fit:cover}
 .mapp.ws .person-hero .tile-kicker{text-transform:capitalize}
+/* A row of figures always has room under it */
+.mapp.ws .g3:has(> .stat),.mapp.ws .g3:has(> a.stat),.mapp.ws .g3.g4{margin-bottom:28px}
+.mapp.ws .sec > .g3:has(> .stat):last-child{margin-bottom:0}
