@@ -366,3 +366,19 @@
   .mapp.ws .ws-tools .searchrow{max-width:none}
   .mapp.ws .tiles{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Every other page that opens with a section holding its h1 gets the
+   same top as the list pages: title and line on the left, its button
+   on the right, then its tools below with room between. */
+.mapp.ws .sec:has(> h1){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end}
+.mapp.ws .sec:has(> h1) > *{grid-column:1 / -1}
+.mapp.ws .sec:has(> h1) > h1{grid-column:1;grid-row:1;margin:0;font-size:26px!important;font-weight:600;line-height:1.15;letter-spacing:-.028em}
+.mapp.ws .sec:has(> h1) > .lead{grid-column:1;grid-row:2;margin:6px 0 0;font-size:14.5px}
+.mapp.ws .sec:has(> h1) > p:not(.lead):has(> .btn){grid-column:2;grid-row:1 / span 2;margin:0;display:flex;gap:8px;align-self:end;justify-self:end}
+.mapp.ws .sec:has(> h1) > :is(.searchrow,.filters,.tabs,form,.flag,.lock){margin-top:20px}
+.mapp.ws .sec:has(> h1) > .filters,.mapp.ws .sec:has(> h1) > .tabs:has(.chip){justify-self:start}
+.mapp.ws .sec:has(> h1) > .searchrow{max-width:520px}
+@container app (max-width: 860px){
+  .mapp.ws .sec:has(> h1) > p:not(.lead):has(> .btn){grid-column:1 / -1;grid-row:auto;justify-self:start;margin-top:16px}
+  .mapp.ws .sec:has(> h1) > h1{font-size:22px!important}
+}
