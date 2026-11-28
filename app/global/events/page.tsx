@@ -4,22 +4,43 @@ import { requireGlobal } from "@/lib/access";
 import { whenText } from "@/lib/events";
 import { timeAgo } from "@/lib/member";
 import { Crumbs } from "@/components/crumbs";
-import { Empty } from "@/components/empty";
+import { Ic } from "@/components/icon";
+import { EventCard, timeOnly } from "@/components/event-card";
 
 export const metadata = { title: "Events, the Global team" };
 
-export default async function GlobalEventsPage() {
+const WHEN = [
+  ["upcoming", "Coming up"],
+  ["past", "Already happened"],
+  ["all", "All"],
+] as const;
+
+export default async function GlobalEventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; when?: string; village?: string }>;
+}) {
   await requireGlobal();
+  const { q = "", when = "upcoming", village = "" } = await searchParams;
   const supabase = await createClient();
+
+  let query = supabase
+    .from("events")
+    .select("id, slug, title, starts_at, ends_at, timezone, venue, is_online, village_id, capacity, status, price_cents, currency, cover_url")
+    .order("starts_at", { ascending: when === "upcoming" })
+    .limit(120);
+  const now = new Date().toISOString();
+  if (when === "upcoming") query = query.gte("starts_at", now);
+  if (when === "past") query = query.lt("starts_at", now);
+  if (village === "online") query = query.is("village_id", null);
+  else if (village) query = query.eq("village_id", village);
+  const term = q.trim().replace(/[%,()]/g, " ");
+  if (term) query = query.or(`title.ilike.%${term}%,venue.ilike.%${term}%`);
 
   const [{ data: events }, { data: villages }, { data: partners }, { data: registrations }] =
     await Promise.all([
-      supabase
-        .from("events")
-        .select("id, slug, title, starts_at, ends_at, timezone, venue, is_online, village_id, capacity, status, price_cents, currency")
-        .order("starts_at", { ascending: false })
-        .limit(80),
-      supabase.from("villages").select("id, name"),
+      query,
+      supabase.from("villages").select("id, name").neq("status", "archived").order("name"),
       supabase
         .from("partnered_events")
         .select("id, title, partner, village_id, proposed_by, status, created_at")
@@ -36,116 +57,115 @@ export default async function GlobalEventsPage() {
       (r) => r.event_id === eventId && r.status === "confirmed"
     ).length;
 
-  const upcoming = (events ?? []).filter(
-    (e) => new Date(e.starts_at).getTime() >= Date.now() && e.status === "published"
-  );
-  const past = (events ?? []).filter(
-    (e) => new Date(e.starts_at).getTime() < Date.now()
-  );
+  const link = (next: Record<string, string>) => {
+    const params = new URLSearchParams({ q, when, village, ...next });
+    for (const [k, v] of [...params.entries()]) if (!v) params.delete(k);
+    return `/global/events?${params.toString()}`;
+  };
+
+  const rows = events ?? [];
 
   return (
     <main className="wrap">
-        <section className="sec">
-          <Crumbs trail={[["The Global team", "/global"], ["Events"]]} />
-          <div className="headrow">
-            <div>
-              <h1>Events</h1>
-              <p className="lead">Across the network.</p>
-            </div>
-            <Link className="btn btn-sm" href="/admin/events/new">
-              Create an event
+      <section className="sec">
+        <Crumbs trail={[["The Global team", "/global"], ["Events"]]} />
+        <h1>Events</h1>
+        <p className="lead">Every event across the network.</p>
+        <p>
+          <Link className="btn btn-primary" href="/admin/events/new">
+            <Ic name="plus" />
+            Create an event
+          </Link>
+        </p>
+      </section>
+
+      {(partners ?? []).length ? (
+        <Link className="m-strip" href="/global/partners" style={{ marginBottom: 20 }}>
+          <span>
+            <b>{(partners ?? []).length} partnered event{(partners ?? []).length === 1 ? "" : "s"}</b>{" "}
+            waiting for approval
+            {partners?.[0] ? `, the latest ${timeAgo(partners[0].created_at)}` : ""}
+          </span>
+          <span className="m-ulink" style={{ color: "#fff" }}>Review</span>
+        </Link>
+      ) : null}
+
+      <div className="ws-tools">
+        <form className="searchrow">
+          <label className="input">
+            <Ic name="search" />
+            <input name="q" defaultValue={q} placeholder="Search by title or venue" />
+          </label>
+          <input type="hidden" name="when" value={when} />
+          {village ? <input type="hidden" name="village" value={village} /> : null}
+        </form>
+        <div className="filters">
+          {WHEN.map(([key, label]) => (
+            <Link key={key} className={`fchip ${when === key ? "on" : ""}`} href={link({ when: key })}>
+              {label}
             </Link>
-          </div>
-        </section>
+          ))}
+        </div>
+      </div>
+      <div className="ws-tools">
+        <div className="filters">
+          <Link className={`fchip ${village ? "" : "on"}`} href={link({ village: "" })}>
+            Every Village
+          </Link>
+          {(villages ?? []).map((v) => (
+            <Link key={v.id} className={`fchip ${village === v.id ? "on" : ""}`} href={link({ village: v.id })}>
+              {v.name}
+            </Link>
+          ))}
+          <Link className={`fchip ${village === "online" ? "on" : ""}`} href={link({ village: "online" })}>
+            Online
+          </Link>
+        </div>
+      </div>
 
-        {(partners ?? []).length ? (
-          <section className="sec">
-            <div className="panel">
-              <h3>Waiting for approval</h3>
-              <div className="divide" style={{ marginTop: 12 }}>
-                {(partners ?? []).map((request) => (
-                  <Link className="li linkrow" href="/global/partners" key={request.id}>
-                    <div>
-                      <b>{request.title}</b>
-                      <div className="muted small">
-                        {villageName(request.village_id)}. Partner:{" "}
-                        {request.partner}. {timeAgo(request.created_at)}
-                      </div>
-                    </div>
-                    <div className="rowmeta">
-                      <span className="chip chip-sun">Partnered event</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null}
+      <p className="ed-count">
+        {rows.length} event{rows.length === 1 ? "" : "s"}
+        {term ? ` matching "${q.trim()}"` : ""}
+      </p>
 
-        <section className="sec">
-          <h2>Coming up</h2>
-          {upcoming.length === 0 ? (
-            <Empty line="No event is scheduled anywhere in the network." action={{ label: "Create an event", href: "/admin/events/new" }} />
-          ) : (
-            <div className="divide" style={{ marginTop: 12 }}>
-              {upcoming.map((event) => (
-                <Link
-                  className="li linkrow"
-                  href={`/admin/events/${event.id}`}
-                  key={event.id}
-                >
-                  <div>
-                    <b>{event.title}</b>
-                    <div className="muted small">
-                      {villageName(event.village_id)}. {whenText(event)}
-                    </div>
-                  </div>
-                  <div className="rowmeta">
-                    {event.price_cents ? (
-                      <span className="chip">
-                        {(event.price_cents / 100).toFixed(0)} {event.currency}
-                      </span>
-                    ) : null}
-                    <span className="chip">
-                      {taken(event.id)} of {event.capacity}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="sec">
-          <h2>Already happened</h2>
-          {past.length === 0 ? (
-            <Empty line="No event has run yet." tight />
-          ) : (
-            <div className="divide" style={{ marginTop: 12 }}>
-              {past.slice(0, 25).map((event) => (
-                <Link
-                  className="li linkrow"
-                  href={`/admin/events/${event.id}`}
-                  key={event.id}
-                >
-                  <div>
-                    <b>{event.title}</b>
-                    <div className="muted small">
-                      {villageName(event.village_id)}. {whenText(event)}
-                    </div>
-                  </div>
-                  <div className="rowmeta">
-                    <span className={`chip ${event.status === "cancelled" ? "" : "chip-mint"}`}>
-                      {event.status === "cancelled"
-                        ? "Called off"
-                        : `${taken(event.id)} came`}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
+      {rows.length === 0 ? (
+        <div className="tiles-empty">
+          <Ic name="cal" />
+          <div>{term ? "Nothing matches that." : "Nothing here yet."}</div>
+        </div>
+      ) : (
+        <div className="evc-grid">
+          {rows.map((event) => {
+            const past = new Date(event.starts_at).getTime() < Date.now();
+            return (
+              <EventCard
+                key={event.id}
+                id={event.id}
+                href={`/admin/events/${event.id}`}
+                title={event.title}
+                cover={event.cover_url}
+                startsAt={event.starts_at}
+                timezone={event.timezone}
+                place={event.is_online && !event.venue ? "Online" : [villageName(event.village_id), event.venue].filter(Boolean).join(", ")}
+                time={timeOnly(whenText(event))}
+                past={past}
+                status={
+                  event.status === "cancelled"
+                    ? { text: "Called off", tone: "warn" }
+                    : event.status !== "published"
+                      ? { text: "Draft", tone: "off" }
+                      : past
+                        ? null
+                        : { text: "Published", tone: "on" }
+                }
+                taken={taken(event.id)}
+                capacity={event.capacity}
+                price={event.price_cents ? `${(event.price_cents / 100).toFixed(0)} ${event.currency}` : "Free"}
+              />
+            );
+          })}
+        </div>
+      )}
     </main>
   );
 }
