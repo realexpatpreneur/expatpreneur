@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { currentUser } from "@/lib/member";
 
 // Which keeping roles the signed in person holds, so a member page can
 // show its "add" button to the people who are allowed to add there.
@@ -9,11 +10,9 @@ export const myRoles = cache(async function myRoles(): Promise<{
   localAdmin: boolean;
   globalAdmin: boolean;
 }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await currentUser();
   if (!user) return { localAdmin: false, globalAdmin: false };
+  const supabase = await createClient();
   const { data } = await supabase
     .from("member_roles")
     .select("role")

@@ -1,3 +1,4 @@
+import { currentUser } from "@/lib/member";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Av } from "@/components/bits";
@@ -14,9 +15,7 @@ const TABS: [string, string][] = [
 // that run along the top of every one of its pages.
 export async function VillageHead({ here }: { here: string }) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await currentUser();
 
   const { data: profile } = user
     ? await supabase

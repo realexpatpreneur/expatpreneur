@@ -52,12 +52,19 @@ export async function roleCarriesMembership(profileId: string) {
 // the header and the workspace shell each want to know: without this,
 // one page render made three or four round trips to the auth server
 // before a single row of content was fetched.
-export const currentUser = cache(async function currentUser() {
+//
+// It reads the signed session itself (getClaims checks the signature on
+// the token) rather than asking the auth server, the same way the
+// middleware does, so knowing who somebody is costs no trip at all.
+export const currentUser = cache(async function currentUser(): Promise<{
+  id: string;
+  email: string | null;
+} | null> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  return { id: claims.sub, email: (claims.email as string | undefined) ?? null };
 });
 
 // Their profile, with the name of their Village, fetched once and shared

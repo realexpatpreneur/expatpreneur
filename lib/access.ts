@@ -1,6 +1,7 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { STATUSES_IN_PLACE } from "@/lib/member";
+import { STATUSES_IN_PLACE, currentUser } from "@/lib/member";
 
 export type AdminContext = {
   userId: string;
@@ -12,11 +13,14 @@ export type AdminContext = {
 
 // Everything in /admin goes through here. Local Admins hold their own
 // Villages, the Global team holds all of them.
-export async function requireAdmin(): Promise<AdminContext> {
+//
+// Asked once per page: the layout, the page and anything else that wants
+// to know share the answer, and the user comes from currentUser, so an
+// admin page no longer asks the auth server two or three times before it
+// draws anything.
+export const requireAdmin = cache(async function requireAdmin(): Promise<AdminContext> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await currentUser();
   if (!user) redirect("/login?next=/admin/applications");
 
   const [{ data: profile }, { data: roles }] = await Promise.all([
@@ -62,7 +66,7 @@ export async function requireAdmin(): Promise<AdminContext> {
     villageIds,
     homeVillageId: profile?.village_id ?? null,
   };
-}
+});
 
 // The internal balance rule: no Village above 30 percent of one
 // nationality. Never shown on a public page or written to a member.
