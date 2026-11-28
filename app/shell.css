@@ -714,3 +714,8 @@
   .mapp.ws .ws-site{width:34px;padding:0;justify-content:center}
   .mapp.ws .ws-site span{display:none}
 }
+
+/* The loading frame of a workspace page */
+.mapp.ws .skel-side{gap:14px;padding:18px 16px}
+.mapp.ws .skel-side .skel{height:12px;border-radius:6px}
+.mapp.ws .mbody .skel-page{padding:0}
