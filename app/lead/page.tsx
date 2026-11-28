@@ -174,7 +174,7 @@ export default async function LeadPage({
         </section>
 
         <section className="sec">
-          <div className="gside">
+          <div className={circleIds.length ? "gside" : "g2"}>
             <div className="stack">
               {circleIds.length ? (
                 <div className="panel">
