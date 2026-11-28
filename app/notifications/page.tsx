@@ -1,6 +1,18 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { Empty } from "@/components/empty";
 import Link from "next/link";
+import { KindMark } from "@/components/tile";
+
+// A mark for each kind of notification, so the list reads at a glance.
+const NOTE_LOOK: Record<string, { icon: string; tone: "blue" | "sun" | "pink" | "mint" | "ink" }> = {
+  message: { icon: "chat", tone: "blue" },
+  reply: { icon: "chat", tone: "blue" },
+  announcement: { icon: "bell", tone: "sun" },
+  membership: { icon: "star", tone: "mint" },
+  event: { icon: "cal", tone: "pink" },
+  application: { icon: "inbox", tone: "ink" },
+  default: { icon: "bell", tone: "ink" },
+};
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, timeAgo } from "@/lib/member";
 
@@ -38,13 +50,17 @@ export default async function NotificationsPage() {
           ) : (
             <div className="divide">
               {(notifications ?? []).map((item) => {
+                const look = NOTE_LOOK[item.kind as string] ?? NOTE_LOOK.default;
                 const inner = (
-                  <div>
+                  <div className="note-row">
+                    <KindMark icon={look.icon} tone={look.tone} />
+                    <div style={{ minWidth: 0 }}>
                     <b>{item.title}</b>
                     {item.body ? (
                       <div className="muted small">{item.body}</div>
                     ) : null}
                     <div className="muted small">{timeAgo(item.created_at)}</div>
+                    </div>
                   </div>
                 );
                 return item.link ? (

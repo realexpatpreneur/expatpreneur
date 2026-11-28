@@ -690,3 +690,6 @@
 /* A row of figures always has room under it */
 .mapp.ws .g3:has(> .stat),.mapp.ws .g3:has(> a.stat),.mapp.ws .g3.g4{margin-bottom:28px}
 .mapp.ws .sec > .g3:has(> .stat):last-child{margin-bottom:0}
+.mapp.ws .note-row{display:flex;align-items:flex-start;gap:14px;min-width:0}
+.mapp.ws .note-row .tile-mark{width:36px;height:36px;border-radius:9px}
+.mapp.ws .note-row .tile-mark-ic .ic{width:17px;height:17px}
