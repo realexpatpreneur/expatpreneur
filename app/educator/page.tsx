@@ -1,3 +1,4 @@
+import { AddPanel } from "@/components/edit-row";
 import { WorkspaceShell, PageHead } from "@/components/workspace-shell";
 import { Stat } from "@/components/admin-bits";
 import { Ic } from "@/components/icon";
@@ -62,6 +63,13 @@ export default async function EducatorPage({
         <PageHead
           title="Your teaching"
           sub="Teach the thing you actually did. Short beats thorough."
+          actions={
+            isEducator ? (
+              <AddPanel label="New course">
+                <CourseForm />
+              </AddPanel>
+            ) : null
+          }
         />
 
         {done ? (
@@ -111,7 +119,7 @@ export default async function EducatorPage({
         </div>
 
         <section className="sec">
-          <div className="gside">
+          <div className={isEducator ? "" : "gside"}>
             <div className="stack">
               {(courses ?? []).length === 0 ? (
                 <div className="panel panel-wash">
@@ -159,9 +167,7 @@ export default async function EducatorPage({
                 ))
               )}
             </div>
-            {isEducator ? (
-              <CourseForm />
-            ) : (
+            {isEducator ? null : (
               <Lock note="">
                 Courses are written by Educators. The Global team gives out the
                 role.

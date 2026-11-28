@@ -1,6 +1,8 @@
 import { bannerStyle, circleBanner } from "@/lib/banner";
-import { PageHead } from "@/components/workspace-shell";
-import { Cap, Flag } from "@/components/admin-bits";
+import { Flag } from "@/components/admin-bits";
+import { PageTop } from "@/components/tile";
+import { AddPanel } from "@/components/edit-row";
+import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { CircleForm } from "../members/forms";
@@ -29,86 +31,77 @@ export default async function AdminCirclesPage({
   const myVillages = (villages ?? []).filter(
     (v) => admin.isGlobal || admin.villageIds.includes(v.id)
   );
+  const villageOf = (id: string) => villages?.find((v) => v.id === id)?.name ?? "";
   const countFor = (id: string) =>
     capacity?.find((c) => c.circle_id === id) ?? { members: 0, places_left: 50 };
 
-  const TONES = ["blue", "mint", "navy", "sun"];
-
   return (
     <>
-      <PageHead
+      <PageTop
         title="Circles"
-        sub="Fifty members each. When one fills, the next one opens."
+        lead="Fifty members each. When one fills, open the next."
+        action={
+          <AddPanel label="Open a Circle">
+            <CircleForm villages={myVillages} />
+          </AddPanel>
+        }
       />
       {done ? <Flag ok>Saved.</Flag> : null}
 
-      <div className="gside" style={{ marginTop: 16 }}>
-        <div className="stack">
-          {mine.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                No Circles yet. Create the first one.
-              </p>
-            </div>
-          ) : (
-            mine.map((circle, i) => {
-              const counts = countFor(circle.id);
-              const full = counts.places_left <= 5;
-              return (
+      {mine.length === 0 ? (
+        <div className="tiles-empty">
+          <Ic name="rings" />
+          <div>No Circles yet. Open the first one.</div>
+        </div>
+      ) : (
+        <div className="cc-grid">
+          {mine.map((circle) => {
+            const counts = countFor(circle.id);
+            const members = counts.members ?? 0;
+            const max = members + (counts.places_left ?? 0);
+            const pct = max ? Math.round((members / max) * 100) : 0;
+            const full = counts.places_left <= 5;
+            return (
+              <article className="cc" key={circle.id}>
                 <div
-                  className={`circlecard has-cover ${full ? "full" : ""}`}
-                  key={circle.id}
+                  className="cc-banner"
+                  style={bannerStyle(circleBanner(circle.id, circle.cover_url))}
                 >
-                  <span
-                    className={`ctile ct-${TONES[i % TONES.length]}`}
-                    style={bannerStyle(circleBanner(circle.id, circle.cover_url), { height: 140 })}
-                  >
-                    <b>{circle.name}</b>
-                    <span>{counts.members} members</span>
-                  </span>
-                  <div className="row" style={{ justifyContent: "space-between" }}>
-                    <span className={`chip ${full ? "chip-sun" : "chip-mint"}`}>
-                      {circle.status}
-                    </span>
-                    <span className="chip">
-                      {counts.places_left} places left
-                    </span>
-                  </div>
-                  <Cap
-                    name="Members"
-                    value={counts.members ?? 0}
-                    max={(counts.members ?? 0) + (counts.places_left ?? 0)}
-                  />
-                  <div className="ready">
-                    <span className={`chip ${circle.whatsapp_url ? "chip-mint" : ""}`}>
-                      {circle.whatsapp_url
-                        ? "WhatsApp group linked"
-                        : "WhatsApp group not linked"}
-                    </span>
-                  </div>
-                  <details className="disc">
-                    <summary>Edit this Circle</summary>
-                    <CircleForm villages={myVillages} circle={circle} />
-                  </details>
+                  <span className={`cc-state ${full ? "full" : ""}`}>{circle.status}</span>
+                  <b>{circle.name}</b>
+                  <span>{villageOf(circle.village_id)}</span>
                 </div>
-              );
-            })
-          )}
+                <div className="cc-body">
+                  <div className="cc-count">
+                    <span>
+                      <b>{members}</b> of {max} members
+                    </span>
+                    <span className={full ? "cc-warn" : ""}>{counts.places_left} places left</span>
+                  </div>
+                  <div className="cc-bar" aria-hidden="true">
+                    <i style={{ width: `${Math.max(pct, members ? 3 : 0)}%` }} />
+                  </div>
+                  <div className="cc-foot">
+                    <span className={`ed-status ${circle.whatsapp_url ? "on" : "off"}`}>
+                      {circle.whatsapp_url ? "WhatsApp group linked" : "No WhatsApp group yet"}
+                    </span>
+                  </div>
+                </div>
+                <details className="cc-edit">
+                  <summary>
+                    <Ic name="edit" />
+                    Edit this Circle
+                    <Ic name="chevd" />
+                  </summary>
+                  <div className="ed-body">
+                    <CircleForm villages={myVillages} circle={circle} />
+                  </div>
+                </details>
+              </article>
+            );
+          })}
         </div>
-
-        <div className="stack">
-          <div className="panel">
-            <h3 style={{ fontSize: 14 }}>Open a new Circle</h3>
-            <CircleForm villages={myVillages} />
-          </div>
-          <div className="panel panel-wash">
-            <h3 style={{ fontSize: 14 }}>Why fifty</h3>
-            <p className="muted small" style={{ marginTop: 8 }}>
-              A Circle holds fifty. When one fills, open the next.
-            </p>
-          </div>
-        </div>
-      </div>
+      )}
     </>
   );
 }

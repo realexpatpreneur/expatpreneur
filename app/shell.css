@@ -370,11 +370,13 @@
 /* Every other page that opens with a section holding its h1 gets the
    same top as the list pages: title and line on the left, its button
    on the right, then its tools below with room between. */
-.mapp.ws .sec:has(> h1){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end}
+.mapp.ws .sec:has(> h1){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:row dense;column-gap:24px;align-items:end}
 .mapp.ws .sec:has(> h1) > *{grid-column:1 / -1}
-.mapp.ws .sec:has(> h1) > h1{grid-column:1;grid-row:1;margin:0;font-size:26px!important;font-weight:600;line-height:1.15;letter-spacing:-.028em}
-.mapp.ws .sec:has(> h1) > .lead{grid-column:1;grid-row:2;margin:6px 0 0;font-size:14.5px}
-.mapp.ws .sec:has(> h1) > p:not(.lead):has(> .btn){grid-column:2;grid-row:1 / span 2;margin:0;display:flex;gap:8px;align-self:end;justify-self:end}
+.mapp.ws .sec:has(> h1) > h1{grid-column:1;margin:0;font-size:26px!important;font-weight:600;line-height:1.15;letter-spacing:-.028em}
+.mapp.ws .sec:has(> h1) > .lead{grid-column:1;margin:6px 0 0;font-size:14.5px}
+.mapp.ws .sec:has(> h1) > .crumbs{margin-bottom:10px}
+.mapp.ws .sec:has(> h1) > .ed-add{grid-column:2;grid-row:span 2;align-self:end;justify-self:end}
+.mapp.ws .sec:has(> h1) > p:not(.lead):has(> .btn){grid-column:2;grid-row:span 2;margin:0;display:flex;gap:8px;align-self:end;justify-self:end}
 .mapp.ws .sec:has(> h1) > :is(.searchrow,.filters,.tabs,form,.flag,.lock){margin-top:20px}
 .mapp.ws .sec:has(> h1) > .filters,.mapp.ws .sec:has(> h1) > .tabs:has(.chip){justify-self:start}
 .mapp.ws .sec:has(> h1) > .searchrow{max-width:520px}
@@ -454,3 +456,33 @@
   .mapp.ws .ed-body{padding:16px}
   .mapp.ws .ed-add-body{position:fixed;left:16px;right:16px;top:72px;width:auto}
 }
+
+/* Circles in the admin: a grid of cards, each with its banner, how full
+   it is and whether its WhatsApp group is linked. Editing one widens it
+   to the whole row so its form has room. */
+.mapp.ws .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start}
+.mapp.ws .cc{background:#FFFFFF;border:1px solid var(--s-line);border-radius:14px;overflow:hidden;transition:border-color .15s,box-shadow .2s}
+.mapp.ws .cc:hover{border-color:var(--s-line2);box-shadow:0 10px 30px -18px rgba(15,20,25,.28)}
+.mapp.ws .cc:has(.cc-edit[open]){grid-column:1 / -1}
+.mapp.ws .cc-banner{position:relative;height:132px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;background-color:var(--s-ink);color:#FFFFFF}
+.mapp.ws .cc-banner b{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.mapp.ws .cc-banner > span:not(.cc-state){font-size:12.5px;opacity:.85}
+.mapp.ws .cc-state{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:7px;background:rgba(255,255,255,.92);color:var(--s-ink);font-size:12px;font-weight:500;text-transform:capitalize}
+.mapp.ws .cc-state::before{content:"";width:6px;height:6px;border-radius:50%;background:#24806B}
+.mapp.ws .cc-state.full::before{background:#C96F4A}
+.mapp.ws .cc-body{padding:14px 16px 12px}
+.mapp.ws .cc-count{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .cc-count b{font-size:15px;font-weight:600;color:var(--s-ink);font-variant-numeric:tabular-nums}
+.mapp.ws .cc-warn{color:#A8621C;font-weight:500}
+.mapp.ws .cc-bar{height:6px;margin-top:10px;border-radius:6px;background:var(--s-hover);overflow:hidden}
+.mapp.ws .cc-bar i{display:block;height:100%;border-radius:6px;background:var(--s-ink)}
+.mapp.ws .cc-foot{margin-top:12px}
+.mapp.ws .cc-edit{border-top:1px solid var(--s-line)}
+.mapp.ws .cc-edit > summary{list-style:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;font-size:13px;font-weight:500;color:var(--s-text);cursor:pointer;transition:background .12s}
+.mapp.ws .cc-edit > summary::-webkit-details-marker{display:none}
+.mapp.ws .cc-edit > summary:hover{background:#FAFBFC;color:var(--s-ink)}
+.mapp.ws .cc-edit > summary .ic{width:15px;height:15px;color:var(--s-faint)}
+.mapp.ws .cc-edit > summary .ic:last-child{margin-left:auto;transition:transform .2s}
+.mapp.ws .cc-edit[open] > summary .ic:last-child{transform:rotate(180deg)}
+.mapp.ws .cc-edit .ed-body{padding:4px 16px 20px;border-top:1px solid var(--s-line)}
+.mapp.ws .cc-edit .ed-body > form.panel{padding-top:16px}

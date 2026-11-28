@@ -1,3 +1,4 @@
+import { AddPanel } from "@/components/edit-row";
 import { createClient } from "@/lib/supabase/server";
 import { requireGlobal } from "@/lib/access";
 import { PhotoForm, RetireButton, RotationForm } from "./forms";
@@ -47,6 +48,9 @@ export default async function PhotosConsentPage() {
             Who appears on the public pages, and when each photograph is next
             reviewed.
           </p>
+          <AddPanel label="Add a photo">
+            <PhotoForm people={people ?? []} />
+          </AddPanel>
         </section>
 
         <section className="sec">
@@ -155,7 +159,6 @@ export default async function PhotosConsentPage() {
             </div>
 
             <div className="stack">
-              <PhotoForm people={people ?? []} />
               <RotationForm values={values} />
             </div>
           </div>

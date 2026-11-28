@@ -1,3 +1,4 @@
+import { AddPanel } from "@/components/edit-row";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
@@ -29,6 +30,9 @@ export default async function AdminPartnersPage({
           <p className="lead">
             Sponsored and co-branded events. Global approves them.
           </p>
+          <AddPanel label="Propose a partner">
+            <ProposePartnerForm />
+          </AddPanel>
           {done ? (
             <div className="flag ok">
               Sent. The Global team has been told.
@@ -37,9 +41,7 @@ export default async function AdminPartnersPage({
         </section>
 
         <section className="sec">
-          <div className="gside">
-            <ProposePartnerForm />
-
+          <div>
             <div className="stack">
               <div className="panel">
                 <h3>What you have proposed</h3>

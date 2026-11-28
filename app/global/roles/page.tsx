@@ -1,3 +1,4 @@
+import { AddPanel } from "@/components/edit-row";
 import { createClient } from "@/lib/supabase/server";
 import { RoleForm, EndRole } from "../forms";
 import { readableDate } from "@/lib/labels";
@@ -44,10 +45,13 @@ export default async function GlobalRolesPage() {
           Who holds what, and until when. Roles are reviewed once a year, not
           held forever.
         </p>
+        <AddPanel label="Give a role">
+          <RoleForm people={people ?? []} villages={villages ?? []} />
+        </AddPanel>
       </section>
 
       <section className="sec">
-        <div className="gside">
+        <div>
           <div>
             {(roles ?? []).length === 0 ? (
               <div className="panel panel-wash">
@@ -77,7 +81,6 @@ export default async function GlobalRolesPage() {
             )}
           </div>
 
-          <RoleForm people={people ?? []} villages={villages ?? []} />
         </div>
       </section>
     </main>

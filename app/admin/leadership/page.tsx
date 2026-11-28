@@ -1,3 +1,4 @@
+import { AddPanel } from "@/components/edit-row";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
@@ -55,6 +56,9 @@ export default async function LeadershipPage() {
           <p className="lead">
             Members who could take on more, when they want to.
           </p>
+          <AddPanel label="Suggest someone">
+            <SuggestLeaderForm members={members ?? []} />
+          </AddPanel>
         </section>
 
         <section className="sec">
@@ -125,15 +129,10 @@ export default async function LeadershipPage() {
             </div>
 
             <div className="stack">
-              <SuggestLeaderForm members={members ?? []} />
-
               <div className="panel panel-wash">
                 <h3>How this works</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
-                  Roles are given by the Global team, so this is a
-                  suggestion. The member is not told they were put forward,
-                  which means nobody is left disappointed by a role that
-                  never arrives.
+                  The Global team gives roles. The member is not told they were suggested.
                 </p>
               </div>
             </div>

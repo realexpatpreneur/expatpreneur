@@ -1,3 +1,4 @@
+import { AddPanel } from "@/components/edit-row";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PathwayForm } from "./forms";
@@ -29,6 +30,9 @@ export default async function GlobalMarketsPage() {
           Written from what members keep asking. The questions come first, the
           route comes after.
         </p>
+        <AddPanel label="New pathway">
+          <PathwayForm />
+        </AddPanel>
       </section>
 
       <section className="sec">
@@ -63,7 +67,7 @@ export default async function GlobalMarketsPage() {
       </section>
 
       <section className="sec">
-        <div className="gside">
+        <div>
           <div className="stack">
             {(pathways ?? []).length === 0 ? (
               <div className="panel panel-wash">
@@ -99,7 +103,6 @@ export default async function GlobalMarketsPage() {
               ))
             )}
           </div>
-          <PathwayForm />
         </div>
       </section>
     </main>
