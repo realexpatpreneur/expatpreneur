@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/access";
-import { sendEmail, sendTemplate, url } from "@/lib/email";
+import { sendTemplate, url } from "@/lib/email";
 
 export type DecisionState = { error?: string };
 

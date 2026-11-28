@@ -47,6 +47,9 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin=""
         />
+        {/* The app router has one root layout, so a font linked here does
+            load on every page; the rule is written for the pages router. */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
           rel="stylesheet"

@@ -1,5 +1,4 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
 import { MenuList } from "@/components/menu-list";

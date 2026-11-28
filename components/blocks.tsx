@@ -13,7 +13,7 @@ import { toHtml } from "@/components/rich-text";
 import { VillageCard, BusinessCard, CourseCard, ArticleCard, type BusinessRow } from "@/components/cards";
 import { EventRow } from "@/components/feed";
 import { Ic } from "@/components/icon";
-import { Filtered, Searchable } from "@/components/filtered";
+import { Filtered } from "@/components/filtered";
 import { HeroPreview, Av } from "@/components/bits";
 import { whenText } from "@/lib/events";
 

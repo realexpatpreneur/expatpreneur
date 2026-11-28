@@ -117,7 +117,7 @@ export default async function SystemSettingsPage({
 
             {show === "security" ? (
               <>
-                <SecurityForm values={values} />
+                <SecurityForm />
                 <div className="panel">
                   <h3>The record</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>

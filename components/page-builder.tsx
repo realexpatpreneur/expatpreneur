@@ -96,7 +96,8 @@ export function PageBuilder({
       if (!meta || e.key.toLowerCase() !== "z") return;
       if ((e.target as HTMLElement)?.closest("input, textarea, select")) return;
       e.preventDefault();
-      e.shiftKey ? redo() : undo();
+      if (e.shiftKey) redo();
+      else undo();
     }
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlowPage } from "@/components/design/flow-page";
-import { PHOTO } from "@/components/design/parts";
 import { inviteByToken } from "../actions";
 import { ReEnrolForm } from "../form";
 

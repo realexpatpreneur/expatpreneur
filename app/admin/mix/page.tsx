@@ -16,7 +16,7 @@ export default async function VillageMixPage() {
     ? admin.villageIds
     : ["00000000-0000-0000-0000-000000000000"];
 
-  const [{ data: mix }, { data: circles }, { data: villages }, { data: settings }] =
+  const [{ data: mix }, { data: circles }, { data: settings }] =
     await Promise.all([
       supabase
         .from("village_nationality_mix")
@@ -28,7 +28,6 @@ export default async function VillageMixPage() {
         .select("circle_id, circle_name, nationality, members, people, percent, village_id")
         .in("village_id", villageIds)
         .order("percent", { ascending: false }),
-      supabase.from("villages").select("id, name").in("id", villageIds),
       supabase.from("settings").select("key, value"),
     ]);
 

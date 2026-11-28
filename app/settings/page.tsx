@@ -42,7 +42,6 @@ export default async function SettingsPage({
     { data: village },
     { data: circle },
     { data: blocked },
-    { data: plans },
     { data: siteSettings },
     { data: scopeRow },
   ] = await Promise.all([
@@ -76,11 +75,6 @@ export default async function SettingsPage({
           .maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from("blocks").select("blocked_id").eq("blocker_id", member.id),
-    supabase
-      .from("plans")
-      .select("slug, name, price_cents, currency, interval, features")
-      .eq("active", true)
-      .order("position"),
     supabase
       .from("settings")
       .select("key, value")
@@ -143,7 +137,6 @@ export default async function SettingsPage({
     newsletter: false,
   };
 
-  const paidPlan = plans?.find((p) => p.slug === "paid");
   const money = (cents: number, currency: string) =>
     (cents / 100).toLocaleString("en-GB", {
       style: "currency",

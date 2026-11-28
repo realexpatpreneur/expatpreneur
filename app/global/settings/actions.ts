@@ -58,23 +58,3 @@ export async function saveIntegration(
   revalidatePath("/global/settings");
   return { done: "saved" };
 }
-
-export async function saveSecurity(
-  _prev: SystemState,
-  formData: FormData
-): Promise<SystemState> {
-  const admin = await requireGlobal();
-
-  const problem = await put({
-    two_step_leaders: formData.get("two_step_leaders") ? "on" : "off",
-    two_step_members: formData.get("two_step_members") ? "on" : "off",
-    daily_backups: formData.get("daily_backups") ? "on" : "off",
-    access_ends_with_role: formData.get("access_ends_with_role") ? "on" : "off",
-  });
-
-  if (problem) return { error: problem };
-
-  await record(admin.userId, "settings.security", "settings", null, {});
-  revalidatePath("/global/settings");
-  return { done: "saved" };
-}

@@ -368,7 +368,6 @@ async function checkOne(context, spec, signedIn) {
     } catch { }
   }
 
-  const html = await page.content();
   const text = (await page.evaluate(() => document.body.innerText)) || "";
 
   for (const sel of spec.parts) {

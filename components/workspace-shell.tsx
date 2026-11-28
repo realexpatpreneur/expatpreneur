@@ -23,7 +23,6 @@ const WORKSPACE_NAME: Record<string, string> = {
 // sidebar's place on a phone.
 export async function WorkspaceShell({
   kind = "member",
-  nav,
   name,
   searchHref,
   searchText,

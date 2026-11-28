@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import {
   saveGeneral,
   saveIntegration,
-  saveSecurity,
   type SystemState,
 } from "./actions";
 
@@ -113,35 +112,12 @@ export function IntegrationRow({
   );
 }
 
-export function SecurityForm({
-  values,
-}: {
-  values: Record<string, string>;
-}) {
-  const [state, action, pending] = useActionState<SystemState, FormData>(
-    saveSecurity,
-    {}
-  );
-
-  const on = (key: string) => values[key] !== "off";
-
+// What is true about sign in and access. It used to be a form whose
+// Save wrote "off" to four settings nothing reads and logged it as a
+// security change, so it is a plain panel now.
+export function SecurityForm() {
   return (
-    <form action={action} className="panel">
-      {state.error ? <div className="flag hold">{state.error}</div> : null}
-      {state.done ? <div className="flag ok">Saved.</div> : null}
-
-      {/* Four checkboxes used to sit here: two step sign in for leaders,
-          two step for members, daily backups "Kept for 30 days", and
-          remove access when a role ends. All four wrote a settings row
-          and were read by nothing but their own tick. There is no second
-          factor, TOTP or verification code anywhere in app, lib or
-          components, so two of them described a feature that does not
-          exist, and the Integrations tab on this same screen already has
-          a panel admitting its own unkeyed rows "are notes, because
-          nothing on the platform reads them yet" while this tab had none.
-
-          They are statements of what is true now rather than switches,
-          because a switch that cannot be off is a lie either way. */}
+    <div className="panel">
       <div className="panel panel-wash">
         <h3 style={{ fontSize: 14 }}>How sign in and access work</h3>
         <ul className="plain" style={{ marginTop: 8 }}>
@@ -162,9 +138,6 @@ export function SecurityForm({
         </ul>
       </div>
 
-      <button className="btn btn-primary" type="submit" disabled={pending}>
-        {pending ? "Saving" : "Save"}
-      </button>
-    </form>
+    </div>
   );
 }

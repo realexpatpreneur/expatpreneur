@@ -10,14 +10,28 @@ export const metadata = { title: "Resources, ExpatPreneurs Global" };
 const TILES = ["lt-blue", "lt-mint", "lt-sun", "lt-pink"];
 
 export default async function VillageResourcesPage() {
-  const member = await requireMember("/my-village/resources");
+  await requireMember("/my-village/resources");
   const supabase = await createClient();
 
   const { data: items } = await supabase
     .from("resources")
-    .select("id, title, description, kind, url")
+    .select("*")
     .order("title")
-    .limit(24);
+    .limit(48);
+
+  // A member reads their own suggestions too, so they can see what they
+  // sent. Those wait for a Local Admin and are not in the library yet.
+  // Read as a star so a database without the status column still lists.
+  const shelf = ((items ?? []) as {
+    id: string;
+    title: string;
+    description: string | null;
+    kind: string;
+    url: string | null;
+    status?: string;
+  }[])
+    .filter((item) => item.status !== "suggested")
+    .slice(0, 24);
 
   return (
     <WorkspaceShell kind="member">
@@ -36,7 +50,7 @@ export default async function VillageResourcesPage() {
       </div>
 
       <div className="g2" style={{ marginTop: 16 }}>
-        {(items ?? []).map((item, i) => (
+        {shelf.map((item, i) => (
           <Link className="panel linkrow libcard" href={item.url ?? "/library"} key={item.id}>
             <span className={`lib-tile ${TILES[i % TILES.length]}`}>
               <Ic name={item.kind === "template" ? "download" : "book"} />
