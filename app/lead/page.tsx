@@ -1,4 +1,5 @@
-import { EditList, EditRow } from "@/components/edit-row";
+import { bannerStyle, circleBanner } from "@/lib/banner";
+import { EditList, EditRow, AddPanel } from "@/components/edit-row";
 import { Monogram } from "@/components/tile";
 import { WorkspaceShell, PageHead } from "@/components/workspace-shell";
 import { Ic } from "@/components/icon";
@@ -130,7 +131,14 @@ export default async function LeadPage({
     <WorkspaceShell kind="lead">
         <PageHead
           title="What you run"
-          sub="The people you are responsible for, and the room you can open for them."
+          sub="The people you look after. You see only what you lead."
+          actions={
+            things.length ? (
+              <AddPanel label="Open a room">
+                <OpenRoomForm things={things} />
+              </AddPanel>
+            ) : null
+          }
         />
         {done ? (
           <div className="flag ok">
@@ -139,38 +147,26 @@ export default async function LeadPage({
           </div>
         ) : null}
 
-        <div className="flag ok" style={{ marginBottom: 16 }}>
-          <Ic name="shield" />
-          <span>
-            You see only what you lead.
-          </span>
-        </div>
 
         <section className="sec">
-          <div className="g3">
-            {(leadership ?? []).map((l, i) => (
-              <div className="circlecard has-cover" key={`${l.kind}-${l.thing_id}`}>
-                <span className={`ctile ct-${["blue", "mint", "navy", "sun"][i % 4]}`}>
+          <div className="cc-grid">
+            {(leadership ?? []).map((l) => (
+              <article className="cc" key={`${l.kind}-${l.thing_id}`}>
+                <div className="cc-banner" style={bannerStyle(circleBanner(l.thing_id, null))}>
+                  <span className="cc-state">{roleLabel[l.role] ?? l.role}</span>
                   <b>{l.thing_name}</b>
                   <span>
                     {l.people} {l.people === 1 ? "member" : "members"}
                   </span>
-                </span>
-                <div className="row" style={{ justifyContent: "flex-end" }}>
-                  <span className="chip chip-mint">
-                    {roleLabel[l.role] ?? l.role}
-                  </span>
                 </div>
-              </div>
+              </article>
             ))}
             {isEducator ? (
-              <Link className="circlecard has-cover linkrow" href="/educator">
-                <span className="ctile ct-pink">
+              <Link className="cc" href="/educator" style={{ textDecoration: "none" }}>
+                <div className="cc-banner" style={bannerStyle("/brand/cafe.jpg")}>
+                  <span className="cc-state">Educator</span>
                   <b>Your courses</b>
                   <span>Write and publish them here</span>
-                </span>
-                <div className="row" style={{ justifyContent: "flex-end" }}>
-                  <span className="chip">Educator</span>
                 </div>
               </Link>
             ) : null}
@@ -229,8 +225,6 @@ export default async function LeadPage({
             </div>
 
             <div className="stack">
-              {things.length ? <OpenRoomForm things={things} /> : null}
-
               {(sessions ?? []).length ? (
                 <div className="panel">
                   <h3>Rooms you opened</h3>
@@ -258,7 +252,7 @@ export default async function LeadPage({
                 </div>
               ) : null}
 
-              <div className="panel panel-wash">
+              <div className="panel">
                 <h3>What the role is</h3>
                 <p className="muted small" style={{ marginTop: 8 }}>
                   Turn up, notice who has gone quiet, make introductions.
