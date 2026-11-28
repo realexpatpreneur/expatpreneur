@@ -106,3 +106,20 @@ export async function saveMedia(
   revalidatePath("/admin/media");
   redirect("/admin/media?done=1");
 }
+// A member's suggestion goes into the library, or is turned down. Both
+// are the Village's admins' call, which resources_write already checks.
+export async function decideSuggestion(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const id = String(formData.get("id") ?? "");
+  const choice = String(formData.get("choice") ?? "");
+  if (!id) return;
+  if (choice === "add") {
+    await supabase.from("resources").update({ status: "live" }).eq("id", id);
+  } else if (choice === "decline") {
+    await supabase.from("resources").delete().eq("id", id).eq("status", "suggested");
+  }
+  revalidatePath("/admin/resources");
+  revalidatePath("/library");
+  redirect("/admin/resources?done=1");
+}

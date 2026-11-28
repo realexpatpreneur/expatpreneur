@@ -4,6 +4,8 @@ import { Tile, KindMark, PageTop } from "@/components/tile";
 import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
 import { myRoles } from "@/lib/roles";
+import { AddPanel } from "@/components/edit-row";
+import { SuggestResourceForm } from "./suggest-form";
 import { requireMember, isPaid } from "@/lib/member";
 
 export const metadata = { title: "Resources, ExpatPreneurs Global" };
@@ -37,7 +39,7 @@ export default async function LibraryPage({
 
   let query = supabase
     .from("resources")
-    .select("id, title, kind, description, url, all_villages, village_id, created_at")
+    .select("*")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -51,18 +53,27 @@ export default async function LibraryPage({
   const villageName = (id: string | null) =>
     villages?.find((v) => v.id === id)?.name ?? null;
 
+  // Suggestions waiting for a Local Admin are not on the shelf yet.
+  const shelf = (resources ?? []).filter(
+    (r) => (r as { status?: string }).status !== "suggested"
+  );
+
   return (
     <WorkspaceShell kind="member" nav="/library">
         <PageTop
           title="Resources"
-          lead="What members worked out, written down."
+          lead="Guides, templates and recordings shared by members and kept by your Local Admins."
           action={
             keepsLibrary ? (
               <Link className="btn btn-primary" href="/admin/resources?add=1">
                 <Ic name="plus" />
                 Add a resource
               </Link>
-            ) : null
+            ) : (
+              <AddPanel label="Suggest a resource">
+                <SuggestResourceForm />
+              </AddPanel>
+            )
           }
         />
 
@@ -86,14 +97,14 @@ export default async function LibraryPage({
         </div>
 
         <section className="sec">
-          {(resources ?? []).length === 0 ? (
+          {shelf.length === 0 ? (
             <div className="tiles-empty">
               <Ic name="book" />
               <div>Nothing here yet.</div>
             </div>
           ) : (
             <div className="tiles">
-              {(resources ?? []).map((resource) => {
+              {shelf.map((resource) => {
                 const look = KIND_LOOK[resource.kind] ?? KIND_LOOK.guide;
                 return (
                   <Tile
