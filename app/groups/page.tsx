@@ -1,5 +1,6 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
-import Link from "next/link";
+import { Tile, Monogram, PageTop } from "@/components/tile";
+import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
 import { Lock } from "@/components/lock";
@@ -29,39 +30,37 @@ export default async function GroupsPage() {
 
   return (
     <WorkspaceShell kind="member" nav="/groups">
-        <section className="sec">
-          <h1>Industry Groups</h1>
-          <p className="lead">
-            The people in your trade, across every Village.
-          </p>
-          {paid ? null : (
-            <Lock style={{ marginTop: 16 }}>
-              Joining an Industry Hub is part of Village Membership.
-            </Lock>
-          )}
-        </section>
+        <PageTop title="Industry Groups" lead="The people in your trade, across every Village." />
+        {paid ? null : (
+          <Lock style={{ marginBottom: 20 }}>
+            Joining an Industry Hub is part of Village Membership.
+          </Lock>
+        )}
 
         <section className="sec">
           {(groups ?? []).length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                None open yet.
-              </p>
+            <div className="tiles-empty">
+              <Ic name="users" />
+              <div>None open yet.</div>
             </div>
           ) : (
-            <div className="g3">
+            <div className="tiles">
               {(groups ?? []).map((group) => (
-                <Link className="panel" key={group.id} href={`/groups/${group.slug}`}>
-                  <span className="chip">{group.industry}</span>
-                  <h3 style={{ marginTop: 12 }}>{group.name}</h3>
-                  <p className="muted small">{group.description}</p>
-                  <p className="muted small" style={{ marginBottom: 0 }}>
-                    {paid
-                      ? `${sizeOf(group.id)} members`
-                      : "Open to Village Members"}
-                    {joined.has(group.id) ? ". You are in this one." : ""}
-                  </p>
-                </Link>
+                <Tile
+                  key={group.id}
+                  href={`/groups/${group.slug}`}
+                  mark={<Monogram name={group.name} />}
+                  kicker={group.industry}
+                  title={group.name}
+                  text={group.description}
+                  foot={
+                    <>
+                      <Ic name="users" />
+                      {paid ? `${sizeOf(group.id)} members` : "Open to Village Members"}
+                      {joined.has(group.id) ? " · You are in" : ""}
+                    </>
+                  }
+                />
               ))}
             </div>
           )}

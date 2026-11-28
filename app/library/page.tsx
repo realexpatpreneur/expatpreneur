@@ -1,9 +1,19 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
+import { Tile, KindMark, PageTop } from "@/components/tile";
+import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
 
 export const metadata = { title: "Resources, ExpatPreneurs Global" };
+
+// Each kind of resource has its own mark, so a grid of them reads at a
+// glance.
+const KIND_LOOK: Record<string, { icon: string; tone: "blue" | "sun" | "pink" }> = {
+  guide: { icon: "book", tone: "blue" },
+  template: { icon: "edit", tone: "sun" },
+  recording: { icon: "play", tone: "pink" },
+};
 
 const kindLabel: Record<string, string> = {
   guide: "Guide",
@@ -38,12 +48,10 @@ export default async function LibraryPage({
 
   return (
     <WorkspaceShell kind="member" nav="/library">
-        <section className="sec">
-          <h1>Resources</h1>
-          <p className="lead">
-            What members worked out, written down.
-          </p>
-          <div className="tabs">
+        <PageTop title="Resources" lead="What members worked out, written down." />
+
+        <div className="ws-tools">
+          <div className="filters">
             {[
               ["all", "Everything"],
               ["guide", "Guides"],
@@ -52,47 +60,45 @@ export default async function LibraryPage({
             ].map(([key, label]) => (
               <Link
                 key={key}
-                className={`chip ${show === key ? "chip-mint" : ""}`}
+                className={`fchip ${show === key ? "on" : ""}`}
                 href={`/library?show=${key}`}
               >
                 {label}
               </Link>
             ))}
           </div>
-        </section>
+        </div>
 
         <section className="sec">
           {(resources ?? []).length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing here yet. Your Local Admin adds these as the Village
-                gathers them.
-              </p>
+            <div className="tiles-empty">
+              <Ic name="book" />
+              <div>Nothing here yet.</div>
             </div>
           ) : (
-            <div className="g3">
-              {(resources ?? []).map((resource) => (
-                <div className="panel" key={resource.id}>
-                  <span className="chip">{kindLabel[resource.kind] ?? resource.kind}</span>
-                  <h3 style={{ marginTop: 12 }}>{resource.title}</h3>
-                  <p className="muted small">{resource.description}</p>
-                  <p className="muted small">
-                    {resource.all_villages
-                      ? "Every Village"
-                      : villageName(resource.village_id) ?? "Your Village"}
-                  </p>
-                  {resource.url ? (
-                    <a
-                      className="btn btn-ghost"
-                      href={resource.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open
-                    </a>
-                  ) : null}
-                </div>
-              ))}
+            <div className="tiles">
+              {(resources ?? []).map((resource) => {
+                const look = KIND_LOOK[resource.kind] ?? KIND_LOOK.guide;
+                return (
+                  <Tile
+                    key={resource.id}
+                    href={resource.url ?? `/library?show=${resource.kind}`}
+                    external={Boolean(resource.url)}
+                    mark={<KindMark icon={look.icon} tone={look.tone} />}
+                    kicker={kindLabel[resource.kind] ?? resource.kind}
+                    title={resource.title}
+                    text={resource.description}
+                    foot={
+                      <>
+                        <Ic name="pin" />
+                        {resource.all_villages
+                          ? "Every Village"
+                          : villageName(resource.village_id) ?? "Your Village"}
+                      </>
+                    }
+                  />
+                );
+              })}
             </div>
           )}
 

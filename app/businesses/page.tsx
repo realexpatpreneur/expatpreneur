@@ -5,6 +5,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
 import { Arrow, Faces, GoArrow, PHOTO, tintFor, initialsOf } from "@/components/design/parts";
+import { Tile, Monogram, PageTop } from "@/components/tile";
+import { Ic } from "@/components/icon";
 
 export const metadata = { title: "Businesses, ExpatPreneurs Global" };
 
@@ -56,6 +58,14 @@ export default async function BusinessesPage({
 
   const villageName = (id: string | null) =>
     villages?.find((v) => v.id === id)?.name ?? "";
+
+  // The person behind each business, so a card carries a face.
+  const ownerIds = [...new Set(rows.map((b) => b.owner_id).filter(Boolean))] as string[];
+  const { data: owners } =
+    member && ownerIds.length
+      ? await supabase.from("profiles").select("id, full_name, avatar_url").in("id", ownerIds)
+      : { data: [] as { id: string; full_name: string; avatar_url: string | null }[] };
+  const ownerOf = (id: string | null) => owners?.find((o) => o.id === id) ?? null;
 
   // A visitor gets the designed public page. A member keeps their workspace.
   if (!member) {
@@ -233,31 +243,32 @@ export default async function BusinessesPage({
   return (
     <DualPage member={Boolean(member)} nav="/businesses" active="/businesses">
       <PageBlocks data={{ businesses: businesses ?? [] }} slug="businesses">
-        <section className={member ? "sec" : "pubsec hero-center"}>
-          <h1>Businesses</h1>
-          <p className="lead">What members do, and where they sell.</p>
-          {done ? <div className="flag ok">Saved.</div> : null}
-          {member ? (
-            <p>
-              <Link className="btn btn-primary" href="/businesses/new">
-                Add your business
-              </Link>
-            </p>
-          ) : null}
+        <PageTop
+          title="Businesses"
+          lead="What members do, and where they sell."
+          action={
+            <Link className="btn btn-primary" href="/businesses/new">
+              <Ic name="plus" />
+              Add your business
+            </Link>
+          }
+        />
+        {done ? <div className="flag ok" style={{ marginBottom: 20 }}>Saved.</div> : null}
+
+        <div className="ws-tools">
           <form className="searchrow">
-            <input name="q" defaultValue={q} placeholder="Name, industry or what they do" />
-            <button className="btn btn-ghost" type="submit">
-              Search
-            </button>
+            <label className="input">
+              <Ic name="search" />
+              <input name="q" defaultValue={q} placeholder="Name, industry or what they do" />
+            </label>
           </form>
           <div className="filters">
-            {(member
-              ? ([
-                  ["all", "Everywhere"],
-                  ["village", "My Village"],
-                  ["mine", "Mine"],
-                ] as [string, string][])
-              : ([["all", "All"]] as [string, string][])
+            {(
+              [
+                ["all", "Everywhere"],
+                ["village", "My Village"],
+                ["mine", "Mine"],
+              ] as [string, string][]
             ).map(([key, label]) => (
               <Link
                 key={key}
@@ -268,8 +279,10 @@ export default async function BusinessesPage({
               </Link>
             ))}
           </div>
+        </div>
 
-          {categories.length ? (
+        {categories.length ? (
+          <div className="ws-tools">
             <div className="filters">
               <Link
                 className={`fchip ${category ? "" : "on"}`}
@@ -287,40 +300,39 @@ export default async function BusinessesPage({
                 </Link>
               ))}
             </div>
-          ) : null}
-        </section>
+          </div>
+        ) : null}
 
-        <section className="sec">
-          {rows.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing here yet. Yours could be the first.
-              </p>
-            </div>
-          ) : (
-            <div className="g3">
-              {rows.map((business) => (
-                <Link
-                  className="panel"
+        {rows.length === 0 ? (
+          <div className="tiles-empty">
+            <Ic name="briefcase" />
+            <div>Nothing here yet. Yours could be the first.</div>
+          </div>
+        ) : (
+          <div className="tiles">
+            {rows.map((business) => {
+              const owner = ownerOf(business.owner_id);
+              return (
+                <Tile
                   key={business.id}
                   href={`/businesses/${business.slug}`}
-                >
-                  {business.industry ? (
-                    <span className="chip">{business.industry}</span>
-                  ) : null}
-                  <h3 style={{ marginTop: 12 }}>{business.name}</h3>
-                  <p className="muted small">{business.tagline}</p>
-                  <p className="muted small" style={{ marginBottom: 0 }}>
-                    {villageName(business.village_id)}
-                    {(business.serves ?? []).length
-                      ? `. Sells into ${(business.serves ?? []).join(", ")}`
-                      : ""}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
+                  mark={<Monogram name={business.name} src={business.logo_url} />}
+                  kicker={business.industry}
+                  title={business.name}
+                  text={business.tagline}
+                  people={owner ? [{ name: owner.full_name, src: owner.avatar_url }] : undefined}
+                  foot={
+                    <>
+                      {owner ? <b style={{ fontWeight: 500, color: "var(--s-ink)" }}>{owner.full_name}</b> : null}
+                      {owner && villageName(business.village_id) ? <span aria-hidden="true">·</span> : null}
+                      {villageName(business.village_id)}
+                    </>
+                  }
+                />
+              );
+            })}
+          </div>
+        )}
 
         {member ? null : (
           <section className="pubsec" style={{ paddingTop: 0 }}>

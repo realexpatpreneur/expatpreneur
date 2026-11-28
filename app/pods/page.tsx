@@ -1,5 +1,7 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
+import { Tile, Monogram, PageTop } from "@/components/tile";
+import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
 import { Lock } from "@/components/lock";
@@ -31,48 +33,51 @@ export default async function PodsPage() {
 
   return (
     <WorkspaceShell kind="member" nav="/pods">
-        <section className="sec">
-          <h1>Pods</h1>
-          <p className="lead">
-            A few members who meet on a rhythm and keep each other going.
-          </p>
-          {paid ? (
-            <p>
+        <PageTop
+          title="Pods"
+          lead="A few members who meet on a rhythm and keep each other going."
+          action={
+            paid ? (
               <Link className="btn btn-primary" href="/pods/propose">
+                <Ic name="plus" />
                 Propose a Pod
               </Link>
-            </p>
-          ) : (
-            <Lock style={{ marginTop: 16 }}>
-              Joining or proposing a Growth Pod is part of Village Membership.
-            </Lock>
-          )}
-        </section>
+            ) : null
+          }
+        />
+        {paid ? null : (
+          <Lock style={{ marginBottom: 20 }}>
+            Joining or proposing a Growth Pod is part of Village Membership.
+          </Lock>
+        )}
 
         <section className="sec">
           {(pods ?? []).length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                None forming yet. Whoever proposes a Pod leads it.
-              </p>
+            <div className="tiles-empty">
+              <Ic name="users" />
+              <div>None forming yet. Whoever proposes a Pod leads it.</div>
             </div>
           ) : (
-            <div className="g3">
+            <div className="tiles">
               {(pods ?? []).map((pod) => {
                 const size = sizeOf(pod.id);
                 return (
-                  <Link className="panel" key={pod.id} href={`/pods/${pod.slug}`}>
-                    <span className="chip">{villageName(pod.village_id)}</span>
-                    <h3 style={{ marginTop: 12 }}>{pod.name}</h3>
-                    <p className="muted small">{pod.purpose}</p>
-                    <p className="muted small" style={{ marginBottom: 0 }}>
-                      Meets {pod.cadence}.{" "}
-                      {paid
-                        ? `${size.members} members, ${size.places_left} places left`
-                        : "Open to Village Members"}
-                      {joined.has(pod.id) ? ". You are in this one." : ""}
-                    </p>
-                  </Link>
+                  <Tile
+                    key={pod.id}
+                    href={`/pods/${pod.slug}`}
+                    mark={<Monogram name={pod.name} />}
+                    kicker={villageName(pod.village_id)}
+                    title={pod.name}
+                    text={pod.purpose}
+                    foot={
+                      <>
+                        <Ic name="clock" />
+                        {`Meets ${pod.cadence}`}
+                        {paid ? ` · ${size.places_left} places left` : ""}
+                        {joined.has(pod.id) ? " · You are in" : ""}
+                      </>
+                    }
+                  />
                 );
               })}
             </div>
