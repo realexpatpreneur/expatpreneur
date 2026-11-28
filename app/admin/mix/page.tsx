@@ -90,12 +90,7 @@ export default async function VillageMixPage() {
             )}
 
             <p className="muted small" style={{ marginTop: 12 }}>
-              The dark marker shows the {limit} percent limit. Approving
-              somebody whose nationality would go above it is refused, and the
-              Global team is the only one who can decide to go ahead anyway.
-              The rule stays quiet until a Village has {fromSize} members,
-              because a share means nothing before that. The Village itself is
-              never capped.
+              The marker is the {limit} percent limit. It applies once a Village has {fromSize} members, and only the Global team can go past it.
             </p>
           </div>
 
@@ -150,12 +145,6 @@ export default async function VillageMixPage() {
                 The same for every Village. Village size is never capped.
               </div>
             </div>
-          </div>
-
-          <div className="panel panel-wash">
-            <p className="small muted">
-              Internal only.
-            </p>
           </div>
         </div>
       </div>

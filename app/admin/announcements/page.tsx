@@ -1,3 +1,4 @@
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
@@ -38,49 +39,33 @@ export default async function AnnouncementsPage({
       <section className="sec">
         <h1>Announcements</h1>
         <p className="lead">
-          One message to the Village. Used sparingly, it gets read.
+          One message to the whole Village. One a week at most, so it gets read.
         </p>
         {done ? <div className="flag ok">Sent.</div> : null}
       </section>
 
-      <section className="sec">
-        <div className="gside">
+      <div className="ann-grid">
+        <div>
+          <h2 className="ann-h">Write one</h2>
           <AnnouncementForm villageName={village?.name ?? null} />
-          <div className="stack">
-            <div className="panel">
-              <h3>Sent recently</h3>
-              {rows.length === 0 ? (
-                <p className="muted small" style={{ marginTop: 8 }}>
-                  Nothing yet.
-                </p>
-              ) : (
-                <div className="divide" style={{ marginTop: 12 }}>
-                  {rows.map((row) => (
-                    <div className="li linkrow" key={row.id}>
-                      <div>
-                        <b>{row.title}</b>
-                        <div className="muted small">
-                          {row.body.slice(0, 80)}
-                          {row.body.length > 80 ? "..." : ""}
-                        </div>
-                        <div className="muted small">
-                          {timeAgo(row.created_at)}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="panel panel-wash">
-              <h3>A word on frequency</h3>
-              <p className="muted small" style={{ marginTop: 8 }}>
-                One a week at most.
-              </p>
-            </div>
-          </div>
         </div>
-      </section>
+        <div>
+          <h2 className="ann-h">Sent</h2>
+          {rows.length === 0 ? (
+            <Empty line="Nothing sent yet." tight />
+          ) : (
+            <div className="ann-list">
+              {rows.map((row) => (
+                <article className="ann" key={row.id}>
+                  <span className="ann-when">{timeAgo(row.created_at)}</span>
+                  <b>{row.title}</b>
+                  <p>{row.body}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

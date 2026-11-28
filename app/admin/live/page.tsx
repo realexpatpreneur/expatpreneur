@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Ic } from "@/components/icon";
+import { KindMark } from "@/components/tile";
 import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
@@ -50,6 +52,7 @@ export default async function AdminLivePage({
         {done ? <div className="flag ok">Saved.</div> : null}
         <p>
           <Link className="btn btn-primary" href="/admin/live/new">
+            <Ic name="plus" />
             Schedule a session
           </Link>
         </p>
@@ -59,53 +62,47 @@ export default async function AdminLivePage({
         {rows.length === 0 ? (
           <Empty line="Nothing scheduled yet." />
         ) : (
-          <div className="stack">
+          <div className="ed-list">
             {rows.map((session) => {
-              const sessionHosts = (hosts ?? []).filter(
-                (h) => h.session_id === session.id
-              );
+              const sessionHosts = (hosts ?? []).filter((h) => h.session_id === session.id);
               const counts = attendance?.find((a) => a.session_id === session.id);
               return (
-                <div className="panel" key={session.id}>
-                  <div className="row" style={{ justifyContent: "space-between" }}>
-                    <h3>{session.title}</h3>
-                    <span
-                      className={`chip ${session.status === "live" ? "chip-mint" : ""}`}
-                    >
-                      {session.status}
+                <details className="ed" key={session.id}>
+                  <summary>
+                    <KindMark icon="video" tone={session.status === "live" ? "pink" : "blue"} />
+                    <span className="ed-t">
+                      <b>{session.title}</b>
+                      <small>
+                        {sessionWhen(session)}
+                        {session.visibility === "public" ? ", public" : ", members"}
+                        {counts ? `, ${counts.attended} attended` : ""}
+                      </small>
                     </span>
+                    <span className={`ed-status ${session.status === "live" ? "on" : "off"}`}>
+                      {session.status === "live" ? "Live now" : session.status === "ended" ? "Ended" : "Scheduled"}
+                    </span>
+                    <span className="ed-edit">
+                      Hosts
+                      <Ic name="chevd" />
+                    </span>
+                  </summary>
+                  <div className="ed-body">
+                    <p className="muted small" style={{ margin: "0 0 12px" }}>
+                      {sessionHosts.length
+                        ? `Running it: ${sessionHosts
+                            .map((h) => `${nameOf(h.profile_id)} (${roleLabel[h.role] ?? h.role})`)
+                            .join(", ")}.`
+                        : "Nobody added yet. Whoever holds the Village or Circle role still runs it."}
+                    </p>
+                    <AddHostForm sessionId={session.id} people={people ?? []} />
+                    <p style={{ marginTop: 14 }}>
+                      <Link className="btn btn-ghost" href={`/live/${session.slug}`}>
+                        Open the room
+                        <Ic name="arrowr" />
+                      </Link>
+                    </p>
                   </div>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    {sessionWhen(session)}.{" "}
-                    {session.visibility === "public" ? "Public" : "Members"}
-                    {session.tier === "paid" ? ", paid only" : ""}.{" "}
-                    {counts
-                      ? `${counts.attended} attended, ${counts.waiting} waiting.`
-                      : ""}
-                  </p>
-                  {sessionHosts.length ? (
-                    <p className="muted small">
-                      Running it:{" "}
-                      {sessionHosts
-                        .map(
-                          (h) =>
-                            `${nameOf(h.profile_id)} (${roleLabel[h.role] ?? h.role})`
-                        )
-                        .join(", ")}
-                    </p>
-                  ) : (
-                    <p className="muted small">
-                      Nobody added yet. Whoever holds the Village or Circle role
-                      still runs it.
-                    </p>
-                  )}
-                  <AddHostForm sessionId={session.id} people={people ?? []} />
-                  <p style={{ marginTop: 12 }}>
-                    <Link className="btn btn-ghost" href={`/live/${session.slug}`}>
-                      Open the room
-                    </Link>
-                  </p>
-                </div>
+                </details>
               );
             })}
           </div>
