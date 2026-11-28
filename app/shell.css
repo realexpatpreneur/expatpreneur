@@ -622,3 +622,8 @@
 .mapp.ws .g3 > .panel > h3:first-child:has(+ p.lead){font-size:12.5px!important;font-weight:500;letter-spacing:0;color:var(--s-sub)}
 .mapp.ws .g3 > .panel > h3:first-child + p.lead{margin:6px 0 2px!important;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--s-ink);font-variant-numeric:tabular-nums}
 .mapp.ws .g3 > .panel > h3:first-child + p.lead ~ p{margin:0!important;font-size:12.5px;color:var(--s-sub)}
+/* In a narrow side column a callout stacks instead of laying out across */
+.mapp.ws .gside > :last-child .panel-wash:has(> h3):has(> .btn){display:block;padding:20px}
+.mapp.ws .gside > :last-child .panel-wash:has(> h3):has(> .btn)::before{display:none}
+.mapp.ws .gside > :last-child .panel-wash:has(> h3):has(> .btn) > .btn{margin-top:12px!important}
+.mapp.ws .set-tabs .count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--s-ink);color:#fff;font-size:11px;font-weight:600}

@@ -4,7 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/member";
 import { RefundDecision, PayoutForm } from "../plans/money-forms";
 
-export default async function GlobalMoneyPage() {
+export default async function GlobalMoneyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab = "" } = await searchParams;
   const supabase = await createClient();
 
   // What the educator keeps, as the Global team set it.
@@ -101,6 +106,18 @@ export default async function GlobalMoneyPage() {
         </p>
       </section>
 
+      <nav className="tabs set-tabs" style={{ marginBottom: 24 }}>
+        <Link href="/global/money" aria-current={tab === "courses" ? undefined : "page"}>
+          Memberships and tickets
+        </Link>
+        <Link href="/global/money?tab=courses" aria-current={tab === "courses" ? "page" : undefined}>
+          Courses
+          {(refundAsks ?? []).length ? <span className="count" style={{ marginLeft: 6 }}>{(refundAsks ?? []).length}</span> : null}
+        </Link>
+      </nav>
+
+      {tab === "courses" ? null : (
+      <>
       <section className="sec">
         <div className="g3">
           <div className="panel">
@@ -155,8 +172,11 @@ export default async function GlobalMoneyPage() {
         )}
       </section>
 
+      </>
+      )}
+
+      {tab !== "courses" ? null : (
       <section className="sec">
-        <h2>Courses</h2>
         <div className="gside">
           <div className="stack">
             <div className="panel">
@@ -235,9 +255,7 @@ export default async function GlobalMoneyPage() {
             <div className="panel panel-wash">
               <h3>The share</h3>
               <p className="muted small" style={{ marginTop: 8 }}>
-                Educators keep a percentage of each sale, recorded on every
-                payout, so changing it later does not change what was already
-                agreed.
+                Educators keep a share of each sale. Changing it later never changes a payout already agreed.
               </p>
               <Link className="btn btn-ghost" href="/global/plans">
                 Plans and prices
@@ -246,6 +264,7 @@ export default async function GlobalMoneyPage() {
           </div>
         </div>
       </section>
+      )}
 
     </main>
   );
