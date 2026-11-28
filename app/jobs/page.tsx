@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, timeAgo } from "@/lib/member";
@@ -71,11 +72,7 @@ export default async function JobsPage({
 
         <section className="sec">
           {(jobs ?? []).length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing open at the moment.
-              </p>
-            </div>
+            <Empty line="Nothing open at the moment." />
           ) : (
             <div className="divide">
               {(jobs ?? []).map((job) => (

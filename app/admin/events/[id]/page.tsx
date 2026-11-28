@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
@@ -148,11 +149,7 @@ export default async function AdminEventPage({
       <section className="sec">
         <h2>Guest list</h2>
         {rows.length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nobody has registered yet.
-            </p>
-          </div>
+          <Empty line="Nobody has registered yet." />
         ) : (
           <div className="divide">
             {rows.map((row) => (

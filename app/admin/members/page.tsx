@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { PageHead } from "@/components/workspace-shell";
 import { Table } from "@/components/admin-bits";
 import { Av } from "@/components/bits";
@@ -90,11 +91,7 @@ export default async function AdminMembersPage({
       </div>
 
       {(members ?? []).length === 0 ? (
-        <div className="panel panel-wash">
-          <p className="muted" style={{ margin: 0 }}>
-            Nobody matches that.
-          </p>
-        </div>
+        <Empty line="Nobody matches that." />
       ) : (
         <Table head={["Member", "Circle", "Village", "Plan", "Status"]}>
           {(members ?? []).map((member) => (

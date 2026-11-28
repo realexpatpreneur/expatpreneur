@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
@@ -82,11 +83,7 @@ export default async function LivePage() {
         <section className="sec">
           <h2>Coming up</h2>
           {upcoming.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing scheduled. Your Local Admin opens these.
-              </p>
-            </div>
+            <Empty line="Nothing scheduled. Your Local Admin opens these." />
           ) : (
             <div className="divide">{upcoming.map(card)}</div>
           )}

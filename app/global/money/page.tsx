@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/member";
 import { RefundDecision, PayoutForm } from "../plans/money-forms";
@@ -124,11 +125,7 @@ export default async function GlobalMoneyPage() {
       <section className="sec">
         <h2>Recent payments</h2>
         {(payments ?? []).length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nothing yet. Nothing is charged until Stripe is live.
-            </p>
-          </div>
+          <Empty line="Nothing yet. Nothing is charged until Stripe is live." />
         ) : (
           <div className="divide">
             {(payments ?? []).map((payment) => (

@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid, timeAgo } from "@/lib/member";
@@ -77,11 +78,7 @@ export default async function MarketExplorationPage({
           <div className="gside">
             <div>
               {(posts ?? []).length === 0 ? (
-                <div className="panel panel-wash">
-                  <p className="muted" style={{ margin: 0 }}>
-                    Nothing here yet. Post the market you are looking into.
-                  </p>
-                </div>
+                <Empty line="Nothing here yet. Post the market you are looking into." />
               ) : (
                 <div className="divide">
                   {(posts ?? []).map((post) => {

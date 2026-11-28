@@ -609,3 +609,16 @@
 .mapp.ws .cbox{min-height:36px;padding:0 11px;border:1px solid var(--s-line2);border-radius:8px;background:#FFFFFF;box-shadow:none}
 .mapp.ws .combo.open .cbox,.mapp.ws .cbox:focus-within{border-color:var(--s-ink);box-shadow:0 0 0 3px rgba(15,20,25,.08)}
 .mapp.ws .cbox input.cin,.mapp.ws .field .cbox input{min-height:0;height:34px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0}
+
+/* The shared empty state: centred, dashed, with a quiet mark */
+.mapp.ws .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 24px;text-align:center;background:#FFFFFF;border:1px dashed var(--s-line2);border-radius:14px;box-shadow:none}
+.mapp.ws .empty::before{content:"";width:40px;height:40px;border-radius:10px;background:var(--s-hover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B929C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13h4l2 3h4l2-3h4'/%3E%3Cpath d='M5.5 6h13L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5z'/%3E%3C/svg%3E") center/20px no-repeat}
+.mapp.ws .empty p{margin:0;font-size:14px;color:var(--s-sub);max-width:46ch}
+.mapp.ws .empty-tight{padding:24px 16px}
+.mapp.ws .empty-tight::before{width:32px;height:32px;background-size:17px}
+.mapp.ws .panel .empty,.mapp.ws .m-card .empty{border:0;padding:20px 8px;background:transparent}
+
+/* A row of figure panels: the number large, its label small above */
+.mapp.ws .g3 > .panel > h3:first-child:has(+ p.lead){font-size:12.5px!important;font-weight:500;letter-spacing:0;color:var(--s-sub)}
+.mapp.ws .g3 > .panel > h3:first-child + p.lead{margin:6px 0 2px!important;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--s-ink);font-variant-numeric:tabular-nums}
+.mapp.ws .g3 > .panel > h3:first-child + p.lead ~ p{margin:0!important;font-size:12.5px;color:var(--s-sub)}

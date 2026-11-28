@@ -1,4 +1,5 @@
 import { PageHead } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/member";
 import { ReportForm } from "../forms";
@@ -38,11 +39,7 @@ export default async function GlobalModerationPage() {
       <section className="sec">
         <h2>Open</h2>
         {open.length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nothing open.
-            </p>
-          </div>
+          <Empty line="Nothing open." />
         ) : (
           <div className="stack">
             {open.map((report) => (

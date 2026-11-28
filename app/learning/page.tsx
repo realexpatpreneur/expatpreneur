@@ -1,4 +1,5 @@
 import { DualPage } from "@/components/dual-page";
+import { Empty } from "@/components/empty";
 import { PublicPage } from "@/components/public-page";
 import { PageBlocks } from "@/components/page-blocks";
 import Link from "next/link";
@@ -307,11 +308,7 @@ export default async function LearningPage({
 
         <section className="sec">
           {shown.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing published yet.
-              </p>
-            </div>
+            <Empty line="Nothing published yet." />
           ) : (
             <div className="g3">
               {shown.map((course, i) => {

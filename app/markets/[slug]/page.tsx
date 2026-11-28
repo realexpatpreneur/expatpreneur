@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -114,11 +115,7 @@ export default async function PathwayPage({
               ) : (
                 <div className="stack">
                   {(steps ?? []).length === 0 ? (
-                    <div className="panel panel-wash">
-                      <p className="muted" style={{ margin: 0 }}>
-                        The steps are still being written.
-                      </p>
-                    </div>
+                    <Empty line="The steps are still being written." />
                   ) : (
                     (steps ?? []).map((step) => (
                       <div className="panel" key={step.id}>

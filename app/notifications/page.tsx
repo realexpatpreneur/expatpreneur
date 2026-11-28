@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, timeAgo } from "@/lib/member";
@@ -33,11 +34,7 @@ export default async function NotificationsPage() {
 
         <section className="sec">
           {(notifications ?? []).length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing yet.
-              </p>
-            </div>
+            <Empty line="Nothing yet." />
           ) : (
             <div className="divide">
               {(notifications ?? []).map((item) => {

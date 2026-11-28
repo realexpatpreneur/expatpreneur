@@ -1,4 +1,5 @@
 import { AddPanel } from "@/components/edit-row";
+import { Empty } from "@/components/empty";
 import { WorkspaceShell, PageHead } from "@/components/workspace-shell";
 import { Stat } from "@/components/admin-bits";
 import { Ic } from "@/components/icon";
@@ -122,11 +123,7 @@ export default async function EducatorPage({
           <div className={isEducator ? "" : "gside"}>
             <div className="stack">
               {(courses ?? []).length === 0 ? (
-                <div className="panel panel-wash">
-                  <p className="muted" style={{ margin: 0 }}>
-                    Nothing yet.
-                  </p>
-                </div>
+                <Empty line="Nothing yet." />
               ) : (
                 (courses ?? []).map((course) => (
                   <div className="panel" key={course.id}>

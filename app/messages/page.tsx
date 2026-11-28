@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, timeAgo } from "@/lib/member";
@@ -86,11 +87,7 @@ export default async function MessagesPage() {
 
         <section className="sec">
           {threads.size === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                No messages yet. Start from someone's profile in the Directory.
-              </p>
-            </div>
+            <Empty line="No messages yet. Start from someone's profile in the Directory." />
           ) : (
             <div className="m-threads">
               {[...threads.entries()].map(([id, thread]) => (

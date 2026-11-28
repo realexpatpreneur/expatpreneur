@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Empty } from "@/components/empty";
 import { savePage, addBlock, setPageStatus, type PageState } from "./actions";
 import {
   BLOCKS,
@@ -88,12 +89,7 @@ export function PageEditor({
           })}
 
           {page.blocks.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                No blocks yet. Add one, and this page starts showing what you
-                write here instead of what is in the code.
-              </p>
-            </div>
+            <Empty line="No blocks yet. Add one, and this page starts showing what you write here instead of what is in the code." />
           ) : null}
         </div>
 

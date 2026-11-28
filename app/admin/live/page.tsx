@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { sessionWhen, roleLabel, type LiveSession } from "@/lib/live";
@@ -56,11 +57,7 @@ export default async function AdminLivePage({
 
       <section className="sec">
         {rows.length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nothing scheduled yet.
-            </p>
-          </div>
+          <Empty line="Nothing scheduled yet." />
         ) : (
           <div className="stack">
             {rows.map((session) => {

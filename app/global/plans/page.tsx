@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { Empty } from "@/components/empty";
 import { requireGlobal } from "@/lib/access";
 import { PlanForm, VillageRateForm } from "./forms";
 import { Crumbs } from "@/components/crumbs";
@@ -73,11 +74,7 @@ export default async function PlansPage() {
             ))}
           </div>
           {(rates ?? []).length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted small" style={{ margin: 0 }}>
-                No Village has a rate yet.
-              </p>
-            </div>
+            <Empty line="No Village has a rate yet." />
           ) : null}
         </section>
 

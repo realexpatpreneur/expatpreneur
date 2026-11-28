@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { PageHead } from "@/components/workspace-shell";
 import { Table } from "@/components/admin-bits";
 import { Av } from "@/components/bits";
@@ -72,11 +73,7 @@ export default async function ApplicationsPage({
 
       <div style={{ marginTop: 16 }}>
         {rows.length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nothing here at the moment.
-            </p>
-          </div>
+          <Empty line="Nothing here at the moment." />
         ) : (
           <Table head={["Applicant", "Where", "Applied", "Status"]}>
             {rows.map((a) => (

@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import { MemberCard } from "@/components/member-card";
 import { Lock } from "@/components/lock";
 import Link from "next/link";
@@ -143,11 +144,7 @@ export default async function DirectoryPage({
           )}
 
           {people.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nobody matches that yet.
-              </p>
-            </div>
+            <Empty line="Nobody matches that yet." />
           ) : (
             <>
               <p className="muted small" style={{ marginBottom: 12 }}>

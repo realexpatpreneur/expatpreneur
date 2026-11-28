@@ -1,4 +1,5 @@
 import { AddPanel } from "@/components/edit-row";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PathwayForm } from "./forms";
@@ -38,11 +39,7 @@ export default async function GlobalMarketsPage() {
       <section className="sec">
         <h2>What members are asking about</h2>
         {demand.size === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              No open market questions yet.
-            </p>
-          </div>
+          <Empty line="No open market questions yet." />
         ) : (
           <div className="divide">
             {[...demand.entries()]
@@ -70,11 +67,7 @@ export default async function GlobalMarketsPage() {
         <div>
           <div className="stack">
             {(pathways ?? []).length === 0 ? (
-              <div className="panel panel-wash">
-                <p className="muted" style={{ margin: 0 }}>
-                  None yet.
-                </p>
-              </div>
+              <Empty line="None yet." />
             ) : (
               (pathways ?? []).map((pathway) => (
                 <div className="panel" key={pathway.id}>

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { Empty } from "@/components/empty";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
 import Link from "next/link";
@@ -85,11 +86,7 @@ export default async function WhatsappTasksPage() {
 
       <section className="sec">
         {open.length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nothing waiting. The groups match the platform.
-            </p>
-          </div>
+          <Empty line="Nothing waiting. The groups match the platform." />
         ) : (
           <div className="divide">
             {open.map((task) => {

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { Empty } from "@/components/empty";
 import { timeAgo } from "@/lib/member";
 import { CityForm } from "../forms";
 
@@ -28,11 +29,7 @@ export default async function GlobalCitiesPage() {
 
       <section className="sec">
         {(cities ?? []).length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nobody has suggested a city yet.
-            </p>
-          </div>
+          <Empty line="Nobody has suggested a city yet." />
         ) : (
           <div className="stack">
             {[...counts.entries()]

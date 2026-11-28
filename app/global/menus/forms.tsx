@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Empty } from "@/components/empty";
 import { saveMenu, type MenuRow, type MenuState } from "./actions";
 import { SITE_LINKS } from "@/lib/blocks";
 import { Ic } from "@/components/icon";
@@ -84,12 +85,7 @@ export function MenuEditor({
 
         <div className="stack">
           {mine.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted small" style={{ margin: 0 }}>
-                Nothing in this menu yet. The site shows whatever the code
-                has until you add something here.
-              </p>
-            </div>
+            <Empty line="Nothing in this menu yet. The site shows whatever the code has until you add something here." />
           ) : null}
 
           {mine.map((row, i) => (

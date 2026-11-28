@@ -1,4 +1,5 @@
 import { DualPage } from "@/components/dual-page";
+import { Empty } from "@/components/empty";
 import { PublicPage } from "@/components/public-page";
 import { PlayIcon, PHOTO } from "@/components/design/parts";
 import { PageBlocks } from "@/components/page-blocks";
@@ -294,11 +295,7 @@ export default async function WatchPage({
             </h2>
           </div>
           {(items ?? []).length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing published yet.
-              </p>
-            </div>
+            <Empty line="Nothing published yet." />
           ) : (
             <div className="g3">
               {(items ?? []).map((item, i) => (

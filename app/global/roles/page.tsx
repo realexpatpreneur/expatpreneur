@@ -1,4 +1,5 @@
 import { AddPanel } from "@/components/edit-row";
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { RoleForm, EndRole } from "../forms";
 import { readableDate } from "@/lib/labels";
@@ -54,11 +55,7 @@ export default async function GlobalRolesPage() {
         <div>
           <div>
             {(roles ?? []).length === 0 ? (
-              <div className="panel panel-wash">
-                <p className="muted" style={{ margin: 0 }}>
-                  Nobody holds a role yet.
-                </p>
-              </div>
+              <Empty line="Nobody holds a role yet." />
             ) : (
               <div className="divide">
                 {(roles ?? []).map((role) => (

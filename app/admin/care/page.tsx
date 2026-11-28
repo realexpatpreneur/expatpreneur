@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
@@ -105,11 +106,7 @@ export default async function MemberCarePage({
           No posts, answers or events. A personal message works best.
         </p>
         {quiet.length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nobody is sitting silent. That is rarer than it sounds.
-            </p>
-          </div>
+          <Empty line="Nobody is sitting silent. That is rarer than it sounds." />
         ) : (
           <div className="divide">
             {quiet.map((member) => {

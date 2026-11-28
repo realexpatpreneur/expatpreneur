@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { Empty } from "@/components/empty";
 import { NATIONALITY_LIMIT } from "@/lib/access";
 import { PageHead } from "@/components/workspace-shell";
 
@@ -30,11 +31,7 @@ export default async function GlobalMixPage() {
 
       <section className="sec">
         {byVillage.size === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Not enough members yet to say anything useful.
-            </p>
-          </div>
+          <Empty line="Not enough members yet to say anything useful." />
         ) : (
           <div className="stack">
             {[...byVillage.entries()].map(([village, rows]) => (

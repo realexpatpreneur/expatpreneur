@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
@@ -78,11 +79,7 @@ export default async function AdminSuggestionsPage({
 
       <section className="sec">
         {(suggestions ?? []).length === 0 ? (
-          <div className="panel panel-wash">
-            <p className="muted" style={{ margin: 0 }}>
-              Nothing here at the moment.
-            </p>
-          </div>
+          <Empty line="Nothing here at the moment." />
         ) : (
           <div className="divide">
             {(suggestions ?? []).map((s) => (
