@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ic } from "@/components/icon";
 
 // Folds the workspace sidebar away, for when the page needs the room.
 // The choice is remembered, so it stays folded between pages.
@@ -32,7 +31,12 @@ export function SidebarToggle() {
       title={shut ? "Show the menu" : "Hide the menu"}
       aria-label={shut ? "Show the menu" : "Hide the menu"}
     >
-      <Ic name="chev" />
+      {/* A panel with its left column, the usual mark for showing and
+          hiding a sidebar, so it is not mistaken for a back arrow. */}
+      <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+        <path d="M9.5 4.5v15" />
+      </svg>
     </button>
   );
 }
