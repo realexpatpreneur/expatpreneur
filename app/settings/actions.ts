@@ -318,5 +318,6 @@ export async function saveScope(
   if (error) return { error: error.message };
 
   revalidatePath("/settings");
+  revalidatePath("/home");
   return { done: "saved" };
 }

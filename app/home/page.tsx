@@ -8,6 +8,7 @@ import { FeedPost, Compose, type FeedItem } from "@/components/feed";
 import { Av } from "@/components/bits";
 import { Ic } from "@/components/icon";
 import { IntroduceForm } from "@/app/village/forms";
+import { ScopeForm } from "@/app/settings/forms";
 
 export const metadata = { title: "Home, ExpatPreneurs Global" };
 
@@ -99,16 +100,28 @@ export default async function MemberHomePage() {
   // member home was the one way past the gate.
   if (!onMembership) redirect("/upgrade");
 
-  const [villageRes, circleRes] = await Promise.all([
+  const [villageRes, circleRes, scopeRes] = await Promise.all([
     profile.village_id
-      ? supabase.from("villages").select("name").eq("id", profile.village_id).maybeSingle()
+      ? supabase.from("villages").select("name, kind").eq("id", profile.village_id).maybeSingle()
       : Promise.resolve({ data: null }),
     profile.circle_id
       ? supabase.from("circles").select("name").eq("id", profile.circle_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    // Read on its own, so a database without the column yet costs this
+    // page nothing but the question below.
+    supabase.from("profiles").select("scope").eq("id", profile.id).maybeSingle(),
   ]);
 
   const villageName = villageRes.data?.name ?? null;
+  // Members who joined before the question was asked at sign-up have
+  // never said whether they take part in the Global Village too. Ask
+  // them here, once, until they answer. Members of the Global Village
+  // itself are in it already.
+  const askScope =
+    !scopeRes.error &&
+    !(scopeRes.data as { scope?: string | null } | null)?.scope &&
+    Boolean(profile.village_id) &&
+    (villageRes.data as { kind?: string } | null)?.kind !== "global";
   const circleName = circleRes.data?.name ?? null;
 
   // The introduction waiting to be posted. It is written already, out of
@@ -276,6 +289,21 @@ export default async function MemberHomePage() {
           </h1>
         </div>
       </div>
+
+      {askScope ? (
+        <section className="m-ask-scope">
+          <span className="m-ask-ic" aria-hidden="true">
+            <Ic name="globe" />
+          </span>
+          <div>
+            <h2 className="m-h2">Where do you take part?</h2>
+            <p className="m-muted">
+              Choose once. You can change it any time in Settings.
+            </p>
+            <ScopeForm scope={null} villageName={villageName} />
+          </div>
+        </section>
+      ) : null}
 
       {toIntroduce ? (
         <section style={{ marginTop: 32 }}>

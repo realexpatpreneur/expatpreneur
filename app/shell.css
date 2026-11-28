@@ -719,3 +719,11 @@
 .mapp.ws .skel-side{gap:14px;padding:18px 16px}
 .mapp.ws .skel-side .skel{height:12px;border-radius:6px}
 .mapp.ws .mbody .skel-page{padding:0}
+
+/* The one-time question on Home: where a member takes part. */
+.mapp.ws .m-ask-scope{display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:start;margin-top:24px;padding:20px 22px;border:1px solid var(--s-line);border-radius:14px;background:var(--s-canvas)}
+.mapp.ws .m-ask-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--s-hover);color:var(--s-ink)}
+.mapp.ws .m-ask-ic svg{width:20px;height:20px}
+.mapp.ws .m-ask-scope .m-muted{margin:4px 0 0;font-size:14px}
+.mapp.ws .m-ask-scope form{max-width:560px}
+@media (max-width:640px){.mapp.ws .m-ask-scope{grid-template-columns:1fr;gap:10px;padding:16px}}
