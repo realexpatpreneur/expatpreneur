@@ -81,7 +81,7 @@ export function HomeDesign({
   return (
     <div className="d-page">
       {/* Hero */}
-      <section style={{ padding: "72px 0 80px" }}>
+      <section style={{ padding: "24px 0 80px" }}>
         <div className="d-wrap d-hero">
           <div>
             {pill ? <span className="d-pill">{pill}</span> : null}
