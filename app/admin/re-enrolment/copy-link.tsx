@@ -6,7 +6,7 @@ import { useState } from "react";
 // thing is taking a copy of it, not reading seventy characters of token.
 // The address is still shown, cut off where it stops mattering, and the
 // whole of it is what gets copied.
-export function CopyLink({ href }: { href: string }) {
+export function CopyLink({ href, bare }: { href: string; bare?: boolean }) {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -28,6 +28,14 @@ export function CopyLink({ href }: { href: string }) {
   // fills the space with the one thing that tells you nothing. What is
   // worth seeing is the end, which is theirs.
   const shown = href.replace(/^https?:\/\/[^/]+/, "");
+
+  if (bare) {
+    return (
+      <button type="button" className="btn btn-ghost btn-sm" onClick={copy} title={href}>
+        {done ? "Copied" : failed ? "Copy failed" : "Copy link"}
+      </button>
+    );
+  }
 
   return (
     <div className="relink">

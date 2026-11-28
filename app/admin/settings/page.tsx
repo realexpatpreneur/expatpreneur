@@ -2,6 +2,9 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { VillageSettingsForm, ContactGlobalForm } from "./forms";
 import { Crumbs } from "@/components/crumbs";
+import Link from "next/link";
+import { Ic } from "@/components/icon";
+import { Av } from "@/components/bits";
 
 export const metadata = { title: "Village settings, the Local Admin workspace" };
 
@@ -15,7 +18,18 @@ const decidedByGlobal = [
   "Removing members in contested cases",
 ];
 
-export default async function VillageSettingsPage() {
+const TABS = [
+  ["village", "Village"],
+  ["team", "Local Admins"],
+  ["global", "The Global team"],
+] as const;
+
+export default async function VillageSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ village?: string; tab?: string }>;
+}) {
+  const { village: chosen = "", tab = "village" } = await searchParams;
   const admin = await requireAdmin();
   const supabase = await createClient();
 
@@ -24,7 +38,7 @@ export default async function VillageSettingsPage() {
     // visitor_places is one of the working numbers a Village keeps, and
     // 0076 took those off the table for everybody. village_settings
     // serves them to the admins of that Village.
-    .select("id, name, timezone, summary")
+    .select("id, slug, name, timezone, summary")
     .in(
       "id",
       admin.villageIds.length
@@ -64,71 +78,130 @@ export default async function VillageSettingsPage() {
     ? await supabase.from("profiles").select("id, full_name").in("id", ids)
     : { data: [] };
 
+  const current = withPlaces.find((v) => v.slug === chosen) ?? withPlaces[0] ?? null;
+  const here = (next: Record<string, string>) => {
+    const params = new URLSearchParams({
+      village: current?.slug ?? "",
+      tab,
+      ...next,
+    });
+    if (params.get("tab") === "village") params.delete("tab");
+    if (withPlaces.length < 2) params.delete("village");
+    const qs = params.toString();
+    return `/admin/settings${qs ? `?${qs}` : ""}`;
+  };
+  const team = (adminRoles ?? []).filter((r) => !current || r.scope_id === current.id);
+
   return (
     <main className="wrap">
-        <section className="sec">
-          <Crumbs trail={[["The Local Admin workspace", "/admin/members"], ["Village settings"]]} />
-          <h1>Village settings</h1>
-          <p className="lead">
-            Brand, money and membership rules sit with the Global team.
-          </p>
-        </section>
+      <section className="sec">
+        <Crumbs trail={[["The Local Admin workspace", "/admin/members"], ["Village settings"]]} />
+        <h1>Village settings</h1>
+        <p className="lead">Brand, money and membership rules sit with the Global team.</p>
+      </section>
 
-        <section className="sec">
-          <div className="stack" style={{ maxWidth: 820 }}>
-            {withPlaces.length === 0 ? (
-              <p className="muted">You do not run a Village yet.</p>
-            ) : (
-              withPlaces.map((village) => (
-                <VillageSettingsForm key={village.id} village={village} />
-              ))
-            )}
+      {withPlaces.length > 1 ? (
+        <div className="ws-tools">
+          <div className="filters">
+            {withPlaces.map((v) => (
+              <Link key={v.id} className={`fchip ${v.id === current?.id ? "on" : ""}`} href={here({ village: v.slug })}>
+                {v.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
-            <div className="panel">
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <div>
-                  <h3>Your monthly recognition</h3>
-                  <p className="muted small">
-                    A thank you for the energy you give the Village. Amount to
-                    be decided.
-                  </p>
-                </div>
-                <span className="chip">Scheduled</span>
+      <nav className="tabs set-tabs">
+        {TABS.map(([key, label]) => (
+          <Link key={key} href={here({ tab: key })} aria-current={tab === key ? "page" : undefined}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="set-body">
+        {tab === "team" ? (
+          <>
+            <div className="set-sec">
+              <div className="set-label">
+                <h2>Local Admins</h2>
+                <p>Adding or removing a Local Admin is done by the Global team.</p>
+              </div>
+              <div className="re-list">
+                {team.length === 0 ? (
+                  <div className="re-row">
+                    <span className="muted small">Nobody yet.</span>
+                  </div>
+                ) : (
+                  team.map((role) => {
+                    const name =
+                      people?.find((p) => p.id === role.profile_id)?.full_name ?? "A member";
+                    return (
+                      <div className="re-row set-person" key={`${role.profile_id}-${role.scope_id}`}>
+                        <div className="re-who">
+                          <Av name={name} className="av-sm" />
+                          <div>
+                            <b>{name}</b>
+                            <small>Local Admin, {current?.name}</small>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
-
-            <div className="panel">
-              <h3>Local Admins</h3>
-              <div className="divide" style={{ marginTop: 12 }}>
-                {(adminRoles ?? []).map((role) => (
-                  <div className="li linkrow" key={`${role.profile_id}-${role.scope_id}`}>
-                    <div>
-                      <b>
-                        {people?.find((p) => p.id === role.profile_id)
-                          ?.full_name ?? "A member"}
-                      </b>
-                      <div className="muted small">Local Admin</div>
-                    </div>
+            <div className="set-sec">
+              <div className="set-label">
+                <h2>Monthly recognition</h2>
+                <p>A thank you for the energy you give the Village.</p>
+              </div>
+              <div className="panel set-note">
+                <span className="ed-status re-wait">Scheduled</span>
+                <span className="muted small">The amount is still to be decided.</span>
+              </div>
+            </div>
+          </>
+        ) : tab === "global" ? (
+          <>
+            <div className="set-sec">
+              <div className="set-label">
+                <h2>Write to the Global team</h2>
+                <p>Something you need, something not working, or something worth copying.</p>
+              </div>
+              <ContactGlobalForm />
+            </div>
+            <div className="set-sec">
+              <div className="set-label">
+                <h2>Decided by Global</h2>
+                <p>These are not set from here.</p>
+              </div>
+              <div className="panel set-list">
+                {decidedByGlobal.map((item) => (
+                  <div key={item}>
+                    <Ic name="lock" />
+                    {item}
                   </div>
                 ))}
               </div>
-              <p className="muted small" style={{ marginTop: 12 }}>
-                Adding or removing a Local Admin is done by the Global team.
-              </p>
             </div>
-
-            <ContactGlobalForm />
-
-            <div className="panel panel-wash">
-              <h3>Decided by Global</h3>
-              <ul>
-                {decidedByGlobal.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+          </>
+        ) : current ? (
+          <div className="set-sec">
+            <div className="set-label">
+              <h2>{current.name}</h2>
+              <p>Its name, time zone, description and event defaults.</p>
             </div>
+            <VillageSettingsForm key={current.id} village={current} />
           </div>
-        </section>
+        ) : (
+          <div className="tiles-empty">
+            <Ic name="pin" />
+            <div>You do not run a Village yet.</div>
+          </div>
+        )}
+      </div>
     </main>
   );
 }

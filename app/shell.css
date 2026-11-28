@@ -519,3 +519,93 @@
 .mapp.ws .evc-bar{flex:1;height:5px;border-radius:5px;background:var(--s-hover);overflow:hidden}
 .mapp.ws .evc-bar i{display:block;height:100%;border-radius:5px;background:var(--s-ink)}
 .mapp.ws .evc-price{flex:none;font-size:12.5px;font-weight:500;color:var(--s-ink)}
+
+/* ------------------------------------------------------------ Add people */
+.mapp.ws .import-form .import-why{display:none}
+.mapp.ws .import-form:has(input[name="complimentary"]:checked) .import-why{display:block}
+.mapp.ws .import-form .check small{display:block;margin-top:2px;font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .import-hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:40px;align-items:start;padding:32px;background:#FFFFFF;border:1px solid var(--s-line);border-radius:16px}
+.mapp.ws .import-hero-t h2{margin:16px 0 6px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.mapp.ws .import-hero-t p{margin:0;font-size:14px;color:var(--s-sub);max-width:38ch}
+.mapp.ws .import-hero .tile-mark{width:44px;height:44px;border-radius:12px}
+.mapp.ws .re-sum{display:flex;align-items:stretch;gap:0;margin-bottom:20px;background:#FFFFFF;border:1px solid var(--s-line);border-radius:14px}
+.mapp.ws .re-sum-main{flex:1;min-width:0;padding:18px 20px}
+.mapp.ws .re-sum-figure{display:flex;align-items:baseline;gap:8px}
+.mapp.ws .re-sum-figure b{font-size:28px;font-weight:600;letter-spacing:-.03em;color:var(--s-ink);font-variant-numeric:tabular-nums}
+.mapp.ws .re-sum-figure span{font-size:14px;color:var(--s-sub)}
+.mapp.ws .re-bar{display:flex;height:8px;margin:12px 0 10px;border-radius:8px;background:#F2EAD9;overflow:hidden}
+.mapp.ws .re-bar-done{background:#24806B}
+.mapp.ws .re-bar-away{background:#C9CED6}
+.mapp.ws .re-legend{display:flex;flex-wrap:wrap;gap:6px 18px}
+.mapp.ws .ed-status.re-wait{color:#A8621C}
+.mapp.ws .re-deadline{position:relative;flex:none;width:220px;border-left:1px solid var(--s-line)}
+.mapp.ws .re-deadline > summary{list-style:none;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:18px 20px;cursor:pointer;border-radius:0 14px 14px 0;transition:background .12s}
+.mapp.ws .re-deadline > summary::-webkit-details-marker{display:none}
+.mapp.ws .re-deadline > summary:hover{background:#FAFBFC}
+.mapp.ws .re-deadline > summary span{font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .re-deadline > summary b{font-size:15px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .re-deadline > summary em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--s-sub);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--s-line2)}
+.mapp.ws .re-deadline-body{position:absolute;z-index:20;right:0;top:calc(100% + 8px);width:300px;padding:16px;background:#FFFFFF;border:1px solid var(--s-line);border-radius:12px;box-shadow:0 24px 60px -24px rgba(15,20,25,.3)}
+.mapp.ws .deadline-form{gap:8px}
+.mapp.ws .deadline-form input[type="date"]{flex:1;min-height:36px;padding:0 10px;border:1px solid var(--s-line2);border-radius:8px;font:inherit;font-size:14px}
+.mapp.ws .re-list{background:#FFFFFF;border:1px solid var(--s-line);border-radius:14px}
+.mapp.ws .re-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) auto;gap:16px;align-items:center;padding:12px 18px}
+.mapp.ws .re-row + .re-row{border-top:1px solid var(--s-line)}
+.mapp.ws .re-row:hover{background:#FAFBFC}
+.mapp.ws .re-who{display:flex;align-items:center;gap:12px;min-width:0}
+.mapp.ws .re-who b{display:block;font-size:14px;font-weight:600;color:var(--s-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .re-who small{display:block;font-size:12.5px;color:var(--s-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .re-state{display:flex;flex-wrap:wrap;gap:4px 12px}
+.mapp.ws .re-comp{font-size:12.5px;font-weight:500;color:#2F64A8}
+.mapp.ws .re-when{font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .re-do{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:150px}
+.mapp.ws .re-more{position:relative}
+.mapp.ws .re-more > summary{list-style:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--s-line);border-radius:8px;cursor:pointer;color:var(--s-sub);background:#FFFFFF}
+.mapp.ws .re-more > summary::-webkit-details-marker{display:none}
+.mapp.ws .re-more > summary:hover{border-color:var(--s-line2);color:var(--s-ink)}
+.mapp.ws .re-more > summary .ic{width:16px;height:16px}
+.mapp.ws .re-more-menu{position:absolute;z-index:20;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:2px;min-width:200px;padding:6px;background:#FFFFFF;border:1px solid var(--s-line);border-radius:10px;box-shadow:0 16px 40px -16px rgba(15,20,25,.25)}
+.mapp.ws .re-more-menu .btn{width:100%;justify-content:flex-start;border:0;background:transparent}
+.mapp.ws .re-more-menu .btn:hover{background:var(--s-hover)}
+.mapp.ws .re-close{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:20px;padding:16px 20px;border:1px dashed var(--s-line2);border-radius:14px}
+.mapp.ws .re-close b{display:block;font-size:14px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .re-close span{display:block;margin-top:2px;font-size:13px;color:var(--s-sub)}
+@container app (max-width: 860px){
+  .mapp.ws .import-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px}
+  .mapp.ws .re-sum{flex-direction:column}
+  .mapp.ws .re-deadline{width:auto;border-left:0;border-top:1px solid var(--s-line)}
+  .mapp.ws .re-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .mapp.ws .re-state{grid-column:1}
+  .mapp.ws .re-when{display:none}
+  .mapp.ws .re-do{grid-column:2;grid-row:1 / span 2;min-width:0}
+  .mapp.ws .re-close{flex-direction:column;align-items:flex-start}
+}
+
+/* ------------------------------------------------------------ settings pages
+   Tabs across the top; each section with its name and a line on the
+   left and the form on the right, like the settings of any good app. */
+.mapp.ws .set-tabs{margin:4px 0 0;border-bottom:1px solid var(--s-line)}
+.mapp.ws .set-tabs a{margin-right:24px;padding:12px 0;font-size:14px}
+.mapp.ws .set-body{padding-top:8px}
+.mapp.ws .set-sec{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;padding:28px 0;border-bottom:1px solid var(--s-line)}
+.mapp.ws .set-sec:last-child{border-bottom:0}
+.mapp.ws .set-label h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.012em;color:var(--s-ink)}
+.mapp.ws .set-label p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--s-sub)}
+.mapp.ws .set-sec > form.panel,.mapp.ws .set-sec > .panel{margin:0;max-width:680px}
+.mapp.ws .set-sec > form.panel > h3:first-of-type{display:none}
+.mapp.ws .set-sec > .re-list{max-width:680px}
+.mapp.ws .set-person{grid-template-columns:minmax(0,1fr)}
+.mapp.ws .set-note{display:flex;align-items:center;gap:14px}
+.mapp.ws .set-list{display:flex;flex-direction:column;gap:0;padding:4px 20px}
+.mapp.ws .set-list > div{display:flex;align-items:center;gap:10px;padding:11px 0;font-size:14px;color:var(--s-text)}
+.mapp.ws .set-list > div + div{border-top:1px solid var(--s-line)}
+.mapp.ws .set-list .ic{width:15px;height:15px;color:var(--s-faint)}
+@container app (max-width: 860px){
+  .mapp.ws .set-sec{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 0}
+  .mapp.ws .set-tabs{overflow-x:auto;white-space:nowrap}
+}
+
+/* The searchable picker: one border, not a box drawn round a box */
+.mapp.ws .cbox{min-height:36px;padding:0 11px;border:1px solid var(--s-line2);border-radius:8px;background:#FFFFFF;box-shadow:none}
+.mapp.ws .combo.open .cbox,.mapp.ws .cbox:focus-within{border-color:var(--s-ink);box-shadow:0 0 0 3px rgba(15,20,25,.08)}
+.mapp.ws .cbox input.cin,.mapp.ws .field .cbox input{min-height:0;height:34px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0}

@@ -17,7 +17,7 @@ export function ImportForm({ villageId }: { villageId: string }) {
   );
 
   return (
-    <form action={action}>
+    <form action={action} className="import-form">
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       {state.done ? <div className="flag ok">{state.done}.</div> : null}
       <input type="hidden" name="village_id" value={villageId} />
@@ -29,34 +29,25 @@ export function ImportForm({ villageId }: { villageId: string }) {
           placeholder={"Karim Aziz, +971 55 222 1100\nLina Haddad, lina@example.com"}
         />
         <span className="hint">
-          One person per line: the name first, then a phone number or an
-          email, separated by a comma.
+          One per line: name, then a phone number or email.
         </span>
       </label>
 
       <label className="check">
         <input type="checkbox" name="complimentary" />
         <span>
-          <b>These people hold Village Membership without paying</b>
-          <small>
-            For the Global team, Local Admins, Pod Leaders and Hub hosts.
-            It is waiting for them when they claim their place, and they
-            never see a checkout.
-          </small>
+          <b>Complimentary membership</b>
+          <small>For the Global team, Local Admins, Pod Leaders and Hub hosts.</small>
         </span>
       </label>
 
-      <label className="field">
+      <label className="field import-why">
         <span>Why</span>
         <input name="complimentary_reason" placeholder="Local Admin, Dubai" />
-        <span className="hint">
-          Kept with each record, and copied onto their profile. Only used
-          when the box above is ticked.
-        </span>
       </label>
 
       <button className="btn btn-primary" type="submit" disabled={pending}>
-        {pending ? "Adding" : "Add them to the list"}
+        {pending ? "Adding" : "Add to the list"}
       </button>
     </form>
   );
@@ -81,7 +72,7 @@ export function ComplimentaryToggle({
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="on" value={on ? "" : "yes"} />
       <button className="btn btn-ghost btn-sm" type="submit" disabled={pending}>
-        {pending ? "Saving" : on ? "Make them pay" : "Make it complimentary"}
+        {pending ? "Saving" : on ? "End complimentary" : "Make complimentary"}
       </button>
     </form>
   );
@@ -116,12 +107,12 @@ export function DeadlineForm({
   );
 
   return (
-    <form action={action} className="row" style={{ flexWrap: "wrap" }}>
+    <form action={action} className="row deadline-form" style={{ flexWrap: "wrap" }}>
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       <input type="hidden" name="village_id" value={villageId} />
       <input type="date" name="deadline" defaultValue={deadline ?? ""} />
       <button className="btn btn-ghost" type="submit" disabled={pending}>
-        {pending ? "Saving" : "Set the deadline"}
+        {pending ? "Saving" : "Save"}
       </button>
     </form>
   );
