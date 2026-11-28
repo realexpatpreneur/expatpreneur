@@ -3,6 +3,7 @@ import { PublicPage } from "@/components/public-page";
 import { PageBlocks } from "@/components/page-blocks";
 import { Arrow, Faces, PHOTO } from "@/components/design/parts";
 import Link from "next/link";
+import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
 import { SubscribeForm } from "./subscribe-form";
@@ -214,7 +215,7 @@ export default async function MediaPage({
 
         <section className="sec">
           {(articles ?? []).length === 0 ? (
-            <p className="muted">Nothing published here yet.</p>
+            <Empty line="Nothing published here yet." />
           ) : (
             <div className="g3 g4">
               {(articles ?? []).map((article, i) => (
@@ -232,7 +233,7 @@ export default async function MediaPage({
                   <div className="kind">{kindLabel[article.kind] ?? article.kind}</div>
                   <p>
                     <b>{article.title}</b>
-                    {article.standfirst ? `. ${article.standfirst}` : ""}
+                    {article.standfirst ? <span>{article.standfirst}</span> : null}
                   </p>
                   {article.member_only ? (
                     <div className="meta">
