@@ -24,10 +24,12 @@ type Ready = {
 export function RoomClient({ slug, onLeaveHref }: { slug: string; onLeaveHref: string }) {
   const [ready, setReady] = useState<Ready | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const joinedAt = useRef<number>(Date.now());
+  // When this person came in, set the moment the room starts below.
+  const joinedAt = useRef<number>(0);
   const reported = useRef(false);
 
   useEffect(() => {
+    joinedAt.current = Date.now();
     let cancelled = false;
 
     (async () => {

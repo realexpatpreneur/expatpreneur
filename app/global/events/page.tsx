@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requestTime } from "@/lib/now";
 import { createClient } from "@/lib/supabase/server";
 import { requireGlobal } from "@/lib/access";
 import { whenText } from "@/lib/events";
@@ -136,7 +137,7 @@ export default async function GlobalEventsPage({
       ) : (
         <div className="evc-grid">
           {rows.map((event) => {
-            const past = new Date(event.starts_at).getTime() < Date.now();
+            const past = new Date(event.starts_at).getTime() < requestTime();
             return (
               <EventCard
                 key={event.id}

@@ -58,7 +58,14 @@ export function Combo({
   });
   const [text, setText] = useState(valid);
   const [open, setOpen] = useState(false);
-  const [act, setAct] = useState(0);
+  // The highlighted option. It goes back to the first whenever what is
+  // typed or picked changes, worked out here rather than reset in an
+  // effect after the fact.
+  const actKey = `${text}|${picked.length}`;
+  const [actState, setActState] = useState({ key: actKey, i: 0 });
+  const act = actState.key === actKey ? actState.i : 0;
+  const setAct = (next: number | ((i: number) => number)) =>
+    setActState({ key: actKey, i: typeof next === "function" ? next(act) : next });
 
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -94,10 +101,6 @@ export function Combo({
   const duplicate = [...chosen].find((x) => fold(x).startsWith(q));
   const offerNew = Boolean(allowNew && raw && !shown.length && !duplicate && !atMax);
   const pickable = offerNew ? [raw] : shown;
-
-  useEffect(() => {
-    setAct(0);
-  }, [text, picked.length]);
 
   // Closing the field: a multi field clears what you were typing, a
   // single one keeps only a value the list knows.

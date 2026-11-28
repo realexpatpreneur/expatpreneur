@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { requestTime } from "@/lib/now";
 import Link from "next/link";
 import { Ic } from "@/components/icon";
 import { Crumbs } from "@/components/crumbs";
@@ -100,11 +101,11 @@ export default async function EventPage({
     .order("created_at", { ascending: false })
     .limit(24);
 
-  const isOver = new Date(event.starts_at).getTime() < Date.now();
+  const isOver = new Date(event.starts_at).getTime() < requestTime();
 
   // The address and the link are not left sitting on a page for weeks.
   const hoursAway =
-    (new Date(event.starts_at).getTime() - Date.now()) / 3600000;
+    (new Date(event.starts_at).getTime() - requestTime()) / 3600000;
   const detailsOut = hoursAway <= (event.release_hours ?? 48);
   const blocked = registrationBlock(event, member);
   // Going means going. A cancelled registration obviously is not, and

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { requestTime } from "@/lib/now";
 import { Empty } from "@/components/empty";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
@@ -49,7 +50,7 @@ export default async function WhatsappTasksPage() {
   // Anything sitting for three days is a member who has joined and
   // heard nothing since.
   const stale = open.filter(
-    (t) => Date.now() - new Date(t.created_at).getTime() > 3 * 86400000
+    (t) => requestTime() - new Date(t.created_at).getTime() > 3 * 86400000
   );
   const noPhone = open.filter((t) => {
     const person = people?.find((p) => p.id === t.profile_id);

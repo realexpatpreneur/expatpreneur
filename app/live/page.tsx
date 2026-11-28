@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { requestTime } from "@/lib/now";
 import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -31,7 +32,7 @@ export default async function LivePage() {
     const ends = s.scheduled_end
       ? new Date(s.scheduled_end).getTime()
       : new Date(s.scheduled_start).getTime() + 3 * 60 * 60 * 1000;
-    return Date.now() < ends + 30 * 60 * 1000;
+    return requestTime() < ends + 30 * 60 * 1000;
   };
 
   const live = rows.filter((s) => s.status === "live" && stillOn(s));

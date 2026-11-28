@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requestTime } from "@/lib/now";
 import { createClient } from "@/lib/supabase/server";
 import { EVENT_COLUMNS } from "@/lib/events";
 import { requireAdmin } from "@/lib/access";
@@ -100,7 +101,7 @@ export default async function AdminEventsPage({
       ) : (
         <div className="evc-grid">
           {rows.map((event) => {
-            const past = new Date(event.starts_at).getTime() < Date.now();
+            const past = new Date(event.starts_at).getTime() < requestTime();
             return (
               <EventCard
                 key={event.id}
