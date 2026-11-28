@@ -19,6 +19,54 @@
 -- Safe to run twice: each row is matched on its slug.
 -- Run in the Supabase SQL editor.
 
+-- ------------------------------------------------ what the samples need
+-- The live database turned out not to have the course columns from 0036
+-- (live or recorded, and when) and possibly 0040 (what you will be able
+-- to do). The Learning page asks for them, which is why it showed
+-- nothing. They are added here exactly as those files define them, and
+-- each line does nothing where the column is already there.
+
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'course_format') then
+    create type course_format as enum ('live', 'recorded');
+  end if;
+end $$;
+
+alter table courses add column if not exists format course_format not null default 'recorded';
+alter table courses add column if not exists starts_at timestamptz;
+create index if not exists courses_format_idx on courses(format, status);
+alter table courses add column if not exists outcomes text[] not null default '{}';
+alter table courses add column if not exists cover_url text;
+alter table courses add column if not exists review text not null default 'pending';
+alter table courses add column if not exists reviewed_by uuid references profiles(id) on delete set null;
+alter table courses add column if not exists reviewed_at timestamptz;
+alter table courses add column if not exists review_note text;
+alter table courses add column if not exists price_cents int not null default 0 check (price_cents >= 0);
+alter table courses add column if not exists member_price_cents int check (member_price_cents is null or member_price_cents >= 0);
+alter table courses add column if not exists currency text not null default 'EUR';
+alter table courses add column if not exists public_listing boolean not null default true;
+alter table industry_groups add column if not exists cover_url text;
+
+-- Members read these columns through column grants on some tables; the
+-- grants below are harmless where the table grants everything already.
+grant select (format, starts_at, outcomes) on courses to anon, authenticated;
+
+-- Pauses or resumes the course review guards, each only if it exists.
+create or replace function toggle_sample_triggers(turn_on boolean)
+returns void language plpgsql as $$
+declare
+  t record;
+begin
+  for t in
+    select c.relname as tab, g.tgname as trig
+      from pg_trigger g join pg_class c on c.oid = g.tgrelid
+     where g.tgname in ('courses_review_on_insert', 'courses_review_guard', 'lessons_reopen_review')
+  loop
+    execute format('alter table %I %s trigger %I', t.tab, case when turn_on then 'enable' else 'disable' end, t.trig);
+  end loop;
+end $$;
+
 do $$
 declare
   me        uuid;
@@ -42,20 +90,20 @@ begin
   -- The course review guards only let the Global team approve a course,
   -- and the SQL editor is nobody in particular, so they are paused while
   -- the samples go in and switched straight back on afterwards.
-  alter table courses disable trigger courses_review_on_insert;
-  alter table courses disable trigger courses_review_guard;
-  alter table lessons disable trigger lessons_reopen_review;
+  perform toggle_sample_triggers(false);
 
   -- ------------------------------------------------ an educator profile
-  insert into educator_profiles (profile_id, headline, about, teaches_in, markets)
-  values (
-    me,
-    'Digital strategy and market entry',
-    'Twelve years helping founders set up, position and sell across Africa, Europe and the Gulf.',
-    array['English'],
-    array['United Arab Emirates', 'Nigeria', 'United Kingdom']
-  )
-  on conflict (profile_id) do nothing;
+  if to_regclass('public.educator_profiles') is not null then
+    insert into educator_profiles (profile_id, headline, about, teaches_in, markets)
+    values (
+      me,
+      'Digital strategy and market entry',
+      'Twelve years helping founders set up, position and sell across Africa, Europe and the Gulf.',
+      array['English'],
+      array['United Arab Emirates', 'Nigeria', 'United Kingdom']
+    )
+    on conflict (profile_id) do nothing;
+  end if;
 
   -- ------------------------------------------------ course one, recorded
   insert into courses (
@@ -127,9 +175,7 @@ begin
   (course_b, 2, 'The live session', '90 min',
    'We build one price list together, then adjust it for each market by what clients there compare you with.');
 
-  alter table courses enable trigger courses_review_on_insert;
-  alter table courses enable trigger courses_review_guard;
-  alter table lessons enable trigger lessons_reopen_review;
+  perform toggle_sample_triggers(true);
 
   -- ------------------------------------------------ a market pathway
   insert into market_pathways (slug, country, city, title, summary, body, status, owner_id)
@@ -213,6 +259,8 @@ begin
   select id, me from pods where slug = 'sample-launch-in-90-days'
   on conflict do nothing;
 end $$;
+
+drop function if exists toggle_sample_triggers(boolean);
 
 -- ------------------------------------------------ taking it all out
 -- When the samples are no longer wanted, run this:
