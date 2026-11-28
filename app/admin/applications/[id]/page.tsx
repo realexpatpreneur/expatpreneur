@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin, nationalityMix, NATIONALITY_LIMIT } from "@/lib/access";
 import { ApproveForm, WaitlistForm, DeclineForm, RecommendForm } from "./decision-forms";
 import { Crumbs } from "@/components/crumbs";
+import { Av } from "@/components/bits";
 
 const doneText: Record<string, string> = {
   approved:
@@ -105,27 +106,33 @@ export default async function ApplicationPage({
 
   return (
     <main className="wrap">
-      <section className="sec">
-        <Crumbs trail={[["Invitation requests", "/admin/applications"]]} />
-        <h1>{application.full_name}</h1>
-        <p className="lead">
-          {application.city}
-          {application.country ? `, ${application.country}` : ""}.{" "}
-          {village?.name ? `${village.name} Village.` : "No Village chosen."}{" "}
-          {application.scope === "both"
-            ? "Wants the Global Village too."
-            : application.scope === "global"
-              ? "Global Village only."
-              : ""}
-        </p>
-        <p>
-          <span className="chip">{application.status.replace("_", " ")}</span>{" "}
-          <span className="chip">{application.email}</span>
-        </p>
-        {done && doneText[done] ? (
-          <div className="flag ok">{doneText[done]}</div>
-        ) : null}
+      <Crumbs trail={[["Invitation requests", "/admin/applications"], [application.full_name]]} />
+      <section className="biz-hero person-hero">
+        <Av name={application.full_name} />
+        <div className="biz-hero-t">
+          <span className="tile-kicker">
+            {[
+              application.status.replace("_", " "),
+              village?.name ? `${village.name} Village` : "No Village chosen",
+              application.scope === "both"
+                ? "wants the Global Village too"
+                : application.scope === "global"
+                  ? "Global Village only"
+                  : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+          <h1>{application.full_name}</h1>
+          <p>
+            {application.city}
+            {application.country ? `, ${application.country}` : ""} · {application.email}
+          </p>
+        </div>
       </section>
+      {done && doneText[done] ? (
+        <div className="flag ok" style={{ marginBottom: 16 }}>{doneText[done]}</div>
+      ) : null}
 
       <section className="sec">
         <div className="gside">

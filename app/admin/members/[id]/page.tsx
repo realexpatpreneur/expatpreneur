@@ -6,6 +6,8 @@ import { ROLES_THAT_CARRY_MEMBERSHIP, STATUSES_IN_PLACE } from "@/lib/member";
 import { money } from "@/lib/pricing";
 import { MemberForm } from "../forms";
 import { Crumbs } from "@/components/crumbs";
+import { Av } from "@/components/bits";
+import { Ic } from "@/components/icon";
 
 export default async function AdminMemberPage({
   params,
@@ -144,20 +146,27 @@ export default async function AdminMemberPage({
 
   return (
     <main className="wrap">
-      <section className="sec">
-        <Crumbs trail={[["Members", "/admin/members"]]} />
-        <h1>{member.full_name}</h1>
-        <p className="lead">
-          {member.headline || member.business_name || "Member"}.{" "}
-          {village?.name ? `${village.name} Village.` : ""}
-        </p>
-        {done ? <div className="flag ok">Saved.</div> : null}
-        <p>
-          <Link className="btn btn-ghost" href={`/members/${id}`}>
-            See their member profile
+      <Crumbs trail={[["Members", "/admin/members"], [member.full_name]]} />
+      <section className="biz-hero person-hero">
+        <Av name={member.full_name} src={member.avatar_url ?? null} />
+        <div className="biz-hero-t">
+          <span className="tile-kicker">
+            {[village?.name ? `${village.name} Village` : null, member.status].filter(Boolean).join(" · ")}
+          </span>
+          <h1>{member.full_name}</h1>
+          <p>{member.headline || member.business_name || "Member"}</p>
+        </div>
+        <div className="ws-head-act">
+          <Link className="btn btn-ghost" href={`/messages/${id}`}>
+            Message
           </Link>
-        </p>
+          <Link className="btn btn-ghost" href={`/members/${id}`}>
+            Their profile
+            <Ic name="arrowr" />
+          </Link>
+        </div>
       </section>
+      {done ? <div className="flag ok" style={{ marginBottom: 16 }}>Saved.</div> : null}
 
       <section className="sec">
         <div className="gside">

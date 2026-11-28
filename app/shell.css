@@ -684,3 +684,6 @@
   .mapp.ws .biz-hero{flex-wrap:wrap;padding:18px}
   .mapp.ws .biz-hero .ws-head-act{width:100%}
 }
+.mapp.ws .person-hero > .av{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;font-size:20px;font-weight:600;display:grid;place-items:center}
+.mapp.ws .person-hero > .av img{width:100%;height:100%;object-fit:cover}
+.mapp.ws .person-hero .tile-kicker{text-transform:capitalize}
