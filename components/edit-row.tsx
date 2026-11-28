@@ -43,9 +43,17 @@ export function EditRow({
 }
 
 // The button that opens the form for a new one, as a panel under it.
-export function AddPanel({ label, children }: { label: string; children: ReactNode }) {
+export function AddPanel({
+  label,
+  children,
+  open,
+}: {
+  label: string;
+  children: ReactNode;
+  open?: boolean;
+}) {
   return (
-    <details className="ed-add">
+    <details className="ed-add" open={open}>
       <summary className="btn btn-primary">
         <Ic name="plus" />
         {label}

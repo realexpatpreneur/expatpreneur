@@ -16,9 +16,9 @@ export const metadata = { title: "Resources, Admin" };
 export default async function AdminResourcesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string }>;
+  searchParams: Promise<{ done?: string; add?: string }>;
 }) {
-  const { done } = await searchParams;
+  const { done, add } = await searchParams;
   const admin = await requireAdmin();
   const supabase = await createClient();
 
@@ -41,7 +41,7 @@ export default async function AdminResourcesPage({
         title="Resources"
         lead="Guides, templates and recordings for your Village."
         action={
-          <AddPanel label="Add a resource">
+          <AddPanel label="Add a resource" open={Boolean(add)}>
             <ResourceForm />
           </AddPanel>
         }

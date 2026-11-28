@@ -1,4 +1,6 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import Link from "next/link";
+import { myRoles } from "@/lib/roles";
 import { Tile, Monogram, PageTop } from "@/components/tile";
 import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +32,18 @@ export default async function GroupsPage() {
 
   return (
     <WorkspaceShell kind="member" nav="/groups">
-        <PageTop title="Industry Groups" lead="The people in your trade, across every Village." />
+        <PageTop
+          title="Industry Groups"
+          lead="The people in your trade, across every Village."
+          action={
+            (await myRoles()).globalAdmin ? (
+              <Link className="btn btn-primary" href="/global/groups">
+                <Ic name="plus" />
+                New group
+              </Link>
+            ) : null
+          }
+        />
         {paid ? null : (
           <Lock style={{ marginBottom: 20 }}>
             Joining an Industry Hub is part of Village Membership.

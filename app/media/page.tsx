@@ -1,4 +1,6 @@
 import { DualPage } from "@/components/dual-page";
+import { Ic } from "@/components/icon";
+import { myRoles } from "@/lib/roles";
 import { PublicPage } from "@/components/public-page";
 import { PageBlocks } from "@/components/page-blocks";
 import { Arrow, Faces, PHOTO } from "@/components/design/parts";
@@ -188,6 +190,14 @@ export default async function MediaPage({
         <section className={me ? "sec" : "pubsec hero-center"}>
           <h1>Media</h1>
           <p className="lead">Stories of members building away from home.</p>
+          {me && (await myRoles()).globalAdmin ? (
+            <p>
+              <Link className="btn btn-primary" href="/global/media?edit=new">
+                <Ic name="plus" />
+                New piece
+              </Link>
+            </p>
+          ) : null}
           <div className="tabs">
             <Link className={`chip ${kind ? "" : "chip-mint"}`} href="/media">
               Everything

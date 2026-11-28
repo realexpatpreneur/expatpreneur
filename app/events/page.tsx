@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Ic } from "@/components/icon";
+import { myRoles } from "@/lib/roles";
 import { PageBlocks } from "@/components/page-blocks";
 import { createClient } from "@/lib/supabase/server";
 import { pageText } from "@/lib/text";
@@ -235,6 +237,8 @@ export default async function EventsPage({
     );
   }
 
+  const roles = member ? await myRoles() : { localAdmin: false, globalAdmin: false };
+
   return (
     <DualPage member={Boolean(member)} nav="/events" active="/events">
       <PageBlocks data={{ events: events ?? [] }} slug="events">
@@ -242,6 +246,14 @@ export default async function EventsPage({
         <PageHead
           title="Events"
           sub="Gatherings in your Village, in other Villages and online."
+          actions={
+            roles.localAdmin ? (
+              <Link className="btn btn-primary" href="/admin/events/new">
+                <Ic name="plus" />
+                Create an event
+              </Link>
+            ) : null
+          }
         />
       ) : (
         <section className="pubsec hero-center">

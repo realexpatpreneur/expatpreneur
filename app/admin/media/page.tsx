@@ -16,9 +16,9 @@ export const metadata = { title: "Watch and Listen, Admin" };
 export default async function AdminMediaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string }>;
+  searchParams: Promise<{ done?: string; add?: string }>;
 }) {
-  const { done } = await searchParams;
+  const { done, add } = await searchParams;
   const admin = await requireAdmin();
   const supabase = await createClient();
 
@@ -35,7 +35,7 @@ export default async function AdminMediaPage({
         lead="Videos, podcasts and articles."
         action={
           admin.isGlobal ? (
-            <AddPanel label="Add a piece">
+            <AddPanel label="Add a piece" open={Boolean(add)}>
               <MediaForm />
             </AddPanel>
           ) : null

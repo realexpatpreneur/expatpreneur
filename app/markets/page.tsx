@@ -1,4 +1,6 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Ic } from "@/components/icon";
+import { myRoles } from "@/lib/roles";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
@@ -33,6 +35,14 @@ export default async function MarketsPage() {
           <p className="lead">
             The steps into a new country, from members who have done it.
           </p>
+          {(await myRoles()).globalAdmin ? (
+            <p>
+              <Link className="btn btn-primary" href="/global/markets">
+                <Ic name="plus" />
+                New pathway
+              </Link>
+            </p>
+          ) : null}
         </section>
 
         <section className="sec">

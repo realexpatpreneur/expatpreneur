@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Tile, KindMark, PageTop } from "@/components/tile";
 import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
+import { myRoles } from "@/lib/roles";
 import { requireMember, isPaid } from "@/lib/member";
 
 export const metadata = { title: "Resources, ExpatPreneurs Global" };
@@ -28,6 +29,10 @@ export default async function LibraryPage({
 }) {
   const { show = "all" } = await searchParams;
   const member = await requireMember("/library");
+
+  // Local Admins and the Global team keep the library, so they get the
+  // button to add to it here, where they are looking at it.
+  const keepsLibrary = (await myRoles()).localAdmin;
   const supabase = await createClient();
 
   let query = supabase
@@ -48,7 +53,18 @@ export default async function LibraryPage({
 
   return (
     <WorkspaceShell kind="member" nav="/library">
-        <PageTop title="Resources" lead="What members worked out, written down." />
+        <PageTop
+          title="Resources"
+          lead="What members worked out, written down."
+          action={
+            keepsLibrary ? (
+              <Link className="btn btn-primary" href="/admin/resources?add=1">
+                <Ic name="plus" />
+                Add a resource
+              </Link>
+            ) : null
+          }
+        />
 
         <div className="ws-tools">
           <div className="filters">

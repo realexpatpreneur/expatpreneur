@@ -1,4 +1,6 @@
 import { DualPage } from "@/components/dual-page";
+import { Ic } from "@/components/icon";
+import { myRoles } from "@/lib/roles";
 import { Empty } from "@/components/empty";
 import { PublicPage } from "@/components/public-page";
 import { PlayIcon, PHOTO } from "@/components/design/parts";
@@ -238,6 +240,14 @@ export default async function WatchPage({
         <section className={user ? "sec" : "pubsec hero-center"}>
           <h1>Watch and Listen</h1>
           <p className="lead">Members on building away from home.</p>
+          {user && (await myRoles()).globalAdmin ? (
+            <p>
+              <Link className="btn btn-primary" href="/admin/media?add=1">
+                <Ic name="plus" />
+                Add a piece
+              </Link>
+            </p>
+          ) : null}
           <div className="tabs">
             {[
               ["all", "Everything"],
