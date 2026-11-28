@@ -91,6 +91,12 @@ export async function WorkspaceShell({
             <span>{searchText ?? "Search people, businesses, events"}</span>
           </Link>
           <span className="spacer" />
+          {/* Always one small way back to the public website, from any
+              workspace page, on a phone as well as a computer. */}
+          <Link className="ws-site" href="/" title="Go to the website">
+            <Ic name="globe" />
+            <span>Website</span>
+          </Link>
           {switchTo ? (
             <Link className="btn btn-ghost btn-sm hide-m" href={switchTo[1]}>
               {switchTo[0]}

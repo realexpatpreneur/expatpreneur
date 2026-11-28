@@ -705,3 +705,12 @@
 .mapp.ws .g3 > a.card > p b{display:block;margin-bottom:4px;font-size:15.5px;font-weight:600;line-height:1.35;letter-spacing:-.014em;color:var(--s-ink)}
 .mapp.ws .g3 > a.card > p span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .mapp.ws .g3 > a.card .meta{margin:auto 16px 14px}
+
+/* The way back to the website, in the top bar of every workspace page */
+.mapp.ws .ws-site{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--s-sub);text-decoration:none;transition:background .12s,color .12s}
+.mapp.ws .ws-site:hover{background:var(--s-hover);color:var(--s-ink)}
+.mapp.ws .ws-site .ic{width:16px;height:16px}
+@container app (max-width: 860px){
+  .mapp.ws .ws-site{width:34px;padding:0;justify-content:center}
+  .mapp.ws .ws-site span{display:none}
+}
