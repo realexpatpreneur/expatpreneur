@@ -1,5 +1,7 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
+import { Ic } from "@/components/icon";
+import { Crumbs } from "@/components/crumbs";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
@@ -116,30 +118,32 @@ export default async function EventPage({
 
   return (
     <WorkspaceShell kind="member" nav="/events">
-        <section className="sec">
-          <p className="muted small">
-            <Link href="/events">Events</Link>
-          </p>
-          <p>
-            {village?.name ? (
-              <span className={`chip ${visiting ? "chip-blue" : "chip-mint"}`}>
-                {village.name}
-              </span>
-            ) : (
-              <span className="chip">Every Village</span>
-            )}{" "}
-            {event.visibility === "public" ? (
-              <span className="chip">Open to everyone</span>
-            ) : null}
-          </p>
-          <h1>{event.title}</h1>
-          <p className="lead">{whenText(event)}</p>
-          {event.cover_url ? (
-            <div className="shot" style={{ maxWidth: 720 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={event.cover_url} alt="" />
-            </div>
-          ) : null}
+        <Crumbs trail={[["Events", "/events"], [event.title]]} />
+        <section className="ev-hero">
+          <div
+            className="ev-hero-photo"
+            style={{ backgroundImage: `url('${(event.cover_url || "/brand/members.jpg").replace(/'/g, "%27")}')` }}
+          />
+          <div className="ev-hero-t">
+            <span className={`ed-status ${visiting ? "re-wait" : "on"}`}>
+              {village?.name ? `${village.name} Village` : "Every Village"}
+              {event.visibility === "public" ? ", open to everyone" : ""}
+            </span>
+            <h1>{event.title}</h1>
+            <p>
+              <Ic name="clock" />
+              {whenText(event)}
+            </p>
+            <p>
+              <Ic name="pin" />
+              {event.is_online ? "Online" : event.venue ?? "To be confirmed"}
+            </p>
+            <p>
+              <Ic name="users" />
+              {taken} of {event.capacity} going
+              {host ? `, hosted by ${host.full_name}` : ""}
+            </p>
+          </div>
         </section>
 
         <section className="sec">

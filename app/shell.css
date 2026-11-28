@@ -659,3 +659,27 @@
 .mapp.ws .ann b{display:block;font-size:14.5px;font-weight:600;color:var(--s-ink)}
 .mapp.ws .ann p{margin:4px 0 0;font-size:13.5px;color:var(--s-sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @container app (max-width: 860px){.mapp.ws .ann-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* One business, for members */
+.mapp.ws .biz-hero{display:flex;align-items:center;gap:18px;margin:10px 0 24px;padding:22px 24px;background:#FFFFFF;border:1px solid var(--s-line);border-radius:16px}
+.mapp.ws .biz-hero .tile-mark{width:64px;height:64px;border-radius:14px;font-size:20px}
+.mapp.ws .biz-hero-t{flex:1;min-width:0}
+.mapp.ws .biz-hero-t h1{margin:2px 0 0;font-size:26px;font-weight:600;letter-spacing:-.028em;color:var(--s-ink)}
+.mapp.ws .biz-hero-t p{margin:4px 0 0;font-size:14.5px;color:var(--s-sub)}
+.mapp.ws .biz-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mapp.ws .biz-tags span{padding:4px 10px;border:1px solid var(--s-line);border-radius:8px;font-size:13px;color:var(--s-text)}
+.mapp.ws .biz-owner{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.mapp.ws .biz-owner:hover{border-color:var(--s-line2)}
+.mapp.ws .biz-owner .av{width:44px;height:44px}
+.mapp.ws .biz-owner span{flex:1;min-width:0;line-height:1.3}
+.mapp.ws .biz-owner small{display:block;font-size:12px;color:var(--s-sub)}
+.mapp.ws .biz-owner b{display:block;font-size:14.5px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .biz-owner em{display:block;font-style:normal;font-size:12.5px;color:var(--s-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .biz-owner > .ic{width:16px;height:16px;color:var(--s-faint)}
+.mapp.ws .biz-offer{background:var(--s-ink);border-color:var(--s-ink);color:#FFFFFF}
+.mapp.ws .biz-offer small{font-size:12px;color:#A8DCD1;font-weight:500}
+.mapp.ws .biz-offer p{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:#FFFFFF}
+@container app (max-width: 860px){
+  .mapp.ws .biz-hero{flex-wrap:wrap;padding:18px}
+  .mapp.ws .biz-hero .ws-head-act{width:100%}
+}

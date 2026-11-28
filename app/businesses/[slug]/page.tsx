@@ -6,6 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
 import { ContactBusinessForm } from "../contact-form";
 import { Arrow } from "@/components/design/parts";
+import { Crumbs } from "@/components/crumbs";
+import { Ic } from "@/components/icon";
+import { Av } from "@/components/bits";
+import { Monogram } from "@/components/tile";
 
 export default async function BusinessPage({
   params,
@@ -35,7 +39,7 @@ export default async function BusinessPage({
   const [{ data: owner }, { data: village }, { data: jobs }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, headline, village_id")
+      .select("id, full_name, headline, village_id, avatar_url")
       .eq("id", business.owner_id)
       .maybeSingle(),
     business.village_id
@@ -203,56 +207,47 @@ export default async function BusinessPage({
 
   return (
     <DualPage member={Boolean(member)} nav="/businesses" active="/businesses">
-        <section className="sec">
-          <p className="muted small">
-            <Link href="/businesses">Businesses</Link>
-          </p>
-          <p>
-            {business.industry ? (
-              <span className="chip">{business.industry}</span>
-            ) : null}{" "}
-            {village?.name ? <span className="chip">{village.name}</span> : null}{" "}
-            {business.public ? <span className="chip chip-mint">Public</span> : null}
-          </p>
-          <div className="facerow">
-            {business.logo_url ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img className="face big" src={business.logo_url} alt="" />
-            ) : null}
-            <h1 style={{ margin: 0 }}>{business.name}</h1>
+        <Crumbs trail={[["Businesses", "/businesses"], [business.name]]} />
+        <section className="biz-hero">
+          <Monogram name={business.name} src={business.logo_url} />
+          <div className="biz-hero-t">
+            <span className="tile-kicker">
+              {[business.industry, village?.name].filter(Boolean).join(" · ")}
+            </span>
+            <h1>{business.name}</h1>
+            {business.tagline ? <p>{business.tagline}</p> : null}
           </div>
-          <p className="lead">{business.tagline}</p>
-          <p>
+          <div className="ws-head-act">
             {business.website ? (
-              <a
-                className="btn btn-ghost"
-                href={business.website}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Visit the website
+              <a className="btn btn-ghost" href={business.website} target="_blank" rel="noreferrer">
+                Website
+                <Ic name="external" />
               </a>
-            ) : null}{" "}
+            ) : null}
             {mine ? (
-              <Link className="btn btn-ghost" href="/businesses/new">
+              <Link className="btn btn-primary" href="/businesses/new">
+                <Ic name="edit" />
                 Edit
               </Link>
-            ) : owner ? (
-              <Link className="btn btn-primary" href={`/members/${owner.id}`}>
-                See {owner.full_name.split(" ")[0]}
-              </Link>
             ) : null}
-          </p>
+          </div>
         </section>
 
-        <section className="sec">
-          <div className="gside">
+        <div className="gside">
+          <div className="stack">
             <div className="panel">
               <h3>What it does</h3>
-              <p style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>
+              <p style={{ whiteSpace: "pre-wrap", margin: "8px 0 0" }}>
                 {business.description || "Nothing written yet."}
               </p>
-              <dl className="kv">
+              {(business.services ?? []).length ? (
+                <div className="biz-tags">
+                  {(business.services ?? []).map((service: string) => (
+                    <span key={service}>{service}</span>
+                  ))}
+                </div>
+              ) : null}
+              <dl className="kv" style={{ marginTop: 16 }}>
                 <dt>Started</dt>
                 <dd>{business.founded || "Not given"}</dd>
                 <dt>Sells into</dt>
@@ -260,75 +255,52 @@ export default async function BusinessPage({
               </dl>
             </div>
 
-            <div className="stack">
-              {business.offer ? (
-                <div className="panel panel-wash">
-                  <h3>Current offer</h3>
-                  <p style={{ marginTop: 8 }}>{business.offer}</p>
-                </div>
-              ) : null}
-
-              {(business.services ?? []).length ? (
-                <div className="panel">
-                  <h3>Services</h3>
-                  <div className="divide" style={{ marginTop: 12 }}>
-                    {(business.services ?? []).map((service: string) => (
-                      <div className="li linkrow" key={service}>
-                        <div>
-                          <b>{service}</b>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-
-              {owner ? (
-                <div className="panel">
-                  <h3>Run by</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    <Link href={`/members/${owner.id}`}>{owner.full_name}</Link>
-                    {owner.headline ? `, ${owner.headline}` : ""}
-                  </p>
-                </div>
-              ) : null}
-
-              {(jobs ?? []).length ? (
-                <div className="panel">
-                  <h3>Looking for people</h3>
-                  <div className="divide" style={{ marginTop: 12 }}>
-                    {(jobs ?? []).map((job) => (
-                      <Link className="li linkrow" key={job.id} href={`/jobs/${job.id}`}>
-                        <div>
-                          <b>{job.title}</b>
-                          <div className="muted small">{job.kind}</div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </section>
-
-        <section className="sec">
-          <div className="gside">
             <div className="panel">
               <h3>Contact {business.name}</h3>
+              <p className="muted small" style={{ margin: "4px 0 12px" }}>
+                Your message and email go to the member who runs it.
+              </p>
               <ContactBusinessForm slug={business.slug} name={business.name} />
             </div>
-            <div className="panel panel-wash">
-              <h3>How this works</h3>
-              <p className="muted small" style={{ marginTop: 8 }}>
-                Your message goes to the member who runs this business, with
-                your email address so they can reply. Nothing is paid or
-                arranged through ExpatPreneurs.
-              </p>
-            </div>
           </div>
-        </section>
+
+          <div className="stack">
+            {owner ? (
+              <Link className="panel biz-owner" href={`/members/${owner.id}`}>
+                <Av name={owner.full_name} src={owner.avatar_url ?? null} />
+                <span>
+                  <small>Run by</small>
+                  <b>{owner.full_name}</b>
+                  {owner.headline ? <em>{owner.headline}</em> : null}
+                </span>
+                <Ic name="arrowr" />
+              </Link>
+            ) : null}
+
+            {business.offer ? (
+              <div className="panel biz-offer">
+                <small>Current offer</small>
+                <p>{business.offer}</p>
+              </div>
+            ) : null}
+
+            {(jobs ?? []).length ? (
+              <div className="panel">
+                <h3>Looking for people</h3>
+                <div className="divide" style={{ marginTop: 8 }}>
+                  {(jobs ?? []).map((job) => (
+                    <Link className="li linkrow" key={job.id} href={`/jobs/${job.id}`}>
+                      <div>
+                        <b>{job.title}</b>
+                        <div className="muted small">{job.kind}</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
       </DualPage>
   );
 }
