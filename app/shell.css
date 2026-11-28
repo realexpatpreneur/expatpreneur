@@ -420,3 +420,37 @@
 .mapp.ws .mcard > .row:last-child:not(.linkrow) .btn{flex:1}
 .mapp.ws .chip-founding:not(.tabs .chip){color:#A8621C}
 .mapp.ws .chip-founding .ic{width:13px;height:13px}
+
+/* ------------------------------------------------------------ edit lists
+   One row per item; its form opens under the row. */
+.mapp.ws .ed-list{background:#FFFFFF;border:1px solid var(--s-line);border-radius:14px;overflow:hidden}
+.mapp.ws .ed + .ed{border-top:1px solid var(--s-line)}
+.mapp.ws .ed > summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;transition:background .12s}
+.mapp.ws .ed > summary::-webkit-details-marker{display:none}
+.mapp.ws .ed > summary:hover{background:#FAFBFC}
+.mapp.ws .ed[open] > summary{background:#FAFBFC;border-bottom:1px solid var(--s-line)}
+.mapp.ws .ed .tile-mark{width:36px;height:36px;border-radius:9px;font-size:12px}
+.mapp.ws .ed .tile-mark-ic .ic{width:17px;height:17px}
+.mapp.ws .ed-t{flex:1;min-width:0;line-height:1.3}
+.mapp.ws .ed-t b{display:block;font-size:14px;font-weight:600;color:var(--s-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .ed-t small{display:block;margin-top:2px;font-size:12.5px;color:var(--s-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .ed-status{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--s-sub)}
+.mapp.ws .ed-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.mapp.ws .ed-status.on{color:#24806B}
+.mapp.ws .ed-status.off{color:var(--s-faint)}
+.mapp.ws .ed-edit{flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px solid var(--s-line);border-radius:8px;background:#FFFFFF;font-size:13px;font-weight:500;color:var(--s-text)}
+.mapp.ws .ed-edit .ic{width:14px;height:14px;color:var(--s-faint);transition:transform .2s}
+.mapp.ws .ed[open] .ed-edit .ic{transform:rotate(180deg)}
+.mapp.ws .ed > summary:hover .ed-edit{border-color:var(--s-line2)}
+.mapp.ws .ed-body{padding:18px 18px 20px 68px}
+.mapp.ws .ed-body > form.panel,.mapp.ws .ed-add-body > form.panel{margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:640px}
+.mapp.ws .ed-body > form.panel > h3:first-child,.mapp.ws .ed-add-body > form.panel > h3:first-child{display:none}
+.mapp.ws .ed-add{position:relative}
+.mapp.ws .ed-add > summary{list-style:none;cursor:pointer}
+.mapp.ws .ed-add > summary::-webkit-details-marker{display:none}
+.mapp.ws .ed-add-body{position:absolute;z-index:20;right:0;top:calc(100% + 8px);width:min(460px,calc(100vw - 32px));max-height:min(78vh,760px);overflow:auto;padding:20px;background:#FFFFFF;border:1px solid var(--s-line);border-radius:14px;box-shadow:0 24px 60px -24px rgba(15,20,25,.3)}
+.mapp.ws .ed-count{margin:0 0 10px;font-size:12.5px;color:var(--s-sub)}
+@container app (max-width: 860px){
+  .mapp.ws .ed-body{padding:16px}
+  .mapp.ws .ed-add-body{position:fixed;left:16px;right:16px;top:72px;width:auto}
+}

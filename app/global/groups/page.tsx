@@ -1,5 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { GroupForm, PodForm } from "./forms";
+import { PageTop, Monogram } from "@/components/tile";
+import { EditList, EditRow, AddPanel } from "@/components/edit-row";
+import { Ic } from "@/components/icon";
 
 export const metadata = { title: "Groups and Pods, Global" };
 
@@ -56,58 +59,76 @@ export default async function GlobalGroupsPage({
 
   return (
     <main className="wrap">
+      <PageTop
+        title="Groups and Pods"
+        lead="Industry Groups gather a trade across every Village. Pods are small and meet on a rhythm."
+      />
+      {done ? <div className="flag ok" style={{ marginBottom: 16 }}>Saved.</div> : null}
+
       <section className="sec">
-        <h1>Groups and Pods</h1>
-        <p className="lead">
-          Industry Groups gather a trade across every Village. Pods are small
-          and meet on a rhythm.
-        </p>
-        {done ? <div className="flag ok">Saved.</div> : null}
+        <div className="sechead">
+          <h2>Industry Groups</h2>
+          <AddPanel label="New group">
+            <GroupForm people={people ?? []} />
+          </AddPanel>
+        </div>
+        {groupsWithLinks.length === 0 ? (
+          <div className="tiles-empty">
+            <Ic name="users" />
+            <div>None yet.</div>
+          </div>
+        ) : (
+          <EditList>
+            {groupsWithLinks.map((group) => (
+              <EditRow
+                key={group.id}
+                mark={<Monogram name={group.name} />}
+                title={group.name}
+                meta={group.industry ?? undefined}
+                status={
+                  <span className={`ed-status ${group.status === "open" ? "on" : "off"}`}>
+                    {group.status === "open" ? "Open" : group.status ?? "Closed"}
+                  </span>
+                }
+              >
+                <GroupForm people={people ?? []} group={group} />
+              </EditRow>
+            ))}
+          </EditList>
+        )}
       </section>
 
       <section className="sec">
-        <h2>Industry Groups</h2>
-        <div className="gside">
-          <div className="stack">
-            {groupsWithLinks.length === 0 ? (
-              <div className="panel panel-wash">
-                <p className="muted" style={{ margin: 0 }}>
-                  None yet.
-                </p>
-              </div>
-            ) : (
-              groupsWithLinks.map((group) => (
-                <GroupForm key={group.id} people={people ?? []} group={group} />
-              ))
-            )}
-          </div>
-          <GroupForm people={people ?? []} />
+        <div className="sechead">
+          <h2>Pods</h2>
+          <AddPanel label="New Pod">
+            <PodForm people={people ?? []} villages={villages ?? []} />
+          </AddPanel>
         </div>
-      </section>
-
-      <section className="sec">
-        <h2>Pods</h2>
-        <div className="gside">
-          <div className="stack">
-            {podsWithLinks.length === 0 ? (
-              <div className="panel panel-wash">
-                <p className="muted" style={{ margin: 0 }}>
-                  None yet.
-                </p>
-              </div>
-            ) : (
-              podsWithLinks.map((pod) => (
-                <PodForm
-                  key={pod.id}
-                  people={people ?? []}
-                  villages={villages ?? []}
-                  pod={pod}
-                />
-              ))
-            )}
+        {podsWithLinks.length === 0 ? (
+          <div className="tiles-empty">
+            <Ic name="users" />
+            <div>None yet.</div>
           </div>
-          <PodForm people={people ?? []} villages={villages ?? []} />
-        </div>
+        ) : (
+          <EditList>
+            {podsWithLinks.map((pod) => (
+              <EditRow
+                key={pod.id}
+                mark={<Monogram name={pod.name} />}
+                title={pod.name}
+                meta={pod.cadence ? `Meets ${pod.cadence}` : undefined}
+                status={
+                  <span className={`ed-status ${pod.status === "open" ? "on" : "off"}`}>
+                    {pod.status ?? ""}
+                  </span>
+                }
+              >
+                <PodForm people={people ?? []} villages={villages ?? []} pod={pod} />
+              </EditRow>
+            ))}
+          </EditList>
+        )}
       </section>
     </main>
   );

@@ -1,3 +1,5 @@
+import { EditList, EditRow } from "@/components/edit-row";
+import { Monogram } from "@/components/tile";
 import { WorkspaceShell, PageHead } from "@/components/workspace-shell";
 import { Ic } from "@/components/icon";
 import Link from "next/link";
@@ -202,22 +204,28 @@ export default async function LeadPage({
                 </div>
               ) : null}
 
-              {myGroups.map((group) => (
-                <div className="panel" key={group.id}>
-                  <h3>{group.name}</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    <Link href={`/groups/${group.id}`}>See it as a member</Link>
-                  </p>
-                  <GroupForm group={group} />
-                </div>
-              ))}
-
-              {myPods.map((pod) => (
-                <div className="panel" key={pod.id}>
-                  <h3>{pod.name}</h3>
-                  <PodForm pod={pod} />
-                </div>
-              ))}
+              {myGroups.length || myPods.length ? (
+                <EditList>
+                  {myGroups.map((group) => (
+                    <EditRow
+                      key={group.id}
+                      mark={<Monogram name={group.name} />}
+                      title={group.name}
+                      meta="Industry Group"
+                    >
+                      <p className="muted small" style={{ margin: "0 0 12px" }}>
+                        <Link href={`/groups/${group.id}`}>See it as a member</Link>
+                      </p>
+                      <GroupForm group={group} />
+                    </EditRow>
+                  ))}
+                  {myPods.map((pod) => (
+                    <EditRow key={pod.id} mark={<Monogram name={pod.name} />} title={pod.name} meta="Pod">
+                      <PodForm pod={pod} />
+                    </EditRow>
+                  ))}
+                </EditList>
+              ) : null}
             </div>
 
             <div className="stack">

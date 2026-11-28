@@ -1,5 +1,6 @@
-import { PageHead } from "@/components/workspace-shell";
-import { Table, Flag } from "@/components/admin-bits";
+import { Flag } from "@/components/admin-bits";
+import { PageTop, Monogram } from "@/components/tile";
+import { EditList, EditRow, AddPanel } from "@/components/edit-row";
 import { createClient } from "@/lib/supabase/server";
 import { VillageForm } from "../forms";
 import { say, villageStatusLabel } from "@/lib/labels";
@@ -26,66 +27,45 @@ export default async function GlobalVillagesPage({
 
   return (
     <>
-      <PageHead
+      <PageTop
         title="Villages"
-        sub="A Village opens where there are enough members, a shared language and someone to run it."
+        lead="A Village opens where there are enough members, a shared language and someone to run it."
+        action={
+          <AddPanel label="New Village">
+            <VillageForm />
+          </AddPanel>
+        }
       />
       {done ? <Flag ok>Saved.</Flag> : null}
 
-      <div className="gside" style={{ marginTop: 16 }}>
-        <div className="stack">
-          <Table head={["Village", "Status", "Where", "Time zone"]}>
-            {(villages ?? []).map((v) => (
-              <tr key={v.id}>
-                <td>
-                  <b>{v.name}</b>
-                  <div className="muted small">{v.summary}</div>
-                </td>
-                <td>
-                  <span
-                    className={`chip ${
-                      v.status === "open"
-                        ? "chip-mint"
-                        : v.status === "launching" || v.status === "exploring"
-                          ? "chip-sun"
-                          : ""
-                    }`}
-                  >
-                    {say(villageStatusLabel, v.status)}
-                  </span>
-                </td>
-                <td className="hide-m">
-                  {v.city}
-                  {v.country ? `, ${v.country}` : ""}
-                </td>
-                <td>{v.timezone ?? ""}</td>
-              </tr>
-            ))}
-          </Table>
-
-          {(villages ?? []).map((village) => (
-            <div className="panel" key={village.id}>
-              <h3 style={{ fontSize: 14 }}>{village.name}</h3>
-              <VillageForm village={village} />
-            </div>
-          ))}
-        </div>
-
-        <div className="stack">
-          <div className="panel">
-            <h3 style={{ fontSize: 14 }}>New Village</h3>
-            <VillageForm />
-          </div>
-          <div className="panel panel-wash">
-            <h3 style={{ fontSize: 14 }}>Before a Village opens</h3>
-            <p className="muted small" style={{ marginTop: 8 }}>
-              Two Local Admins, a first Circle Host, a WhatsApp announcement
-              group and a Village page. Pausing a Village stops new
-              applications and events; members keep their profile either way.
-            </p>
-          </div>
-        </div>
-      </div>
+      <p className="ed-count">{(villages ?? []).length} Villages</p>
+      <EditList>
+        {(villages ?? []).map((village) => (
+          <EditRow
+            key={village.id}
+            mark={
+              village.cover_url ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img className="tile-mark" src={village.cover_url} alt="" />
+              ) : (
+                <Monogram name={village.name} />
+              )
+            }
+            title={village.name}
+            meta={[village.city, village.country, village.timezone].filter(Boolean).join(" · ")}
+            status={
+              <span className={`ed-status ${village.status === "open" ? "on" : "off"}`}>
+                {say(villageStatusLabel, village.status)}
+              </span>
+            }
+          >
+            <VillageForm village={village} />
+          </EditRow>
+        ))}
+      </EditList>
+      <p className="muted small" style={{ marginTop: 16 }}>
+        Before a Village opens: two Local Admins, a first Circle Host, a WhatsApp announcement group and a Village page.
+      </p>
     </>
   );
 }

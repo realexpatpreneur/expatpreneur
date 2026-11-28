@@ -1,3 +1,4 @@
+import { EditList, EditRow, AddPanel } from "@/components/edit-row";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -62,22 +63,25 @@ export default async function EducatorCoursePage({
         <section className="sec">
           <div className="gside">
             <div className="stack">
-              {(lessons ?? []).map((lesson) => (
-                <div key={lesson.id}>
-                  <LessonForm
-                    courseId={course.id}
-                    nextPosition={lesson.position}
-                    lesson={lesson}
-                  />
-                  {mine ? (
-                    <DeleteLessonButton id={lesson.id} courseId={course.id} />
-                  ) : null}
-                </div>
-              ))}
-              <LessonForm
-                courseId={course.id}
-                nextPosition={(lessons ?? []).length + 1}
-              />
+              <div className="sechead">
+                <h2>Lessons</h2>
+                <AddPanel label="Add a lesson">
+                  <LessonForm courseId={course.id} nextPosition={(lessons ?? []).length + 1} />
+                </AddPanel>
+              </div>
+              <EditList>
+                {(lessons ?? []).map((lesson) => (
+                  <EditRow
+                    key={lesson.id}
+                    mark={<span className="tile-mark tile-mark-ic tone-blue" style={{ fontSize: 13 }}>{lesson.position}</span>}
+                    title={lesson.title}
+                    meta={lesson.duration ?? undefined}
+                  >
+                    <LessonForm courseId={course.id} nextPosition={lesson.position} lesson={lesson} />
+                    {mine ? <DeleteLessonButton id={lesson.id} courseId={course.id} /> : null}
+                  </EditRow>
+                ))}
+              </EditList>
             </div>
             <CourseForm course={course} />
           </div>

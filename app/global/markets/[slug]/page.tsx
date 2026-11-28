@@ -1,3 +1,4 @@
+import { EditList, EditRow, AddPanel } from "@/components/edit-row";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PathwayForm, StepForm } from "../forms";
@@ -69,18 +70,23 @@ export default async function GlobalPathwayPage({
       <section className="sec">
         <div className="gside">
           <div className="stack">
-            {(steps ?? []).map((step) => (
-              <StepForm
-                key={step.id}
-                pathwayId={pathway.id}
-                nextPosition={step.position}
-                step={step}
-              />
-            ))}
-            <StepForm
-              pathwayId={pathway.id}
-              nextPosition={(steps ?? []).length + 1}
-            />
+            <div className="sechead">
+              <h2>Steps</h2>
+              <AddPanel label="Add a step">
+                <StepForm pathwayId={pathway.id} nextPosition={(steps ?? []).length + 1} />
+              </AddPanel>
+            </div>
+            <EditList>
+              {(steps ?? []).map((step) => (
+                <EditRow
+                  key={step.id}
+                  mark={<span className="tile-mark tile-mark-ic tone-mint" style={{ fontSize: 13 }}>{step.position}</span>}
+                  title={step.title}
+                >
+                  <StepForm pathwayId={pathway.id} nextPosition={step.position} step={step} />
+                </EditRow>
+              ))}
+            </EditList>
           </div>
           <PathwayForm pathway={pathway} />
         </div>

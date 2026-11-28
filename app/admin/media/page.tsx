@@ -1,6 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { MediaForm } from "../resources/forms";
+import { PageTop, KindMark } from "@/components/tile";
+import { EditList, EditRow, AddPanel } from "@/components/edit-row";
+import { Ic } from "@/components/icon";
+
+const MEDIA_LOOK: Record<string, { icon: string; tone: "blue" | "sun" | "pink" | "mint"; label: string }> = {
+  video: { icon: "video", tone: "pink", label: "Video" },
+  episode: { icon: "mic", tone: "sun", label: "Podcast" },
+  article: { icon: "book", tone: "blue", label: "Article" },
+};
 
 export const metadata = { title: "Watch and Listen, Admin" };
 
@@ -21,36 +30,54 @@ export default async function AdminMediaPage({
 
   return (
     <main className="wrap">
-      <section className="sec">
-        <h1>Watch and Listen</h1>
-        <p className="lead">
-          Videos, podcasts and articles.
-        </p>
-        {done ? <div className="flag ok">Saved.</div> : null}
-        {!admin.isGlobal ? (
-          <div className="flag hold">
-            This is managed by the Global team. You can look, but saving will be
-            refused.
-          </div>
-        ) : null}
-      </section>
-
-      <section className="sec">
-        <div className="gside">
-          <div className="stack">
-            {(items ?? []).length === 0 ? (
-              <div className="panel panel-wash">
-                <p className="muted" style={{ margin: 0 }}>
-                  Nothing yet.
-                </p>
-              </div>
-            ) : (
-              (items ?? []).map((item) => <MediaForm key={item.id} item={item} />)
-            )}
-          </div>
-          <MediaForm />
+      <PageTop
+        title="Watch and Listen"
+        lead="Videos, podcasts and articles."
+        action={
+          admin.isGlobal ? (
+            <AddPanel label="Add a piece">
+              <MediaForm />
+            </AddPanel>
+          ) : null
+        }
+      />
+      {done ? <div className="flag ok" style={{ marginBottom: 16 }}>Saved.</div> : null}
+      {!admin.isGlobal ? (
+        <div className="flag hold" style={{ marginBottom: 16 }}>
+          Managed by the Global team. You can look, but not save.
         </div>
-      </section>
+      ) : null}
+
+      {(items ?? []).length === 0 ? (
+        <div className="tiles-empty">
+          <Ic name="video" />
+          <div>Nothing yet.</div>
+        </div>
+      ) : (
+        <>
+          <p className="ed-count">{(items ?? []).length} pieces</p>
+          <EditList>
+            {(items ?? []).map((item) => {
+              const look = MEDIA_LOOK[item.kind] ?? MEDIA_LOOK.video;
+              return (
+                <EditRow
+                  key={item.id}
+                  mark={<KindMark icon={look.icon} tone={look.tone} />}
+                  title={item.title}
+                  meta={[look.label, item.description ?? item.summary ?? null].filter(Boolean).join(" · ")}
+                  status={
+                    <span className={`ed-status ${item.published_at ? "on" : "off"}`}>
+                      {item.published_at ? "Published" : "Draft"}
+                    </span>
+                  }
+                >
+                  <MediaForm item={item} />
+                </EditRow>
+              );
+            })}
+          </EditList>
+        </>
+      )}
     </main>
   );
 }
