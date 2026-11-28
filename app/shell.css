@@ -444,7 +444,7 @@
 .mapp.ws .ed > summary:hover .ed-edit{border-color:var(--s-line2)}
 .mapp.ws .ed-body{padding:18px 18px 20px 68px}
 .mapp.ws .ed-body > form.panel,.mapp.ws .ed-add-body > form.panel{margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:640px}
-.mapp.ws .ed-body > form.panel > h3:first-child,.mapp.ws .ed-add-body > form.panel > h3:first-child{display:none}
+.mapp.ws .ed-body > form.panel > h3:first-of-type,.mapp.ws .ed-add-body > form.panel > h3:first-of-type{display:none}
 .mapp.ws .ed-add{position:relative}
 .mapp.ws .ed-add > summary{list-style:none;cursor:pointer}
 .mapp.ws .ed-add > summary::-webkit-details-marker{display:none}
