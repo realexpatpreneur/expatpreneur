@@ -627,3 +627,9 @@
 .mapp.ws .gside > :last-child .panel-wash:has(> h3):has(> .btn)::before{display:none}
 .mapp.ws .gside > :last-child .panel-wash:has(> h3):has(> .btn) > .btn{margin-top:12px!important}
 .mapp.ws .set-tabs .count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--s-ink);color:#fff;font-size:11px;font-weight:600}
+/* A row in an edit list that opens its own page rather than unfolding */
+.mapp.ws .ed-link{display:block;color:inherit;text-decoration:none}
+.mapp.ws .ed-link + .ed-link{border-top:1px solid var(--s-line)}
+.mapp.ws .ed-sum{display:flex;align-items:center;gap:14px;padding:14px 18px;transition:background .12s}
+.mapp.ws .ed-link:hover .ed-sum{background:#FAFBFC}
+.mapp.ws .ed-link:hover .ed-edit{border-color:var(--s-line2)}

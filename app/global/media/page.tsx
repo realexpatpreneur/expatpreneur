@@ -4,6 +4,9 @@ import { requireGlobal } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
 import { ArticleForm, SuggestionDecision } from "./forms";
 import { Crumbs } from "@/components/crumbs";
+import { Empty } from "@/components/empty";
+import { Ic } from "@/components/icon";
+import { KindMark } from "@/components/tile";
 import { say, publishLabel } from "@/lib/labels";
 
 export const metadata = { title: "Media, the Global team" };
@@ -11,9 +14,9 @@ export const metadata = { title: "Media, the Global team" };
 export default async function GlobalMediaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string; done?: string }>;
+  searchParams: Promise<{ edit?: string; done?: string; show?: string }>;
 }) {
-  const { edit, done } = await searchParams;
+  const { edit, done, show = "" } = await searchParams;
   await requireGlobal();
   const supabase = await createClient();
 
@@ -42,92 +45,104 @@ export default async function GlobalMediaPage({
 
   const editing = (articles ?? []).find((a) => a.id === edit);
 
+  const waiting = (suggestions ?? []).filter((x) => x.status === "new").length;
+
+  if (editing || edit === "new") {
+    return (
+      <main className="wrap">
+        <section className="sec">
+          <Crumbs trail={[["Media", "/global/media"], [editing ? editing.title : "A new piece"]]} />
+          <h1>{editing ? "Edit the piece" : "A new piece"}</h1>
+          <p className="lead">{editing ? `Last changed ${timeAgo(editing.updated_at)}.` : "A member story or a guide."}</p>
+        </section>
+        <div style={{ maxWidth: 760 }}>
+          <ArticleForm villages={villages ?? []} article={editing} />
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="wrap">
-        <section className="sec">
-          <Crumbs trail={[["The Global team", "/global"], ["Media"]]} />
-          <h1>Media</h1>
-          <p className="lead">
-            Stories and guides.
-          </p>
-          {done ? <div className="flag ok">Saved.</div> : null}
-        </section>
+      <section className="sec">
+        <Crumbs trail={[["The Global team", "/global"], ["Media"]]} />
+        <h1>Media</h1>
+        <p className="lead">Stories and guides.</p>
+        <p>
+          <Link className="btn btn-primary" href="/global/media?edit=new">
+            <Ic name="plus" />
+            New piece
+          </Link>
+        </p>
+      </section>
+      {done ? <div className="flag ok" style={{ marginBottom: 16 }}>Saved.</div> : null}
 
-        <section className="sec">
-          <div className="gside">
-            <div className="stack">
-              <ArticleForm villages={villages ?? []} article={editing} />
-              {editing ? (
-                <p>
-                  <Link className="btn btn-ghost" href="/global/media">
-                    Start a new piece instead
-                  </Link>
-                </p>
-              ) : null}
-            </div>
+      <nav className="tabs set-tabs" style={{ marginBottom: 20 }}>
+        <Link href="/global/media" aria-current={show === "suggested" ? undefined : "page"}>
+          Everything written
+        </Link>
+        <Link href="/global/media?show=suggested" aria-current={show === "suggested" ? "page" : undefined}>
+          Suggested by members
+          {waiting ? <span className="count" style={{ marginLeft: 6 }}>{waiting}</span> : null}
+        </Link>
+      </nav>
 
-            <div className="stack">
-              <div className="panel">
-                <h3>Everything written</h3>
-                {(articles ?? []).length === 0 ? (
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    Nothing yet.
-                  </p>
-                ) : (
-                  <div className="divide" style={{ marginTop: 12 }}>
-                    {(articles ?? []).map((article) => (
-                      <Link
-                        className="li linkrow"
-                        href={`/global/media?edit=${article.id}`}
-                        key={article.id}
-                      >
-                        <div>
-                          <b>{article.title}</b>
-                          <div className="muted small">
-                            {article.kind}. {timeAgo(article.updated_at)}
-                          </div>
-                        </div>
-                        <div className="rowmeta">
-                          <span
-                            className={`chip ${article.status === "published" ? "chip-mint" : ""}`}
-                          >
-                            {say(publishLabel, article.status)}
-                          </span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
+      {show === "suggested" ? (
+        (suggestions ?? []).length === 0 ? (
+          <Empty line="Nothing suggested yet." />
+        ) : (
+          <div className="stack">
+            {(suggestions ?? []).map((suggestion) => (
+              <div className="panel" key={suggestion.id}>
+                <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                  <b>
+                    {suggesters?.find((x) => x.id === suggestion.profile_id)?.full_name ?? "A member"}
+                    <span className="muted" style={{ fontWeight: 400 }}>, about {suggestion.about}</span>
+                  </b>
+                  <span className={`ed-status ${suggestion.status === "new" ? "re-wait" : "off"}`}>
+                    {suggestion.status === "new" ? "New" : suggestion.status}
+                    {" · "}
+                    {timeAgo(suggestion.created_at)}
+                  </span>
+                </div>
+                <p style={{ whiteSpace: "pre-wrap", margin: "10px 0 12px" }}>{suggestion.body}</p>
+                <SuggestionDecision id={suggestion.id} />
               </div>
-
-              <div className="panel">
-                <h3>Stories members have suggested</h3>
-                {(suggestions ?? []).length === 0 ? (
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    Nothing suggested yet.
-                  </p>
-                ) : (
-                  <div className="stack" style={{ marginTop: 12 }}>
-                    {(suggestions ?? []).map((suggestion) => (
-                      <div className="panel panel-wash" key={suggestion.id}>
-                        <p className="muted small">
-                          {suggesters?.find((s) => s.id === suggestion.profile_id)
-                            ?.full_name ?? "A member"}
-                          , about {suggestion.about}. {timeAgo(suggestion.created_at)}.{" "}
-                          <span className="chip">{suggestion.status}</span>
-                        </p>
-                        <p style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>
-                          {suggestion.body}
-                        </p>
-                        <SuggestionDecision id={suggestion.id} />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+            ))}
           </div>
-        </section>
+        )
+      ) : (articles ?? []).length === 0 ? (
+        <Empty line="Nothing written yet." />
+      ) : (
+        <div className="ed-list">
+          {(articles ?? []).map((article) => (
+            <Link className="ed ed-link" href={`/global/media?edit=${article.id}`} key={article.id}>
+              <span className="ed-sum">
+                {article.cover_url ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img className="tile-mark" src={article.cover_url} alt="" />
+                ) : (
+                  <KindMark icon={article.kind === "guide" ? "book" : "user"} tone={article.kind === "guide" ? "blue" : "mint"} />
+                )}
+                <span className="ed-t">
+                  <b>{article.title}</b>
+                  <small>
+                    {article.kind === "guide" ? "Guide" : "Member story"}
+                    {article.standfirst ? ` · ${article.standfirst}` : ""}
+                  </small>
+                </span>
+                <span className={`ed-status ${article.status === "published" ? "on" : "off"}`}>
+                  {say(publishLabel, article.status)}
+                </span>
+                <span className="ed-edit">
+                  Edit
+                  <Ic name="arrowr" />
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
     </main>
   );
 }
