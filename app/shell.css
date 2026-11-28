@@ -486,3 +486,5 @@
 .mapp.ws .cc-edit[open] > summary .ic:last-child{transform:rotate(180deg)}
 .mapp.ws .cc-edit .ed-body{padding:4px 16px 20px;border-top:1px solid var(--s-line)}
 .mapp.ws .cc-edit .ed-body > form.panel{padding-top:16px}
+/* Any list of rows that is not already inside a surface gets one */
+.mapp.ws .divide:not(.panel .divide,.m-card .divide,.ed-list .divide,.tile .divide,.cc .divide,.ws-menu .divide,.sec > .divide,.sec > .stack > .divide){background:#FFFFFF;border:1px solid var(--s-line);border-radius:12px;padding:0 18px}
