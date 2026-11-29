@@ -234,8 +234,17 @@ export default async function WatchPage({
 
   // The newest piece leads, larger; the rest follow as cards. A show with
   // nothing published in it yet has nothing to open, so it waits.
-  const lead = (items ?? [])[0] ?? null;
-  const rest = (items ?? []).slice(1);
+  // A cover shared by several pieces is a placeholder rather than a
+  // picture of any of them, and a page of the same photograph reads as one
+  // thing repeated, so those pieces get the drawn cover of their kind.
+  const used = new Map<string, number>();
+  for (const m of items ?? []) if (m.cover_url) used.set(m.cover_url, (used.get(m.cover_url) ?? 0) + 1);
+  const own = (items ?? []).map((m) => ({
+    ...m,
+    cover_url: m.cover_url && (used.get(m.cover_url) ?? 0) > 1 ? null : m.cover_url,
+  }));
+  const lead = own[0] ?? null;
+  const rest = own.slice(1);
   const liveShows = (shows ?? []).filter((x) => episodesIn(x.slug) > 0);
 
   return (
