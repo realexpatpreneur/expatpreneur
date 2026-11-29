@@ -614,3 +614,25 @@ label:has(> .rx){display:block;width:100%}
 .sig-preview-line{position:absolute;left:24px;right:24px;bottom:18px;height:1px;background:#0F1419;opacity:.25}
 .sig-do{display:flex;flex-wrap:wrap;gap:8px}
 .sig-do .btn{margin:0 !important}
+
+/* ===== Add to calendar (components/calendar-menu.tsx) ===== */
+.calmenu{position:relative;display:block;width:100%}
+.calmenu > summary{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px;border:1px solid #D5DAE0;border-radius:11px;background:#fff;font-size:14px;font-weight:600;color:#0F1419;list-style:none;cursor:pointer;user-select:none;transition:border-color .15s,background .15s}
+.calmenu > summary::-webkit-details-marker{display:none}
+.calmenu > summary:hover{border-color:#9AA5B1;background:#FAFBFC}
+.calmenu > summary .ic{width:16px;height:16px}
+.calmenu .calmenu-chev{margin-left:2px;transition:transform .15s;color:#8B929C}
+.calmenu[open] > summary{border-color:#0F1419}
+.calmenu[open] .calmenu-chev{transform:rotate(180deg)}
+.calmenu-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;display:grid;padding:6px;border:1px solid #E3E6EA;border-radius:14px;background:#fff;box-shadow:0 18px 40px -16px rgba(15,20,25,.28),0 2px 6px rgba(15,20,25,.06)}
+.calmenu-list a{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:9px;font-size:14px;font-weight:500;color:#0F1419;text-decoration:none}
+.calmenu-list a:hover{background:#F2F4F6}
+.calmenu-mark{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:7px;font-size:12px;font-weight:800;color:#fff;background:#8B929C}
+.calmenu-mark.m-google{background:#4285F4}
+.calmenu-mark.m-apple{background:#111}
+.calmenu-mark.m-outlookcom{background:#0078D4}
+.calmenu-mark.m-office{background:#D83B01}
+.calmenu-mark.m-yahoo{background:#6001D2}
+.calmenu-mark.m-other{background:#5E6670}
+.d-page .d-calmenu{margin-top:14px}
+.d-page .d-calmenu > summary{height:48px;border:1.5px solid var(--d-edge);border-radius:12px;font-size:15px}

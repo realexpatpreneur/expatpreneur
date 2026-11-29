@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { icsFile } from "@/lib/calendar";
+import { url } from "@/lib/email";
 
-const stamp = (iso: string) =>
-  new Date(iso).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-
-const escape = (text: string) =>
-  text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-
-// The calendar file a member downloads after registering.
+// The calendar file a member downloads. It carries the address or the
+// link only when event_details gives them to this member.
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> }
@@ -17,36 +14,30 @@ export async function GET(
 
   const { data: event } = await supabase
     .from("events")
-    .select("title, description, starts_at, ends_at, venue, is_online, slug")
+    .select("id, title, description, starts_at, ends_at, venue, is_online, slug")
     .eq("slug", slug)
     .maybeSingle();
 
   if (!event) return new NextResponse("Not found", { status: 404 });
 
-  const end =
-    event.ends_at ??
-    new Date(new Date(event.starts_at).getTime() + 2 * 3600 * 1000).toISOString();
+  const { data: details } = await supabase
+    .from("event_details")
+    .select("online_url, address")
+    .eq("id", event.id)
+    .maybeSingle();
 
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//ExpatPreneurs Global//EN",
-    "BEGIN:VEVENT",
-    `UID:${event.slug}@expatpreneurs`,
-    `DTSTAMP:${stamp(new Date().toISOString())}`,
-    `DTSTART:${stamp(event.starts_at)}`,
-    `DTEND:${stamp(end)}`,
-    `SUMMARY:${escape(event.title)}`,
-    `DESCRIPTION:${escape(event.description ?? "")}`,
-    `LOCATION:${escape(event.is_online ? "Online" : event.venue ?? "")}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ];
+  const location = event.is_online
+    ? details?.online_url ?? "Online"
+    : [event.venue, details?.address].filter(Boolean).join(", ");
 
-  return new NextResponse(lines.join("\r\n"), {
-    headers: {
-      "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${event.slug}.ics"`,
-    },
-  });
+  return new NextResponse(
+    icsFile({ ...event, location, url: url(`/events/${event.slug}`), uid: event.slug }),
+    {
+      headers: {
+        "Content-Type": "text/calendar; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${event.slug}.ics"`,
+        "Cache-Control": "private, no-store",
+      },
+    }
+  );
 }

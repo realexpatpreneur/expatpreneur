@@ -3,6 +3,8 @@ import { requestTime } from "@/lib/now";
 import Link from "next/link";
 import { Ic } from "@/components/icon";
 import { Av } from "@/components/bits";
+import { CalendarMenu } from "@/components/calendar-menu";
+import { url } from "@/lib/email";
 import { Crumbs } from "@/components/crumbs";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -381,11 +383,19 @@ export default async function EventPage({
                       </p>
                     ) : null}
                     {mine?.status !== "waitlist" ? (
-                      <p>
-                        <a className="btn btn-ghost" href={`/events/${event.slug}/calendar`}>
-                          Add to calendar
-                        </a>
-                      </p>
+                      <CalendarMenu
+                        event={{
+                          title: event.title,
+                          description: event.description,
+                          starts_at: event.starts_at,
+                          ends_at: event.ends_at,
+                          location: event.is_online
+                            ? details?.online_url ?? "Online"
+                            : [event.venue, details?.address].filter(Boolean).join(", "),
+                          url: url(`/events/${event.slug}`),
+                        }}
+                        ics={`/events/${event.slug}/calendar`}
+                      />
                     ) : null}
                     <CancelForm
                       eventId={event.id}

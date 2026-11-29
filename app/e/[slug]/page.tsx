@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { whenText, priceText, EVENT_COLUMNS, type EventRow } from "@/lib/events";
 import { PublicPage } from "@/components/public-page";
 import { GuestRegisterForm } from "@/app/events/forms";
+import { CalendarMenu } from "@/components/calendar-menu";
+import { url } from "@/lib/email";
 
 // The public face of an event. Anyone can open this, whether they have an
 // account or not, as long as the host made the event public.
@@ -183,6 +185,18 @@ export default async function PublicEventPage({
                     </div>
                   </>
                 )}
+                <CalendarMenu
+                  className="d-calmenu"
+                  event={{
+                    title: event.title,
+                    description: event.description,
+                    starts_at: event.starts_at,
+                    ends_at: event.ends_at,
+                    location: event.is_online ? "Online" : event.venue,
+                    url: url(`/e/${event.slug}`),
+                  }}
+                  ics={`/e/${event.slug}/calendar`}
+                />
               </div>
             </div>
 
