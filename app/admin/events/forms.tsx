@@ -79,316 +79,313 @@ export function EventForm({
         : `village:${event.audience_id}`
     : audiences[0]?.value;
 
+  const [repeat, setRepeat] = useState("none");
+
   return (
-    <form action={action}>
+    <form action={action} className="evform">
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       {event ? <input type="hidden" name="id" value={event.id} /> : null}
 
-      <div className="panel" style={{ maxWidth: 820 }}>
-        <h3>The event</h3>
-        <label className="field" style={{ marginTop: 12 }}>
-          <span>Title</span>
-          <input name="title" required defaultValue={event?.title ?? ""} />
-        </label>
-        <div className="g2">
+      <section className="evf-sec">
+        <h3 className="evf-title">The event</h3>
+        <div className="evf-body">
           <label className="field">
-            <span>Date</span>
-            <input name="date" type="date" required defaultValue={dateValue} />
+            <span>Title</span>
+            <input name="title" required defaultValue={event?.title ?? ""} />
           </label>
-          <label className="field">
-            <span>Start time</span>
-            <input name="time" type="time" required defaultValue={timeValue} />
-          </label>
-        </div>
-        <div className="g2">
-          <label className="field">
-            <span>End time</span>
-            <input name="end_time" type="time" defaultValue={endValue} />
-          </label>
-          <Combo
-            name="timezone"
-            label="Time zone"
-            options={TIMEZONES}
-            value={zone}
-          />
-        </div>
-        {!event ? (
-          <div className="g2">
+          <div className="evf-row three">
             <label className="field">
-              <span>Repeats</span>
-              <select name="repeat" defaultValue="none">
-                <option value="none">Does not repeat</option>
-                <option value="weekly">Every week</option>
-                <option value="fortnightly">Every two weeks</option>
-                <option value="monthly">Every month, same date</option>
-              </select>
-              <span className="hint">Each date gets its own page and guest list, and can be changed or called off on its own.</span>
+              <span>Date</span>
+              <input name="date" type="date" required defaultValue={dateValue} />
             </label>
             <label className="field">
-              <span>Number of dates</span>
-              <input name="repeat_times" type="number" min={2} max={12} defaultValue={4} />
-              <span className="hint">Including the first. Up to 12.</span>
+              <span>Start time</span>
+              <input name="time" type="time" required defaultValue={timeValue} />
+            </label>
+            <label className="field">
+              <span>End time</span>
+              <input name="end_time" type="time" defaultValue={endValue} />
             </label>
           </div>
-        ) : null}
-        <AttendFields
-          initial={event ? (event.is_online ? (event.venue && event.venue.toLowerCase() !== "online" ? "hybrid" : "online") : "in_person") : "in_person"}
-          venue={event?.venue && event.venue.toLowerCase() !== "online" ? event.venue : ""}
-          address={event?.address ?? ""}
-          link={event?.online_url ?? ""}
-          releaseHours={event?.release_hours ?? 48}
-        />
-        <Uploader
-          name="cover_url"
-          folder="events"
-          label="Cover image"
-          hint="Wide works best. A photograph of the last one beats a graphic."
-          current={event?.cover_url}
-        />
-        <label className="field">
-          <span>Description</span>
-          <textarea name="description" rows={4} defaultValue={event?.description ?? ""} />
-        </label>
-      </div>
-
-      <div className="panel" style={{ maxWidth: 820, marginTop: 16 }}>
-        <h3>Who can see it and register</h3>
-        <label className="check" style={{ marginTop: 12 }}>
-          <input
-            type="radio"
-            name="visibility"
-            value="public"
-            defaultChecked={event?.visibility === "public"}
+          <div className="evf-row">
+            <Combo name="timezone" label="Time zone" options={TIMEZONES} value={zone} />
+            {!event ? (
+              <label className="field">
+                <span>Repeats</span>
+                <select name="repeat" value={repeat} onChange={(e) => setRepeat(e.target.value)}>
+                  <option value="none">Does not repeat</option>
+                  <option value="weekly">Every week</option>
+                  <option value="fortnightly">Every two weeks</option>
+                  <option value="monthly">Every month, same date</option>
+                </select>
+              </label>
+            ) : null}
+          </div>
+          {!event && repeat !== "none" ? (
+            <div className="evf-row">
+              <label className="field">
+                <span>Number of dates</span>
+                <input name="repeat_times" type="number" min={2} max={12} defaultValue={4} />
+                <span className="hint">Including the first. Up to 12.</span>
+              </label>
+              <p className="evf-aside">
+                Each date gets its own page and guest list, and can be changed or called off on its own.
+              </p>
+            </div>
+          ) : null}
+          <AttendFields
+            initial={event ? (event.is_online ? (event.venue && event.venue.toLowerCase() !== "online" ? "hybrid" : "online") : "in_person") : "in_person"}
+            venue={event?.venue && event.venue.toLowerCase() !== "online" ? event.venue : ""}
+            address={event?.address ?? ""}
+            link={event?.online_url ?? ""}
+            releaseHours={event?.release_hours ?? 48}
           />
-          <span>
-            <b>Public</b>
-            <small>
-              Anyone, on or off the platform, can open the page and register.
-            </small>
-          </span>
-        </label>
-        <label className="check">
-          <input
-            type="radio"
-            name="visibility"
-            value="private"
-            defaultChecked={event ? event.visibility !== "public" : true}
+          <Uploader
+            name="cover_url"
+            folder="events"
+            label="Cover image"
+            hint="Wide works best. A photograph of the last one beats a graphic."
+            current={event?.cover_url}
           />
-          <span>
-            <b>Private</b>
-            <small>Only members can see it. Choose which members below.</small>
-          </span>
-        </label>
+          <label className="field">
+            <span>Description</span>
+            <textarea name="description" rows={5} defaultValue={event?.description ?? ""} />
+          </label>
+        </div>
+      </section>
 
-        <div className="g2">
-          {villages.length ? (
+      <section className="evf-sec">
+        <h3 className="evf-title">Who can see it and register</h3>
+        <div className="evf-body">
+          <div className="evf-opts">
+            <Choice
+              name="visibility"
+              value="public"
+              label="Public"
+              note="Anyone, on or off the platform, can open the page and register."
+              defaultChecked={event?.visibility === "public"}
+            />
+            <Choice
+              name="visibility"
+              value="private"
+              label="Private"
+              note="Only members can see it. Choose which members below."
+              defaultChecked={event ? event.visibility !== "public" : true}
+            />
+          </div>
+          <div className="evf-row">
+            {villages.length ? (
+              <label className="field">
+                <span>Hosted in</span>
+                <select name="village_id" defaultValue={event?.village_id ?? homeVillageId ?? villages[0].id}>
+                  {villages.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name} Village
+                    </option>
+                  ))}
+                </select>
+                <span className="hint">The Village it belongs to and is listed under, whoever it is open to.</span>
+              </label>
+            ) : null}
             <label className="field">
-              <span>Hosted in</span>
-              <select name="village_id" defaultValue={event?.village_id ?? homeVillageId ?? villages[0].id}>
-                {villages.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} Village
+              <span>Which members</span>
+              <select name="audience" defaultValue={currentAudience}>
+                {audiences.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </select>
-              <span className="hint">The Village it belongs to and is listed under, whoever it is open to.</span>
             </label>
-          ) : null}
-          <label className="field">
-            <span>Which members</span>
-            <select name="audience" defaultValue={currentAudience}>
-              {audiences.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span>Membership</span>
-            <select name="tier" defaultValue={event?.tier ?? "all"}>
-              <option value="all">All members</option>
-              <option value="paid">Village Members only</option>
-            </select>
-            <span className="hint">
-              Members from other Villages already need Village Membership to attend.
-            </span>
-          </label>
+          </div>
+          <div className="evf-row">
+            <label className="field">
+              <span>Membership</span>
+              <select name="tier" defaultValue={event?.tier ?? "all"}>
+                <option value="all">All members</option>
+                <option value="paid">Village Members only</option>
+              </select>
+              <span className="hint">
+                Members from other Villages already need Village Membership to attend.
+              </span>
+            </label>
+          </div>
+          <div className="evf-list">
+            <Toggle
+              name="requires_approval"
+              label="Approve each registration"
+              note="Registrations wait on your list until you accept them."
+              defaultChecked={event?.requires_approval ?? false}
+            />
+            <Toggle
+              name="show_guest_list"
+              label="Show the guest list to people who register"
+              note="Seeing who is coming is half the reason people come."
+              defaultChecked={event?.show_guest_list ?? true}
+            />
+          </div>
         </div>
+      </section>
 
-        <label className="check">
-          <input
-            type="checkbox"
-            name="requires_approval"
-            defaultChecked={event?.requires_approval ?? false}
-          />
-          <span>
-            <b>Approve each registration</b>
-            <small>Registrations wait on your list until you accept them.</small>
-          </span>
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            name="show_guest_list"
-            defaultChecked={event?.show_guest_list ?? true}
-          />
-          <span>
-            <b>Show the guest list to people who register</b>
-            <small>Seeing who is coming is half the reason people come.</small>
-          </span>
-        </label>
-      </div>
-
-      <div className="panel" style={{ maxWidth: 820, marginTop: 16 }}>
-        <h3>Places and tickets</h3>
-        <div className="g2">
+      <section className="evf-sec">
+        <h3 className="evf-title">Places and tickets</h3>
+        <div className="evf-body">
+          <div className="evf-row">
+            <label className="field">
+              <span>Capacity</span>
+              <input name="capacity" type="number" min={1} required defaultValue={event?.capacity ?? 30} />
+            </label>
+            <label className="field">
+              <span>Places for visiting members</span>
+              <input name="visitor_places" type="number" min={0} defaultValue={event?.visitor_places ?? 0} />
+            </label>
+          </div>
+          <div className="evf-row three">
+            <label className="field">
+              <span>Ticket price</span>
+              <input
+                name="price"
+                type="number"
+                min={0}
+                step="0.01"
+                defaultValue={event ? event.price_cents / 100 : 0}
+              />
+            </label>
+            <label className="field">
+              <span>Village Member price</span>
+              <input
+                name="member_price"
+                type="number"
+                min={0}
+                step="0.01"
+                defaultValue={event?.member_price_cents == null ? "" : event.member_price_cents / 100}
+              />
+            </label>
+            <label className="field">
+              <span>Currency</span>
+              <select name="currency" defaultValue={event?.currency ?? "AED"}>
+                <option value="AED">AED</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+              </select>
+            </label>
+          </div>
+          <p className="evf-aside">
+            Zero is free. A small ticket makes people turn up. Leave the Village Member price
+            empty and members pay the same as everybody else; zero makes it free for them.
+          </p>
           <label className="field">
-            <span>Capacity</span>
-            <input
-              name="capacity"
-              type="number"
-              min={1}
-              required
-              defaultValue={event?.capacity ?? 30}
-            />
-          </label>
-          <label className="field">
-            <span>Places for visiting members</span>
-            <input
-              name="visitor_places"
-              type="number"
-              min={0}
-              defaultValue={event?.visitor_places ?? 0}
-            />
-          </label>
-        </div>
-        <div className="g2">
-          <label className="field">
-            <span>Ticket price</span>
-            <input
-              name="price"
-              type="number"
-              min={0}
-              step="0.01"
-              defaultValue={event ? event.price_cents / 100 : 0}
-            />
-            <span className="hint">Zero is free. A small ticket makes people turn up.</span>
-          </label>
-          <label className="field">
-            <span>Village Member price</span>
-            <input
-              name="member_price"
-              type="number"
-              min={0}
-              step="0.01"
-              defaultValue={
-                event?.member_price_cents == null
-                  ? ""
-                  : event.member_price_cents / 100
-              }
-            />
-            <span className="hint">
-              Leave empty and members pay the same as everybody else. Zero
-              makes it free for them.
-            </span>
-          </label>
-          <label className="field">
-            <span>Currency</span>
-            <select name="currency" defaultValue={event?.currency ?? "AED"}>
-              <option value="AED">AED</option>
-              <option value="EUR">EUR</option>
-              <option value="USD">USD</option>
+            <span>Refunds</span>
+            <select name="refund_policy" defaultValue={event?.refund_policy ?? "48h"}>
+              <option value="48h">Up to 48 hours before</option>
+              <option value="none">No refunds</option>
+              <option value="case">Case by case</option>
             </select>
           </label>
         </div>
-        <label className="field">
-          <span>Refunds</span>
-          <select name="refund_policy" defaultValue={event?.refund_policy ?? "48h"}>
-            <option value="48h">Up to 48 hours before</option>
-            <option value="none">No refunds</option>
-            <option value="case">Case by case</option>
-          </select>
-        </label>
-      </div>
+      </section>
 
-      <div className="panel" style={{ maxWidth: 820, marginTop: 16 }}>
-        <h3>Reminders</h3>
-        <p className="muted small">
-          Sent by email and in the platform to everyone registered.
-        </p>
-        <label className="check">
-          <input type="checkbox" name="remind_week" defaultChecked={event?.reminders?.week} />
-          <span>
-            <b>One week before</b>
-          </span>
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            name="remind_day"
-            defaultChecked={event?.reminders?.day ?? true}
-          />
-          <span>
-            <b>The day before</b>
-          </span>
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            name="remind_hour"
-            defaultChecked={event?.reminders?.hour ?? true}
-          />
-          <span>
-            <b>One hour before</b>
-          </span>
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
+      <section className="evf-sec">
+        <h3 className="evf-title">Reminders</h3>
+        <p className="evf-sub">Sent by email and in the platform to everyone registered.</p>
+        <div className="evf-list">
+          <Toggle name="remind_week" label="One week before" defaultChecked={event?.reminders?.week ?? false} />
+          <Toggle name="remind_day" label="The day before" defaultChecked={event?.reminders?.day ?? true} />
+          <Toggle name="remind_hour" label="One hour before" defaultChecked={event?.reminders?.hour ?? true} />
+          <Toggle
             name="remind_changes"
+            label="When the time, place or host changes"
             defaultChecked={event?.reminders?.changes ?? true}
           />
-          <span>
-            <b>When the time, place or host changes</b>
-          </span>
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
+          <Toggle
             name="remind_thanks"
+            label="A thank you the day after, with the next event"
             defaultChecked={event?.reminders?.thanks ?? true}
           />
-          <span>
-            <b>A thank you the day after, with the next event</b>
-          </span>
-        </label>
-      </div>
+        </div>
+      </section>
 
       {event ? (
-        <div className="panel" style={{ maxWidth: 820, marginTop: 16 }}>
-          <h3>Is it still on?</h3>
-          <label className="field" style={{ marginTop: 12 }}>
-            <span>Status</span>
-            <select name="status" defaultValue={event.status ?? "published"}>
-              <option value="published">On, and members can see it</option>
-              <option value="draft">A draft, nobody sees it</option>
-              <option value="cancelled">Called off</option>
-            </select>
-            <span className="hint">
-              Calling it off tells everybody who was coming, on the platform
-              and by email. Moving the time or the place tells them too.
-            </span>
-          </label>
-        </div>
+        <section className="evf-sec">
+          <h3 className="evf-title">Is it still on?</h3>
+          <div className="evf-body">
+            <label className="field">
+              <span>Status</span>
+              <select name="status" defaultValue={event.status ?? "published"}>
+                <option value="published">On, and members can see it</option>
+                <option value="draft">A draft, nobody sees it</option>
+                <option value="cancelled">Called off</option>
+              </select>
+              <span className="hint">
+                Calling it off tells everybody who was coming, on the platform
+                and by email. Moving the time or the place tells them too.
+              </span>
+            </label>
+          </div>
+        </section>
       ) : null}
 
-      <p style={{ marginTop: 16 }}>
+      <div className="evf-foot">
         <button className="btn btn-primary" type="submit" disabled={pending}>
           {pending ? "Saving" : event ? "Save changes" : "Publish event"}
         </button>
-      </p>
+      </div>
     </form>
+  );
+}
+
+// A choice shown as a card, with its own dot for the selected one.
+function Choice({
+  name,
+  value,
+  label,
+  note,
+  defaultChecked,
+  checked,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  label: string;
+  note?: string;
+  defaultChecked?: boolean;
+  checked?: boolean;
+  onChange?: () => void;
+}) {
+  return (
+    <label className="evf-opt">
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        {...(checked === undefined ? { defaultChecked } : { checked, onChange })}
+      />
+      <b>{label}</b>
+      {note ? <small>{note}</small> : null}
+    </label>
+  );
+}
+
+// A yes or no setting, as a switch on a row of a list.
+function Toggle({
+  name,
+  label,
+  note,
+  defaultChecked,
+}: {
+  name: string;
+  label: string;
+  note?: string;
+  defaultChecked?: boolean;
+}) {
+  return (
+    <label className="evf-toggle">
+      <span>
+        <b>{label}</b>
+        {note ? <small>{note}</small> : null}
+      </span>
+      <input type="checkbox" role="switch" name={name} defaultChecked={defaultChecked} />
+    </label>
   );
 }
 
@@ -471,9 +468,9 @@ function AttendFields({
 
   return (
     <>
-      <fieldset className="field attend-pick">
-        <legend>How people attend</legend>
-        <div className="attend-opts">
+      <div>
+        <span className="evf-label">How people attend</span>
+        <div className="evf-opts three" role="radiogroup" aria-label="How people attend">
           {(
             [
               ["in_person", "In person", "At a venue"],
@@ -481,20 +478,18 @@ function AttendFields({
               ["hybrid", "Both", "In the room and on a link"],
             ] as const
           ).map(([value, label, sub]) => (
-            <label key={value} className={`attend-opt${attend === value ? " on" : ""}`}>
-              <input
-                type="radio"
-                name="attend"
-                value={value}
-                checked={attend === value}
-                onChange={() => setAttend(value)}
-              />
-              <b>{label}</b>
-              <small>{sub}</small>
-            </label>
+            <Choice
+              key={value}
+              name="attend"
+              value={value}
+              label={label}
+              note={sub}
+              checked={attend === value}
+              onChange={() => setAttend(value)}
+            />
           ))}
         </div>
-      </fieldset>
+      </div>
 
       {room ? (
         <label className="field">
@@ -527,7 +522,7 @@ function AttendFields({
         </label>
       ) : null}
 
-      <div className="g2">
+      <div className="evf-row">
         {room ? (
           <label className="field">
             <span>Full address</span>

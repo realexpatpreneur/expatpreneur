@@ -216,14 +216,58 @@
 .app .stackform + .row{ margin-top:22px; }
 /* ==== EP RHYTHM FORMS END ==== */
 
-/* How people attend: three choices side by side (app/admin/events/forms.tsx). */
-.attend-pick{border:0;padding:0;margin:0 0 4px}
-.attend-pick legend{margin-bottom:8px;font-size:13px;font-weight:600}
-.attend-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.attend-opt{position:relative;display:grid;gap:2px;padding:12px 14px;border:1.5px solid #D5DAE0;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.attend-opt input{position:absolute;opacity:0;pointer-events:none}
-.attend-opt b{font-size:14px;font-weight:600;color:#0F1419}
-.attend-opt small{font-size:12px;line-height:1.35;color:#5E6670}
-.attend-opt:hover{border-color:#9AA5B1}
-.attend-opt.on{border-color:#0F1419;box-shadow:0 0 0 3px rgba(15,20,25,.07)}
-@media (max-width:640px){.attend-opts{grid-template-columns:minmax(0,1fr)}}
+/* The event form (app/admin/events/forms.tsx). One rhythm for every
+   section: the fields sit on a grid with even gaps, choices are cards with
+   a dot, and yes or no settings are switches on a single list instead of a
+   stack of outlined boxes. */
+.evform{max-width:820px;display:grid;gap:16px}
+.evform .field{margin:0 !important}
+.evf-sec{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;padding:22px 24px}
+.mapp.ws .evform .evf-title{margin:0 0 18px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:#0F1419}
+.mapp.ws .evform .evf-title:has(+ .evf-sub){margin-bottom:4px}
+.evf-sub{margin:0 0 16px;font-size:13px;line-height:1.5;color:#5E6670}
+.evf-body{display:grid;gap:20px}
+.evf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.evf-row.three{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+.evf-aside{margin:-8px 0 0;font-size:12.5px;line-height:1.5;color:#5E6670}
+.evf-row > .evf-aside{margin:27px 0 0}
+.evf-label{display:block;margin-bottom:8px;font-size:13px;font-weight:500;color:#0F1419}
+
+.evf-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.evf-opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mapp .evform .evf-opt{position:relative;display:block;margin:0;padding:13px 40px 13px 14px;border:1px solid #D4D8DE;border-radius:10px;background:#FFFFFF;font-weight:400;cursor:pointer;transition:border-color .15s,background-color .15s}
+.evf-opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.evf-opt b{display:block;font-size:14px;font-weight:600;line-height:1.3;color:#0F1419}
+.evf-opt small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:#5E6670}
+.evf-opt::after{content:"";position:absolute;top:14px;right:14px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.5px solid #C2C8CF;background:#FFFFFF;transition:border-color .15s,background-color .15s}
+.mapp .evform .evf-opt:hover{border-color:#9AA5B1}
+.mapp .evform .evf-opt:has(input:checked){border-color:#0F1419;background:#FAFAFB}
+.evf-opt:has(input:checked)::after{border-color:#0F1419;background:#0F1419;box-shadow:inset 0 0 0 3px #FFFFFF}
+.evf-opt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(15,20,25,.12)}
+
+.evf-list{border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;background:#FFFFFF}
+.evf-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:12px 14px;cursor:pointer}
+.evf-toggle + .evf-toggle{border-top:1px solid #EEF0F2}
+.evf-toggle:hover{background:#FAFAFB}
+.evf-toggle b{display:block;font-size:14px;font-weight:500;line-height:1.35;color:#0F1419}
+.evf-toggle small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:#5E6670}
+.mapp .evform .evf-toggle input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:34px;height:20px;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:#D4D8DE;box-shadow:none;cursor:pointer;transition:background-color .15s}
+.mapp .evform .evf-toggle input::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(15,20,25,.25);transition:transform .15s}
+.mapp .evform .evf-toggle input:checked{background:#0F1419}
+.mapp .evform .evf-toggle input:checked::before{transform:translateX(14px)}
+.mapp .evform .evf-toggle input:focus-visible{outline:2px solid #0F1419;outline-offset:2px}
+
+.mapp .evform .field input[type=file]{width:100%;min-height:0;padding:10px;border:1px dashed #C2C8CF;border-radius:10px;background:#FAFAFB;font-size:13px;color:#5E6670;cursor:pointer}
+.mapp .evform .field input[type=file]::file-selector-button{margin-right:12px;padding:7px 12px;border:1px solid #D4D8DE;border-radius:8px;background:#FFFFFF;font:inherit;font-weight:500;color:#0F1419;cursor:pointer}
+.mapp .evform .field input[type=file]:hover{border-color:#9AA5B1}
+
+.evf-foot{display:flex;align-items:center;gap:12px;padding-top:4px}
+.mapp .evform .evf-foot .btn{margin:0}
+
+@media (max-width:640px){
+  .evf-sec{padding:18px 16px}
+  .evf-row,.evf-opts,.evf-opts.three{grid-template-columns:minmax(0,1fr)}
+  .evf-row.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .evf-row.three > :first-child{grid-column:1 / -1}
+  .evf-row > .evf-aside{margin:-8px 0 0}
+}
