@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
@@ -84,9 +85,9 @@ export default async function LearnersPage({
 
         <section className="sec">
           {!chosen ? (
-            <p className="muted">You have not written a course yet.</p>
+            <Empty line="You have not written a course yet." />
           ) : (purchases ?? []).length === 0 ? (
-            <p className="muted">Nobody has bought this one yet.</p>
+            <Empty line="Nobody has bought this one yet." />
           ) : (
             <div className="divide">
               {(purchases ?? []).map((purchase) => {

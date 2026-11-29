@@ -1553,3 +1553,54 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws .m-chead ~ .m-vgrid .m-people{gap:10px;padding:0;border:0;background:none}
 .mapp.ws .m-chead ~ .m-vgrid .m-person{padding:12px 14px;border:1px solid var(--s-line);border-radius:12px;background:#FFFFFF}
 .mapp.ws .m-chead ~ .m-vgrid .m-person:hover{border-color:var(--s-line2)}
+
+/* A conversation (app/messages/[id]/page.tsx): one chat window, with the
+   reply docked under the messages instead of a separate form below. */
+.mapp.ws .m-chat{min-height:300px;margin-top:16px;padding:22px;border-radius:16px 16px 0 0;background:linear-gradient(#FFFFFF,#FAFBFC)}
+.mapp.ws .m-chat + .m-card{margin-top:0 !important;padding:14px 16px;border-top:0;border-radius:0 0 16px 16px;background:#FFFFFF}
+.mapp.ws .m-chat + .m-card form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.mapp.ws .m-chat + .m-card form > .flag{grid-column:1 / -1;margin:0}
+.mapp.ws .m-chat + .m-card .field{margin:0}
+.mapp.ws .m-chat + .m-card .field > span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.mapp.ws .m-chat + .m-card textarea{min-height:44px;resize:vertical;border-radius:12px}
+.mapp.ws .m-chat + .m-card .btn{height:44px;margin:0;padding:0 20px}
+.mapp.ws .m-chat > p:only-child{margin:auto !important;padding:40px 0;text-align:center;font-size:14px;color:var(--s-sub)}
+
+/* More: the places in the app, grouped, as tiles with icons (app/more/page.tsx). */
+.mapp.ws .mo-sec{margin-bottom:22px}
+.mapp.ws .mo-h{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--s-faint)}
+.mo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.mapp.ws .mo-tile{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--s-line);border-radius:12px;background:#FFFFFF;font-size:14.5px;font-weight:500;color:var(--s-ink);text-decoration:none;transition:border-color .15s}
+.mapp.ws .mo-tile:hover{border-color:var(--s-line2)}
+.mo-ic{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#F1F2F4;color:var(--s-ink)}
+.mo-ic .ic{width:17px;height:17px}
+.mapp.ws .mo-chev{width:15px;height:15px;margin-left:auto;color:var(--s-faint)}
+
+/* A show (app/watch/show/[slug]/page.tsx): its artwork, what it is, how to
+   follow it, then the episodes as a numbered list. */
+.sh-hero{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:center;margin-top:14px;padding:18px;border:1px solid var(--s-line);border-radius:18px;background:#FFFFFF}
+.sh-art{position:relative;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border-radius:14px;background:#F1F2F4}
+.sh-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sh-drawn{background:linear-gradient(140deg,#2C3E50,#4074AE);color:#FFFFFF}
+.sh-drawn .ic{width:42px;height:42px}
+.sh-text{display:grid;gap:10px;min-width:0}
+.mapp.ws .sh-text h1{margin:0;font-size:clamp(26px,2.8vw,34px);line-height:1.12;letter-spacing:-.03em}
+.sh-about{margin:0;max-width:60ch;font-size:15px;line-height:1.6;color:#3B4650}
+.sh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.mapp.ws .sh-actions .btn{margin:0;gap:8px}
+.sh-actions .ic{width:14px;height:14px}
+.mapp.ws .sh-h{margin:0 0 12px;font-size:15px;font-weight:600}
+.sh-list{border:1px solid var(--s-line);border-radius:16px;background:#FFFFFF;overflow:hidden}
+.mapp.ws .sh-ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;color:inherit;text-decoration:none;transition:background-color .12s}
+.mapp.ws .sh-ep + .sh-ep{border-top:1px solid #EEF0F2}
+.mapp.ws .sh-ep:hover{background:#FAFBFC}
+.sh-num{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#C2C8CF;font-variant-numeric:tabular-nums;text-align:center}
+.sh-ep-text{display:grid;gap:2px;min-width:0}
+.sh-ep-text b{font-size:15px;font-weight:600;color:var(--s-ink)}
+.sh-ep-text small{overflow:hidden;font-size:13px;color:var(--s-sub);white-space:nowrap;text-overflow:ellipsis}
+.sh-meta{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--s-sub);font-variant-numeric:tabular-nums}
+.sh-meta i{font-style:normal;padding:2px 8px;border-radius:999px;background:#FBF1E4;color:#8A5520}
+.sh-play{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F1F2F4;color:var(--s-ink);transition:background-color .15s,color .15s}
+.sh-play .ic{width:14px;height:14px}
+.mapp.ws .sh-ep:hover .sh-play{background:var(--s-ink);color:#FFFFFF}
+@media (max-width:640px){.sh-hero{grid-template-columns:96px minmax(0,1fr);gap:16px}.mapp.ws .sh-ep{grid-template-columns:28px minmax(0,1fr)}.sh-meta{grid-column:2}}

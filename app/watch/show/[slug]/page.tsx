@@ -1,4 +1,6 @@
 import { DualPage } from "@/components/dual-page";
+import { Empty } from "@/components/empty";
+import { Ic } from "@/components/icon";
 import { PublicPage } from "@/components/public-page";
 import { Arrow, PlayIcon } from "@/components/design/parts";
 import Link from "next/link";
@@ -151,102 +153,74 @@ export default async function ShowPage({
 
   return (
     <DualPage member={Boolean(member)} nav="/watch/show" active="/watch/show">
-        <section className="sec">
-          <Crumbs trail={[["Watch and Listen", "/watch"]]} />
-          <p>
-            <span className="chip chip-blue">Podcast</span>
-          </p>
-          <h1>{show.name}</h1>
-          <p className="lead">{show.about}</p>
-
-          <p>
-            {latest ? (
-              <Link className="btn btn-primary" href={`/watch/${latest.slug}`}>
-                Play the latest
-              </Link>
-            ) : null}{" "}
-            {follow.map(([name, href]) => (
-              <a
-                className="btn btn-ghost"
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                key={name}
-              >
-                {name}
-              </a>
-            ))}
-          </p>
-        </section>
-
-        <section className="sec">
-          <div className="gside">
-            <div className="panel">
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <h3>Episodes</h3>
-                <span className="muted small">
-                  {(episodes ?? []).length}{" "}
-                  {(episodes ?? []).length === 1 ? "episode" : "episodes"}
-                </span>
-              </div>
-
-              {(episodes ?? []).length === 0 ? (
-                <p className="muted small" style={{ marginTop: 8 }}>
-                  Nothing published yet.
-                </p>
-              ) : (
-                <div className="divide" style={{ marginTop: 12 }}>
-                  {(episodes ?? []).map((episode) => (
-                    <Link
-                      className="li linkrow"
-                      href={`/watch/${episode.slug}`}
-                      key={episode.id}
-                    >
-                      <div>
-                        <b>
-                          {episode.episode_number
-                            ? `${episode.episode_number}. `
-                            : ""}
-                          {episode.title}
-                        </b>
-                        <div className="muted small">
-                          {episode.summary}
-                          {episode.duration ? ` ${episode.duration}` : ""}
-                        </div>
-                      </div>
-                      <div className="rowmeta">
-                        {episode.member_only ? (
-                          <span className="chip">Members only</span>
-                        ) : null}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="stack">
-              {show.cover_url ? (
-                <div className="shot">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={show.cover_url} alt="" />
-                </div>
+      <section className="sec">
+        <Crumbs trail={[["Watch and Listen", "/watch"]]} />
+        <div className="sh-hero">
+          <span className={`sh-art${show.cover_url ? "" : " sh-drawn"}`}>
+            {show.cover_url ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={show.cover_url} alt="" />
+            ) : (
+              <Ic name="mic" />
+            )}
+          </span>
+          <div className="sh-text">
+            <span className="wl-kind">
+              Podcast, {(episodes ?? []).length} {(episodes ?? []).length === 1 ? "episode" : "episodes"}
+            </span>
+            <h1>{show.name}</h1>
+            {show.about ? <p className="sh-about">{show.about}</p> : null}
+            <div className="sh-actions">
+              {latest ? (
+                <Link className="btn btn-primary" href={`/watch/${latest.slug}`}>
+                  <Ic name="play" />
+                  Play the latest
+                </Link>
               ) : null}
-
-              {member ? null : (
-                <div className="panel panel-wash">
-                  <h3>The people in these conversations are members</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    Membership is by invitation.
-                  </p>
-                  <Link className="btn btn-primary" href="/apply">
-                    Request an invitation
-                  </Link>
-                </div>
-              )}
+              {follow.map(([name, href]) => (
+                <a className="btn btn-ghost" href={href} target="_blank" rel="noreferrer" key={name}>
+                  {name}
+                </a>
+              ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
+
+      <section className="sec">
+        <h2 className="sh-h">Episodes</h2>
+        {(episodes ?? []).length === 0 ? (
+          <Empty line="Nothing published yet." />
+        ) : (
+          <div className="sh-list">
+            {(episodes ?? []).map((episode) => (
+              <Link className="sh-ep" href={`/watch/${episode.slug}`} key={episode.id}>
+                <span className="sh-num">{episode.episode_number ?? ""}</span>
+                <span className="sh-ep-text">
+                  <b>{episode.title}</b>
+                  {episode.summary ? <small>{episode.summary}</small> : null}
+                </span>
+                <span className="sh-meta">
+                  {episode.member_only ? <i>Members only</i> : null}
+                  {episode.duration ? <span>{episode.duration}</span> : null}
+                  <span className="sh-play">
+                    <Ic name="play" />
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+        {member ? null : (
+          <div className="st-aside st-aside-wash" style={{ marginTop: 20 }}>
+            <h3>The people in these conversations are members</h3>
+            <p>Membership is by invitation.</p>
+            <Link className="btn btn-primary" href="/apply">
+              Request an invitation
+            </Link>
+          </div>
+        )}
+      </section>
       </DualPage>
   );
 }

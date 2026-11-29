@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { Empty } from "@/components/empty";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
 import { ReportDecision } from "./forms";
@@ -51,7 +52,7 @@ export default async function AdminReportsPage() {
 
         <section className="sec">
           {open.length === 0 ? (
-            <p className="muted">Nothing open.</p>
+            <Empty line="Nothing open." />
           ) : (
             <div className="stack">
               {open.map((report) => (

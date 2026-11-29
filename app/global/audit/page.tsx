@@ -88,7 +88,7 @@ export default async function AuditPage({
                 href={`/global/audit?entity=${kind}`}
                 key={kind}
               >
-                {kind.replace("_", " ")}
+                {entityWord(kind)}
               </Link>
             ))}
           </div>
@@ -112,16 +112,11 @@ export default async function AuditPage({
                     <div className="muted small">
                       {new Date(entry.created_at).toLocaleString("en-GB")},{" "}
                       {timeAgo(entry.created_at)}
-                      {entry.meta && Object.keys(entry.meta).length
-                        ? `. ${Object.entries(entry.meta as Record<string, unknown>)
-                            .filter(([, v]) => v !== null && v !== "")
-                            .map(([k, v]) => `${k}: ${v}`)
-                            .join(", ")}`
-                        : ""}
+                      {metaLine(entry.meta as Record<string, unknown> | null)}
                     </div>
                   </div>
                   <div className="rowmeta">
-                    <span className="chip">{entry.entity}</span>
+                    <span className="chip">{entityWord(entry.entity)}</span>
                   </div>
                 </div>
               ))}
@@ -137,4 +132,39 @@ export default async function AuditPage({
         </section>
     </main>
   );
+}
+
+// What each kind of record is called, in the words the rest of the app uses.
+const ENTITY: Record<string, string> = {
+  profile: "Members",
+  event: "Events",
+  report: "Reports",
+  live_session: "Live rooms",
+  pod: "Pods",
+  course: "Courses",
+  article: "Articles",
+  applications: "Invitation requests",
+  application: "Invitation requests",
+  village: "Villages",
+  circle: "Circles",
+  business: "Businesses",
+  media_item: "Watch and Listen",
+};
+function entityWord(kind: string) {
+  return ENTITY[kind] ?? kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+// The details of an entry, without the database's ids and in plain words.
+function metaLine(meta: Record<string, unknown> | null) {
+  if (!meta) return "";
+  const looksLikeId = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{32,36}$/i.test(v);
+  const parts = Object.entries(meta)
+    .filter(([k, v]) => v !== null && v !== "" && !k.endsWith("_id") && !looksLikeId(v))
+    .map(([k, v]) => {
+      const key = k.replace(/_/g, " ");
+      const value =
+        v === true ? "yes" : v === false ? "no" : String(v).replace(/_/g, " ");
+      return `${key}: ${value}`;
+    });
+  return parts.length ? `. ${parts.join(", ")}` : "";
 }

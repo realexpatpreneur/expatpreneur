@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { Empty } from "@/components/empty";
 import { requireAdmin } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
 import { TransferButtons } from "./forms";
@@ -43,7 +44,7 @@ export default async function TransfersPage() {
 
         <section className="sec">
           {open.length === 0 ? (
-            <p className="muted">Nobody is moving at the moment.</p>
+            <Empty line="Nobody is moving at the moment." />
           ) : (
             <div className="stack">
               {open.map((transfer) => {
