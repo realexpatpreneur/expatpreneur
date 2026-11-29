@@ -372,7 +372,7 @@ export function HomeDesign({
                 ExpatPreneurs community, in Luanda, showed her why a local group
                 is not enough on its own.
               </p>
-              <Link className="d-ulink-light" href="/media/six-countries-one-lesson-local-belonging-needs-global-contin" style={{ alignSelf: "flex-start", marginTop: 28 }}>Read the story</Link>
+              <Link className="d-ulink-light" href="/media/six-countries-one-lesson-local-belonging-needs-global-continuity" style={{ alignSelf: "flex-start", marginTop: 28 }}>Read the story</Link>
             </div>
           </div>
         </div>

@@ -151,7 +151,7 @@ export async function SiteFooter() {
             ["/media", "Media"],
             ["/watch?show=video", "Videos"],
             ["/watch?show=episode", "Podcasts"],
-            ["/media/six-countries-one-lesson-local-belonging-needs-global-contin", "Founder story"],
+            ["/media/six-countries-one-lesson-local-belonging-needs-global-continuity", "Founder story"],
           ])}
         />
         <Col

@@ -2,7 +2,7 @@ import { DualPage } from "@/components/dual-page";
 import { PublicPage } from "@/components/public-page";
 import { Arrow } from "@/components/design/parts";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
 
@@ -30,6 +30,25 @@ export default async function ArticlePage({
     .eq("status", "published")
     .maybeSingle();
 
+  if (!article && /^[a-z0-9-]{60,}$/.test(slug)) {
+    // Early pieces were saved with their address cut at 60 characters,
+    // and some have since been given the whole title. Either form of the
+    // address still finds the piece, and lands on the one it has now.
+    const { data: other } = await supabase
+      .from("articles")
+      .select("slug")
+      .eq("status", "published")
+      .or(
+        slug.length > 60
+          ? `slug.eq.${slug.slice(0, 60)}`
+          : `slug.like.${slug}%`
+      )
+      .limit(1)
+      .maybeSingle();
+    if (other?.slug && other.slug !== slug) {
+      permanentRedirect(`/media/${other.slug}`);
+    }
+  }
   if (!article) notFound();
 
   const [{ data: about }, { data: village }] = await Promise.all([
