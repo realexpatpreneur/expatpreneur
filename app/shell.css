@@ -879,3 +879,7 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .sf,.mapp.ws .ws-tools .sf{max-width:none}
   .mapp.ws .sf button{padding:0 12px}
 }
+/* Forms elsewhere push their submit button down from the last field;
+   inside the search frame it sits level with the words. */
+.mapp.ws form.sf > button[type="submit"],.mapp.ws form.sf > input{margin:0 !important}
+.mapp.ws form.sf{margin-bottom:0}
