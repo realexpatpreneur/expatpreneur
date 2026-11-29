@@ -15,7 +15,7 @@ const serif = localFont({
   display: "swap",
 });
 const script = localFont({
-  src: "./fonts/pinyon-script-latin-400-normal.woff2",
+  src: "./fonts/allison-latin-400-normal.woff2",
   variable: "--cert-script",
   display: "swap",
 });
@@ -70,7 +70,21 @@ export function Certificate({
 
         <div className="cert-foot">
           <div className="cert-sign">
-            <span className={`cert-hand${signer.length > 16 ? " long" : ""}`}>{signer}</span>
+            <span className={`cert-hand${signer.length > 16 ? " long" : ""}`}>
+              <span className="cert-hand-t">{signer}</span>
+              {/* The quick stroke a hand signature ends with: a long rise
+                  under the name that loops back on itself. */}
+              <svg className="cert-swoosh" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M2 38 C 80 33, 168 22, 258 13 C 298 9, 302 31, 254 35 C 204 39, 196 25, 238 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            </span>
             <span className="cert-line" />
             <b>{signer}</b>
             <small>{educator ? "Educator" : "Issued by"}</small>
