@@ -3,6 +3,9 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
 import { whenText } from "@/lib/events";
+import { KindMark } from "@/components/tile";
+import { Ic } from "@/components/icon";
+import { Av } from "@/components/bits";
 
 export const metadata = { title: "Search, ExpatPreneurs Global" };
 
@@ -11,6 +14,7 @@ type Hit = {
   title: string;
   line: string;
   where: string;
+  face?: string | null;
 };
 
 export default async function SearchPage({
@@ -26,6 +30,20 @@ export default async function SearchPage({
   // Every query runs as the member, so the access rules do the filtering.
   // Nothing appears here that they could not open anyway.
   const hits: Hit[] = [];
+
+  // A few faces for the search panel, and how many people it reaches.
+  const [{ data: faces }, { count: people }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url")
+      .eq("status", "active")
+      .not("avatar_url", "is", null)
+      .limit(5),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "active"),
+  ]);
 
   if (term.length >= 2) {
     const like = `%${term}%`;
@@ -44,7 +62,7 @@ export default async function SearchPage({
     ] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, full_name, headline, business_name, industry")
+        .select("id, full_name, headline, business_name, industry, avatar_url")
         .eq("status", "active")
         .or(
           `full_name.ilike.${like},headline.ilike.${like},business_name.ilike.${like},industry.ilike.${like},can_help_with.ilike.${like}`
@@ -107,6 +125,7 @@ export default async function SearchPage({
         title: person.full_name,
         line: person.headline || person.business_name || "Member",
         where: "Member",
+        face: person.avatar_url,
       });
     }
     for (const business of businesses.data ?? []) {
@@ -143,7 +162,7 @@ export default async function SearchPage({
     }
     for (const resource of resources.data ?? []) {
       hits.push({
-        href: "/library",
+        href: `/library/${resource.id}`,
         title: resource.title,
         line: resource.description ?? "",
         where: "Resource",
@@ -183,63 +202,152 @@ export default async function SearchPage({
     }
   }
 
+  // Results come back in the order they were asked for: people first,
+  // then businesses and the rest. Each kind keeps its own mark.
+  const groupsOf = Array.from(
+    hits.reduce((m, hit) => {
+      const key = LOOK[hit.where] ? hit.where : "Other";
+      m.set(key, [...(m.get(key) ?? []), hit]);
+      return m;
+    }, new Map<string, Hit[]>())
+  );
+
   return (
     <WorkspaceShell kind="member" nav="/search">
-        <section className="sec">
-          <h1>Search</h1>
-          <p className="lead">
-            Members, businesses, posts, events and courses.
-          </p>
-          <form className="searchrow">
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder="A name, a country, a trade, anything"
-              autoFocus
-            />
-            <button className="btn btn-primary" type="submit">
-              Search
-            </button>
-          </form>
-        </section>
+      <section className="sx-hero">
+        <p className="sx-eyebrow">Search</p>
+        <h1>Find anyone and anything in the network.</h1>
+        <p className="sx-lead">Members, businesses, posts, events, courses and more, across every Village you can see.</p>
+        <form className="sx-box" role="search">
+          <Ic name="search" />
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder="A name, a country, a trade, anything"
+            aria-label="Search the network"
+            autoFocus
+          />
+          <button className="btn btn-primary" type="submit">
+            Search
+          </button>
+        </form>
+        <div className="sx-try">
+          <span>Try</span>
+          {TRY.map((word) => (
+            <Link key={word} href={`/search?q=${encodeURIComponent(word)}`} className={term.toLowerCase() === word.toLowerCase() ? "on" : ""}>
+              {word}
+            </Link>
+          ))}
+        </div>
+        {(faces ?? []).length ? (
+          <div className="sx-people">
+            <span className="sx-faces">
+              {(faces ?? []).map((f) => (
+                <Av key={f.id} name={f.full_name} src={f.avatar_url} className="av-sm" />
+              ))}
+            </span>
+            <span>{people ?? 0} {people === 1 ? "member" : "members"} to find, and everything they share</span>
+          </div>
+        ) : null}
+      </section>
 
+      {term.length === 0 ? (
         <section className="sec">
-          {term.length < 2 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Two letters or more.
-              </p>
-            </div>
-          ) : hits.length === 0 ? (
-            <div className="panel panel-wash">
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing matches. Try a shorter word.
-              </p>
-              <Link className="btn btn-ghost" href="/village/new">
-                Post an ask
+          <h2 className="sx-h2">Or browse</h2>
+          <div className="sx-browse">
+            {BROWSE.map(([href, label, line, icon, tone]) => (
+              <Link key={href} href={href} className="sx-card">
+                <KindMark icon={icon} tone={tone} />
+                <span>
+                  <b>{label}</b>
+                  <small>{line}</small>
+                </span>
+                <Ic name="arrowr" />
               </Link>
-            </div>
-          ) : (
-            <>
-              <p className="muted small">
-                {hits.length} {hits.length === 1 ? "result" : "results"}
-              </p>
-              <div className="divide">
-                {hits.map((hit, i) => (
-                  <Link className="li linkrow" key={`${hit.href}-${i}`} href={hit.href}>
-                    <div>
-                      <b>{hit.title}</b>
-                      <div className="muted small">{hit.line}</div>
-                    </div>
-                    <div className="rowmeta">
-                      <span className="chip">{hit.where}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
+            ))}
+          </div>
         </section>
-      </WorkspaceShell>
+      ) : term.length < 2 ? (
+        <section className="sec">
+          <p className="sx-note">Type one more letter.</p>
+        </section>
+      ) : hits.length === 0 ? (
+        <section className="sec">
+          <div className="sx-none">
+            <KindMark icon="search" tone="blue" />
+            <h2>Nothing matches &ldquo;{term}&rdquo;</h2>
+            <p>Try a shorter word, or ask the Village. Somebody usually knows.</p>
+            <Link className="btn btn-primary" href="/village/new?kind=ask">
+              <Ic name="plus" />
+              Post an ask
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="sec">
+          <p className="sx-count">
+            {hits.length} {hits.length === 1 ? "result" : "results"} for &ldquo;{term}&rdquo;
+          </p>
+          <div className="sx-groups">
+            {groupsOf.map(([where, list]) => {
+              const look = LOOK[where] ?? LOOK.Other;
+              return (
+                <div className="sx-group" key={where}>
+                  <h2 className="sx-h2">{look.plural}</h2>
+                  <div className="sx-list">
+                    {list.map((hit, i) => (
+                      <Link className="sx-row" key={`${hit.href}-${i}`} href={hit.href}>
+                        {where === "Member" ? (
+                          <Av name={hit.title} src={hit.face ?? null} className="av-sm" />
+                        ) : (
+                          <KindMark icon={look.icon} tone={look.tone} />
+                        )}
+                        <span className="sx-t">
+                          <b>{hit.title}</b>
+                          {hit.line ? <small>{hit.line}</small> : null}
+                        </span>
+                        <span className="sx-kind">{where}</span>
+                        <Ic name="arrowr" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </WorkspaceShell>
   );
 }
+
+type Tone = "blue" | "sun" | "pink" | "mint" | "ink";
+
+const TRY = ["Dubai", "Lisbon", "Marketing", "Company setup", "Freelance"];
+
+const BROWSE: [string, string, string, string, Tone][] = [
+  ["/directory", "Members", "People in your Village and beyond", "users", "blue"],
+  ["/businesses", "Businesses", "What members run, and their offers", "briefcase", "sun"],
+  ["/events", "Events", "Gatherings here, elsewhere and online", "cal", "pink"],
+  ["/learning", "Learning", "Courses and live workshops", "book", "mint"],
+  ["/library", "Resources", "Guides, templates and recordings", "list", "blue"],
+  ["/jobs", "Jobs and freelance", "Work offered and wanted", "briefcase", "ink"],
+  ["/markets", "Market pathways", "The steps into a new country", "globe", "mint"],
+  ["/groups", "Industry Groups", "People in your field", "grid", "sun"],
+];
+
+const LOOK: Record<string, { plural: string; icon: string; tone: Tone }> = {
+  Member: { plural: "Members", icon: "user", tone: "blue" },
+  Business: { plural: "Businesses", icon: "briefcase", tone: "sun" },
+  Ask: { plural: "Asks", icon: "hand", tone: "pink" },
+  Offer: { plural: "Offers", icon: "heart", tone: "mint" },
+  "Market Exploration": { plural: "Market Exploration", icon: "globe", tone: "blue" },
+  Event: { plural: "Events", icon: "cal", tone: "pink" },
+  Resource: { plural: "Resources", icon: "book", tone: "blue" },
+  Course: { plural: "Courses", icon: "play", tone: "mint" },
+  "Market pathway": { plural: "Market pathways", icon: "pin", tone: "mint" },
+  "Industry Group": { plural: "Industry Groups", icon: "grid", tone: "sun" },
+  Hiring: { plural: "Hiring", icon: "briefcase", tone: "ink" },
+  Freelance: { plural: "Freelance", icon: "briefcase", tone: "ink" },
+  Other: { plural: "More", icon: "search", tone: "blue" },
+};

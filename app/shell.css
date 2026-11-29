@@ -781,3 +781,58 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .g3 > .panel:has(> h3:first-child + p.lead){padding:16px}
   .mapp.ws .g3 > .panel > h3:first-child + p.lead{font-size:20px}
 }
+
+/* ---------- Member search ----------
+   As considered as the public Discover search: a large heading, one wide
+   search box with the button inside it, quick words to try, and a grid
+   to browse when nothing has been typed. */
+.mapp.ws .sx-hero{position:relative;margin:4px 0 32px;padding:44px 44px 36px;border:1px solid var(--s-line);border-radius:20px;background:
+  radial-gradient(120% 90% at 100% 0%,rgba(168,220,209,.28),transparent 55%),
+  radial-gradient(90% 80% at 0% 100%,rgba(47,100,168,.08),transparent 60%),#FFFFFF;overflow:hidden}
+.mapp.ws .sx-eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2F64A8}
+.mapp.ws .sx-hero h1{margin:12px 0 0;max-width:18ch;font-size:clamp(30px,3.6vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1.08;color:var(--s-ink)}
+.mapp.ws .sx-lead{margin:14px 0 0;max-width:52ch;font-size:16px;line-height:1.55;color:var(--s-text)}
+.mapp.ws .sx-box{display:flex;align-items:center;gap:10px;max-width:680px;margin-top:28px;padding:6px 6px 6px 18px;border:1.5px solid var(--s-ink);border-radius:14px;background:#FFFFFF;box-shadow:0 12px 32px -20px rgba(15,20,25,.35);transition:box-shadow .2s}
+.mapp.ws .sx-box:focus-within{box-shadow:0 0 0 4px rgba(168,220,209,.55),0 12px 32px -20px rgba(15,20,25,.35)}
+.mapp.ws .sx-box > .ic,.mapp.ws .sx-box > svg{flex:none;width:19px;height:19px;color:var(--s-sub)}
+.mapp.ws .sx-box input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font-size:16px;color:var(--s-ink);box-shadow:none;padding:0}
+.mapp.ws .sx-box input::placeholder{color:var(--s-faint)}
+.mapp.ws .sx-box .btn{flex:none;height:44px;padding:0 22px;border-radius:10px;font-size:15px}
+.mapp.ws .sx-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+.mapp.ws .sx-try > span{font-size:13px;color:var(--s-sub);margin-right:2px}
+.mapp.ws .sx-try a{height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--s-line);border-radius:999px;background:rgba(255,255,255,.8);font-size:13px;font-weight:500;color:var(--s-text);text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.mapp.ws .sx-try a:hover,.mapp.ws .sx-try a.on{border-color:var(--s-ink);color:var(--s-ink);background:#FFFFFF}
+.mapp.ws .sx-people{display:flex;align-items:center;gap:12px;margin-top:26px;font-size:13.5px;color:var(--s-sub)}
+.mapp.ws .sx-faces{display:inline-flex}
+.mapp.ws .sx-faces .av{width:32px;height:32px;margin-left:-8px;border:2px solid #FFFFFF;font-size:11px}
+.mapp.ws .sx-faces .av:first-child{margin-left:0}
+.mapp.ws .sx-h2{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--s-sub)}
+.mapp.ws .sx-browse{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mapp.ws .sx-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .2s,transform .2s}
+.mapp.ws .sx-card:hover{border-color:var(--s-line2);box-shadow:0 10px 30px -18px rgba(15,20,25,.28);transform:translateY(-1px)}
+.mapp.ws .sx-card > span:not(.tile-mark){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mapp.ws .sx-card b{font-size:14.5px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .sx-card small{font-size:12.5px;color:var(--s-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .sx-card > svg:last-child,.mapp.ws .sx-row > svg:last-child{flex:none;width:16px;height:16px;color:var(--s-faint);transition:transform .2s,color .15s}
+.mapp.ws .sx-card:hover > svg:last-child,.mapp.ws .sx-row:hover > svg:last-child{color:var(--s-ink);transform:translateX(2px)}
+.mapp.ws .sx-note{margin:0;font-size:14px;color:var(--s-sub)}
+.mapp.ws .sx-none{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:48px 24px;border:1px dashed var(--s-line2);border-radius:16px;background:#FFFFFF}
+.mapp.ws .sx-none h2{margin:6px 0 0;font-size:18px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .sx-none p{margin:0 0 6px;font-size:14px;color:var(--s-sub)}
+.mapp.ws .sx-count{margin:0 0 18px;font-size:13.5px;color:var(--s-sub)}
+.mapp.ws .sx-groups{display:flex;flex-direction:column;gap:26px}
+.mapp.ws .sx-list{border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF;overflow:hidden}
+.mapp.ws .sx-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--s-line);color:inherit;text-decoration:none;transition:background .12s}
+.mapp.ws .sx-row:last-child{border-bottom:0}
+.mapp.ws .sx-row:hover{background:#FAFBFC}
+.mapp.ws .sx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mapp.ws .sx-t b{font-size:14.5px;font-weight:600;color:var(--s-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .sx-t small{font-size:13px;color:var(--s-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .sx-kind{flex:none;font-size:12px;font-weight:500;color:var(--s-faint)}
+@media (max-width:640px){
+  .mapp.ws .sx-hero{padding:28px 20px 24px;border-radius:16px}
+  .mapp.ws .sx-box{padding:5px 5px 5px 14px}
+  .mapp.ws .sx-box .btn{padding:0 14px}
+  .mapp.ws .sx-kind{display:none}
+  .mapp.ws .sx-browse{grid-template-columns:1fr}
+}
