@@ -274,7 +274,9 @@ export default async function EventPage({
 
           {!event.is_online && event.venue ? (
             <VenueMap
-              query={[event.venue, details?.address, village?.city].filter(Boolean).join(", ")}
+              // The full address when this reader may see it, which is the
+              // most exact; otherwise the venue and the Village's city.
+              query={details?.address ? details.address : [event.venue, village?.city].filter(Boolean).join(", ")}
             />
           ) : null}
 
