@@ -56,6 +56,13 @@ export function CreateCourseForm() {
           </label>
         ))}
       </div>
+      <label className="check">
+        <input type="checkbox" name="allow_downloads" />
+        <span>
+          <b>Let learners download the course files</b>
+          <small>Off keeps your PDFs to read inside the lessons only, and your other files to yourself. You can change it later.</small>
+        </span>
+      </label>
       <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Starting" : "Start building"}
       </button>
@@ -82,6 +89,7 @@ type CourseRow = {
   currency?: string | null;
   public_listing?: boolean;
   capacity?: number | null;
+  allow_downloads?: boolean;
 };
 
 function Saved({ state }: { state: EducatorState }) {
@@ -253,6 +261,25 @@ export function CourseAccessForm({ course }: { course: CourseRow }) {
             <span>
               <b>List it on the public site</b>
               <small>People who are not members can find it and see its outline and free previews.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div className="set-sec">
+        <div className="set-label">
+          <h3>Your files</h3>
+          <p>Whether learners can keep copies of the PDFs and other files on your lessons.</p>
+        </div>
+        <div className="set-body-col">
+          <label className="check">
+            <input type="checkbox" name="allow_downloads" defaultChecked={course.allow_downloads ?? false} />
+            <span>
+              <b>Let learners download the course files</b>
+              <small>
+                Off: PDFs shown in a lesson can be read there but not downloaded or printed, and other files you upload are not handed out.
+                On: learners can download every file. Links you add to other sites stay links either way.
+              </small>
             </span>
           </label>
         </div>
@@ -566,10 +593,12 @@ export function LessonEditor({
   lesson,
   slug,
   modules,
+  allowDownloads = false,
 }: {
   lesson: LessonRow;
   slug: string;
   modules: { id: string; title: string }[];
+  allowDownloads?: boolean;
 }) {
   const [state, action, pending] = useActionState<EducatorState, FormData>(saveLesson, {});
   const [video, setVideo] = useState(lesson.video_url ?? "");
@@ -641,7 +670,7 @@ export function LessonEditor({
           </div>
         </div>
 
-        {!quiz ? <FilesBlock files={files} setFiles={setFiles} /> : null}
+        {!quiz ? <FilesBlock files={files} setFiles={setFiles} allowDownloads={allowDownloads} slug={slug} /> : null}
       </div>
 
       <aside className="le-side">
@@ -701,7 +730,17 @@ export function LessonEditor({
   );
 }
 
-function FilesBlock({ files, setFiles }: { files: Attachment[]; setFiles: (f: Attachment[]) => void }) {
+function FilesBlock({
+  files,
+  setFiles,
+  allowDownloads,
+  slug,
+}: {
+  files: Attachment[];
+  setFiles: (f: Attachment[]) => void;
+  allowDownloads: boolean;
+  slug: string;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [link, setLink] = useState("");
@@ -739,6 +778,15 @@ function FilesBlock({ files, setFiles }: { files: Attachment[]; setFiles: (f: At
         <b>Files to download</b>
         <small>PDFs, worksheets, templates, slides. A PDF can be shown in the lesson to read on the page. Only learners who can open the lesson get them.</small>
       </div>
+      <p className={`le-dl ${allowDownloads ? "on" : ""}`}>
+        <Ic name={allowDownloads ? "download" : "lock"} />
+        <span>
+          {allowDownloads
+            ? "Downloads are on for this course: learners can download these files."
+            : "Downloads are off for this course: learners read PDFs here and cannot download them. Other files you upload stay with you."}{" "}
+          <Link href={`/educator/${slug}?tab=access`}>Change</Link>
+        </span>
+      </p>
       {files.length ? (
         <ul className="le-files">
           {files.map((f, i) => (

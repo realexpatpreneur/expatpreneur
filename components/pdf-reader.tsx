@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 // Reads a PDF inside the page by drawing each page, so it looks the same
 // in every browser and on phones, where the built-in PDF viewers often
 // show nothing or only the first page.
-export function PdfReader({ src, title }: { src: string; title: string }) {
+export function PdfReader({ src, title, protect = false }: { src: string; title: string; protect?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<{ pages: number; error: boolean; loading: boolean }>({
     pages: 0,
@@ -22,7 +22,14 @@ export function PdfReader({ src, title }: { src: string; title: string }) {
       try {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        const doc = await pdfjs.getDocument({ url: src }).promise;
+        // The header tells the file route this is the reader in the lesson,
+        // which is the only way a protected PDF is handed out.
+        const doc = await pdfjs.getDocument({
+          url: src,
+          httpHeaders: src.startsWith("/") ? { "x-ep-reader": "1" } : undefined,
+          withCredentials: src.startsWith("/"),
+          disableAutoFetch: false,
+        }).promise;
         if (cancelled) return;
         host.innerHTML = "";
         const width = host.clientWidth || 800;
@@ -39,6 +46,7 @@ export function PdfReader({ src, title }: { src: string; title: string }) {
           canvas.style.width = `${Math.floor(view.width / ratio)}px`;
           canvas.style.height = `${Math.floor(view.height / ratio)}px`;
           canvas.setAttribute("aria-label", `${title}, page ${n} of ${doc.numPages}`);
+          canvas.draggable = false;
           const wrap = document.createElement("div");
           wrap.className = "pdf-page";
           wrap.appendChild(canvas);
@@ -60,15 +68,24 @@ export function PdfReader({ src, title }: { src: string; title: string }) {
   }, [src, title]);
 
   return (
-    <div className="pdf-reader">
+    <div
+      className={`pdf-reader${protect ? " protected" : ""}`}
+      onContextMenu={protect ? (e) => e.preventDefault() : undefined}
+    >
       {state.loading ? <p className="pdf-note">Opening the PDF</p> : null}
       {state.error ? (
         <p className="pdf-note">
           This PDF could not be shown here.{" "}
-          <a href={src} target="_blank" rel="noreferrer">
-            Open it in a new tab
-          </a>
-          .
+          {protect ? (
+            "Reload the page to try again."
+          ) : (
+            <>
+              <a href={src} target="_blank" rel="noreferrer">
+                Open it in a new tab
+              </a>
+              .
+            </>
+          )}
         </p>
       ) : null}
       <div ref={box} className="pdf-pages" />

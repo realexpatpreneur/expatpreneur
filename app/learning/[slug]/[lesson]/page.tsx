@@ -7,7 +7,6 @@ import { Prose } from "@/components/prose";
 import { VideoEmbed } from "@/components/video-embed";
 import { PdfReader } from "@/components/pdf-reader";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { whoIsHere } from "@/lib/member";
 import { minutesText, isPdf, type Attachment, type OutlineLesson } from "@/lib/course";
 import { completeLesson } from "../../actions";
@@ -26,7 +25,7 @@ export default async function LessonPage({
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, slug, title, tier, public_listing, status")
+    .select("id, slug, title, tier, public_listing, status, allow_downloads")
     .eq("slug", slug)
     .maybeSingle();
   if (!course) notFound();
@@ -90,49 +89,29 @@ export default async function LessonPage({
   const moduleIndex = (modules ?? []).findIndex((m) => m.id === lesson.module_id);
   const moduleName = moduleIndex >= 0 ? (modules ?? [])[moduleIndex].title : null;
 
-  // Files: a stored file gets a link that lasts an hour, made only once
-  // the lesson itself has been allowed for this reader.
+  // Files. Whether learners may download them is the educator's choice.
+  // With downloads off, a PDF is read inside the lesson only and other
+  // stored files are kept back; links the educator added stay as links.
+  const canDownload = Boolean((course as { allow_downloads?: boolean }).allow_downloads);
   const files = (lesson.attachments ?? []) as Attachment[];
-  let links: { name: string; href: string; stored: boolean }[] = [];
-  // A PDF shown in the lesson gets a second link that opens in the page
-  // rather than downloading.
-  let readers: { name: string; view: string; download: string }[] = [];
-  if (files.length) {
-    const stored = files.filter((f) => f.path);
-    let signed: { path: string | null; signedUrl: string }[] = [];
-    let viewing: { path: string | null; signedUrl: string }[] = [];
-    if (stored.length) {
-      try {
-        const admin = createAdminClient();
-        const shown = stored.filter((f) => f.show && isPdf(f));
-        const [dl, vw] = await Promise.all([
-          admin.storage.from("course-files").createSignedUrls(stored.map((f) => f.path!), 3600, { download: true }),
-          shown.length
-            ? admin.storage.from("course-files").createSignedUrls(shown.map((f) => f.path!), 3600)
-            : Promise.resolve({ data: [] }),
-        ]);
-        signed = (dl.data ?? []).filter((d) => d.signedUrl) as { path: string | null; signedUrl: string }[];
-        viewing = (vw.data ?? []).filter((d) => d.signedUrl) as { path: string | null; signedUrl: string }[];
-      } catch {
-        signed = [];
-      }
-    }
-    readers = files
-      .filter((f) => f.show && isPdf(f))
-      .map((f) => ({
-        name: f.name,
-        view: f.path ? viewing.find((v) => v.path === f.path)?.signedUrl ?? "" : f.url ?? "",
-        download: f.path ? signed.find((v) => v.path === f.path)?.signedUrl ?? "" : f.url ?? "",
-      }))
-      .filter((r) => r.view);
-    links = files
-      .map((f) => ({
-        name: f.name,
-        href: f.path ? signed.find((s) => s.path === f.path)?.signedUrl ?? "" : f.url ?? "",
-        stored: Boolean(f.path),
-      }))
-      .filter((f) => f.href);
-  }
+  const fileUrl = (i: number, download = false) =>
+    `/api/lesson-file?lesson=${lesson.id}&i=${i}${download ? "&download=1" : ""}`;
+  const readers = files
+    .map((f, i) => ({ f, i }))
+    .filter(({ f }) => f.show && isPdf(f))
+    .map(({ f, i }) => ({
+      name: f.name,
+      view: f.path ? fileUrl(i) : f.url ?? "",
+      download: canDownload ? (f.path ? fileUrl(i, true) : f.url ?? "") : null,
+      stored: Boolean(f.path),
+    }))
+    .filter((r) => r.view);
+  const links = files
+    .map((f, i) => ({ f, i }))
+    .filter(({ f }) => !f.path || canDownload)
+    .map(({ f, i }) => ({ name: f.name, href: f.path ? fileUrl(i, true) : f.url ?? "", stored: Boolean(f.path) }))
+    .filter((l) => l.href);
+  const keptBack = !canDownload && files.some((f) => f.path && !(f.show && isPdf(f)));
 
   // A quiz: the questions without their answers, and whether this
   // learner has passed it before.
@@ -192,20 +171,30 @@ export default async function LessonPage({
                 <span className="lp-pdf-ic">PDF</span>
                 <b>{r.name}</b>
                 <span className="spacer" />
-                <a className="btn btn-ghost btn-sm" href={r.view} target="_blank" rel="noreferrer">
-                  <Ic name="external" />
-                  Open full screen
-                </a>
-                <a className="btn btn-ghost btn-sm" href={r.download}>
-                  <Ic name="download" />
-                  Download
-                </a>
+                {r.download ? (
+                  <a className="btn btn-ghost btn-sm" href={r.download}>
+                    <Ic name="download" />
+                    Download
+                  </a>
+                ) : (
+                  <span className="lp-pdf-lock" title="The educator keeps this file to read here">
+                    <Ic name="lock" />
+                    Read here only
+                  </span>
+                )}
               </div>
-              <PdfReader src={r.view} title={r.name} />
+              <PdfReader src={r.view} title={r.name} protect={!r.download && r.stored} />
             </div>
           ))}
 
           {lesson.body ? <Prose text={lesson.body} className="prose lp-prose" /> : null}
+
+          {keptBack ? (
+            <p className="lp-kept">
+              <Ic name="lock" />
+              This lesson has files the educator keeps for themselves. Ask them if you need one.
+            </p>
+          ) : null}
 
           {links.length ? (
             <div className="lp-files">
@@ -213,7 +202,7 @@ export default async function LessonPage({
               <ul>
                 {links.map((f) => (
                   <li key={f.href}>
-                    <a href={f.href} target="_blank" rel="noreferrer">
+                    <a href={f.href} target={f.stored ? undefined : "_blank"} rel="noreferrer">
                       <span className="tile-mark tile-mark-ic tone-blue">
                         <Ic name={f.stored ? "download" : "external"} />
                       </span>

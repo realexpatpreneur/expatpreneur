@@ -19,7 +19,7 @@ export default async function LessonEditPage({
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const supabase = await createClient();
 
-  const { data: course } = await supabase.from("courses").select("id, slug, title").eq("slug", slug).maybeSingle();
+  const { data: course } = await supabase.from("courses").select("id, slug, title, allow_downloads").eq("slug", slug).maybeSingle();
   if (!course) notFound();
 
   const [{ data: lesson }, { data: modules }, { data: questions }, { data: siblings }] = await Promise.all([
@@ -78,6 +78,7 @@ export default async function LessonEditPage({
         lesson={{ ...lesson, attachments: (lesson.attachments ?? []) as Attachment[] }}
         slug={slug}
         modules={(modules ?? []).map((m) => ({ id: m.id, title: m.title }))}
+        allowDownloads={Boolean(course.allow_downloads)}
       />
 
       {lesson.kind === "quiz" ? (

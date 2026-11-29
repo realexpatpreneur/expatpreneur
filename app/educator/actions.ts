@@ -40,6 +40,7 @@ export async function createCourse(_prev: EducatorState, fd: FormData): Promise<
     slug,
     summary: orNull(text(fd, "summary")),
     format: text(fd, "format") === "live" ? "live" : "recorded",
+    allow_downloads: Boolean(fd.get("allow_downloads")),
     educator_id: user.id,
     status: "draft",
   });
@@ -93,6 +94,7 @@ export async function saveCourseAccess(_prev: EducatorState, fd: FormData): Prom
       currency: text(fd, "currency") || "EUR",
       tier: text(fd, "tier") === "paid" ? "paid" : "all",
       public_listing: Boolean(fd.get("public_listing")),
+      allow_downloads: Boolean(fd.get("allow_downloads")),
       capacity: capacity === "" ? null : Math.max(1, Math.round(Number(capacity))),
     })
     .eq("id", id);

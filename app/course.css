@@ -564,3 +564,13 @@
 .pdf-note{margin:0;padding:18px;font-size:14px;color:var(--c-sub);text-align:center}
 .pdf-note a{color:var(--c-blue)}
 @media (max-width:640px){.pdf-pages{padding:10px;max-height:70vh}}
+.pdf-reader.protected .pdf-pages{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lp-pdf-lock{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;background:#F1F2F4;font-size:12.5px;font-weight:600;color:#5E6670;white-space:nowrap}
+.lp-pdf-lock svg{width:13px;height:13px}
+.lp-kept{display:flex;align-items:center;gap:8px;margin:0;padding:12px 14px;border-radius:12px;background:#F6F7F9;font-size:13.5px;color:#5E6670}
+.lp-kept svg{width:14px;height:14px;flex:none}
+@media print{.pdf-reader.protected{display:none !important}}
+.mapp.ws .le-dl{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#F6F7F9;font-size:13px;line-height:1.5;color:var(--s-sub)}
+.mapp.ws .le-dl.on{background:#F1FAF7;color:#1F6E5C}
+.mapp.ws .le-dl svg{width:14px;height:14px;flex:none;margin-top:3px}
+.mapp.ws .le-dl a{font-weight:600;color:var(--s-ink)}
