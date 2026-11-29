@@ -852,3 +852,9 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .sx-hero .sx-box,.mapp.ws .sx-hero .sx-try{max-width:min(680px,calc(100% - 300px))}
   .mapp.ws .sx-hero .sx-lead{max-width:min(52ch,calc(100% - 300px))}
 }
+/* Once something is searched, the panel steps back so results show. */
+.mapp.ws .sx-hero-compact{padding:22px 28px 20px;margin-bottom:24px}
+.mapp.ws .sx-hero-compact .sx-shelf,.mapp.ws .sx-hero-compact .sx-eyebrow,.mapp.ws .sx-hero-compact .sx-lead{display:none}
+.mapp.ws .sx-hero-compact h1{font-size:22px;letter-spacing:-.02em;max-width:none}
+.mapp.ws .sx-hero-compact .sx-box{margin-top:14px;max-width:760px}
+.mapp.ws .sx-hero-compact .sx-try{max-width:none;margin-top:12px}

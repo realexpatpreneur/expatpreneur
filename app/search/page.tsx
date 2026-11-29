@@ -225,7 +225,7 @@ export default async function SearchPage({
 
   return (
     <WorkspaceShell kind="member" nav="/search">
-      <section className="sx-hero">
+      <section className={`sx-hero${term ? " sx-hero-compact" : ""}`}>
         <div className="sx-shelf" aria-label="In the network now">
           {SHELF.map(([href, n, label, icon, tone], i) => (
             <Link key={href} href={href} className={`sx-chip sx-chip-${i}`}>
