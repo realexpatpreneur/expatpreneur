@@ -749,5 +749,7 @@
   .mapp.ws .table td:empty{display:none}
 
   /* Figures sit two to a row, as on the Local Admin overview. */
-  .mapp.ws .g3:has(> .stat),.mapp.ws .g3:has(> a.stat){grid-template-columns:1fr 1fr;gap:12px}
+  .mapp.ws .g3:has(> .stat),.mapp.ws .g3:has(> a.stat),.mapp.ws .g3:has(> .panel > h3:first-child + p.lead){grid-template-columns:1fr 1fr;gap:12px}
+  .mapp.ws .g3 > .panel:has(> h3:first-child + p.lead){padding:16px}
+  .mapp.ws .g3 > .panel > h3:first-child + p.lead{font-size:20px}
 }
