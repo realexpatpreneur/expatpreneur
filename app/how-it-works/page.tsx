@@ -263,7 +263,7 @@ export default async function HowItWorksPage() {
           <div className="d-wrap d-path">
             <div>
               <p className="d-eyebrow">From invitation to your Circle</p>
-              <h2 className="d-h2" style={{ marginTop: 14 }}>Six steps from new in town to known in the room.</h2>
+              <h2 className="d-h2" style={{ marginTop: 14 }}>Seven steps from new in town to known in the room.</h2>
               <figure style={{ marginTop: 32 }}>
                 <span className="d-shine" style={{ display: "block", borderRadius: 6, overflow: "hidden" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}

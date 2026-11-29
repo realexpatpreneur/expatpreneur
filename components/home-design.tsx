@@ -336,7 +336,7 @@ export function HomeDesign({
           <div className="d-split" style={{ alignItems: "end", gap: 40 }}>
             <div>
               <p className="d-eyebrow">From invitation to your Circle</p>
-              <h2 className="d-h2" style={{ marginTop: 14, maxWidth: "22ch" }}>Six steps from new in town to known in the room.</h2>
+              <h2 className="d-h2" style={{ marginTop: 14, maxWidth: "22ch" }}>Seven steps from new in town to known in the room.</h2>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 16, justifySelf: "end", maxWidth: 420 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
