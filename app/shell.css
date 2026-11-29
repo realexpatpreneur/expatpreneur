@@ -888,3 +888,18 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws form.sx-box > button[type="submit"],.mapp.ws form.sx-box > input{margin:0 !important}
 .mapp.ws form.sx-box{height:58px}
 .mapp.ws form.sx-box > input{height:100%}
+
+/* ---------- Filters ----------
+   One look for every row of filters (Learning, Events, Resources, Jobs,
+   Businesses and the rest): separate rounded pills, white with a hairline
+   edge, the chosen one filled in ink like the primary buttons. It is the
+   same pill as the words to try on Search and the Directory switch, and
+   replaces the grey tray that read as a different product. */
+.mapp.ws .filters,.mapp.ws .tabs:has(.chip),.mapp.ws .m-seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.mapp.ws .filters .fchip,.mapp.ws .tabs .chip,.mapp.ws .m-seg .fchip{height:34px;display:inline-flex;align-items:center;padding:0 15px;border:1px solid var(--s-line);border-radius:999px;background:#FFFFFF;box-shadow:none;font-size:13.5px;font-weight:500;color:var(--s-text);text-decoration:none;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.mapp.ws .filters .fchip:hover,.mapp.ws .tabs .chip:hover,.mapp.ws .m-seg .fchip:hover{border-color:#C9CED5;color:var(--s-ink);background:#FFFFFF}
+.mapp.ws .filters .fchip.on,.mapp.ws .tabs .chip.chip-mint,.mapp.ws .m-seg .fchip.on{border-color:var(--s-ink);background:var(--s-ink);color:#FFFFFF;box-shadow:0 6px 16px -10px rgba(15,20,25,.5)}
+.mapp.ws .filters .fchip.on:hover,.mapp.ws .tabs .chip.chip-mint:hover,.mapp.ws .m-seg .fchip.on:hover{background:#26303A;color:#FFFFFF}
+@media (max-width:640px){
+  .mapp.ws .filters,.mapp.ws .tabs:has(.chip),.mapp.ws .m-seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:2px}
+}
