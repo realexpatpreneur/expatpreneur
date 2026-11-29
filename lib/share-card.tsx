@@ -5,12 +5,11 @@ import { whenText } from "@/lib/events";
 
 // The card WhatsApp, LinkedIn, Slack and the rest show when the link to a
 // public event is shared: the cover, the date, the title and the place.
-export const alt = "An ExpatPreneurs event";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// app/e/[slug]/share.jpg turns it into a small JPEG, since WhatsApp skips
+// preview images much over 300 KB and a photo as PNG is several times that.
+const size = { width: 1200, height: 630 };
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export async function shareCard(slug: string) {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false },
   });

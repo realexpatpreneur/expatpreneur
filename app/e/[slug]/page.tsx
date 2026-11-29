@@ -27,8 +27,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${data.title}, ExpatPreneurs Global`,
     description,
-    openGraph: { title: data.title, description, type: "website" },
-    twitter: { card: "summary_large_image", title: data.title, description },
+    openGraph: {
+      title: data.title,
+      description,
+      type: "website",
+      images: [{ url: url(`/e/${slug}/share.jpg`), width: 1200, height: 630, alt: data.title }],
+    },
+    twitter: { card: "summary_large_image", title: data.title, description, images: [url(`/e/${slug}/share.jpg`)] },
   };
 }
 
