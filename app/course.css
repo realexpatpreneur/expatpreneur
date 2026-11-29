@@ -574,3 +574,11 @@
 .mapp.ws .le-dl.on{background:#F1FAF7;color:#1F6E5C}
 .mapp.ws .le-dl svg{width:14px;height:14px;flex:none;margin-top:3px}
 .mapp.ws .le-dl a{font-weight:600;color:var(--s-ink)}
+.mapp.ws .cb-start{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:620px;margin:24px auto 0}
+.mapp.ws .cb-start .cb-new{width:100%;max-width:none;padding:28px;border-radius:20px;box-shadow:0 24px 60px -36px rgba(15,20,25,.35)}
+.mapp.ws .cb-start .cb-new h3{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.mapp.ws .cb-pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mapp.ws .cb-pick-o span{min-width:0}
+.mapp.ws .ed-add-body form *{min-width:0}
+.mapp.ws .ed-add-body{overflow-x:hidden}
+@media (max-width:640px){.mapp.ws .cb-start .cb-new{padding:20px}}

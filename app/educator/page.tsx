@@ -1,4 +1,3 @@
-import { AddPanel } from "@/components/edit-row";
 import { Empty } from "@/components/empty";
 import { WorkspaceShell, PageHead } from "@/components/workspace-shell";
 import { Stat } from "@/components/admin-bits";
@@ -7,7 +6,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
 import { Lock } from "@/components/lock";
-import { CreateCourseForm } from "./forms";
 
 export const metadata = { title: "Educator, ExpatPreneurs Global" };
 
@@ -66,9 +64,10 @@ export default async function EducatorPage({
           sub="Teach the thing you actually did. Short beats thorough."
           actions={
             isEducator ? (
-              <AddPanel label="New course">
-                <CreateCourseForm />
-              </AddPanel>
+              <Link className="btn btn-primary" href="/educator/new">
+                <Ic name="plus" />
+                New course
+              </Link>
             ) : null
           }
         />
