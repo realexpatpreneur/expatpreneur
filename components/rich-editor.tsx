@@ -90,7 +90,8 @@ export function RichEditor({
     if (!local && !/^https?:\/\//i.test(url)) url = "https://" + url.replace(/^\/+/, "");
     const chain = editor.chain().focus().extendMarkRange("link");
     if (editor.state.selection.empty && !editor.isActive("link")) {
-      chain.insertContent({ type: "text", text: url, marks: [{ type: "link", attrs: { href: url } }] }).run();
+      const shown = href.trim().replace(/^https?:\/\//i, "").replace(/\/$/, "");
+      chain.insertContent({ type: "text", text: shown, marks: [{ type: "link", attrs: { href: url } }] }).run();
     } else {
       chain.setLink({ href: url }).run();
     }

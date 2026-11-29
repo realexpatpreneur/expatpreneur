@@ -587,8 +587,8 @@
    Looks like the page it ends up on, with a quiet toolbar above. */
 .rx{position:relative;display:block;width:100%;border:1px solid #D5DAE0;border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s;text-align:left}
 .rx:focus-within{border-color:#0F1419;box-shadow:0 0 0 4px rgba(15,20,25,.06)}
-.rx-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 8px;border-bottom:1px solid #EAEDF0;background:rgba(250,251,252,.96);backdrop-filter:blur(6px);border-radius:14px 14px 0 0;overflow-x:auto;scrollbar-width:none}
-.rx-bar::-webkit-scrollbar{display:none}
+.rx-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 8px;border-bottom:1px solid #EAEDF0;background:rgba(250,251,252,.96);backdrop-filter:blur(6px);border-radius:14px 14px 0 0;flex-wrap:wrap;row-gap:6px}
+label:has(> .rx){display:block;width:100%}
 .rx-group{display:flex;align-items:center;gap:2px;flex:none}
 .rx-styles{padding:2px;border-radius:9px;background:rgba(15,20,25,.045)}
 .rx-sep{flex:none;width:1px;height:20px;background:#E3E7EB;margin:0 2px}
@@ -625,6 +625,7 @@
 @media (max-width:720px){
   .rx-doc{padding:14px 14px 18px !important;font-size:15px !important}
   .rx .rx-bar .rx-tx{padding:0 9px}
+  .rx-sep{display:none}
   .rx-link{flex-wrap:wrap}
   .rx .rx-link input{flex-basis:100%;order:0}
 }
