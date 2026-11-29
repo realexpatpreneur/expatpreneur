@@ -10,8 +10,11 @@ import { whenText } from "@/lib/events";
 
 export type RegisterState = { error?: string; done?: string };
 
-// A member registering for themselves. The database checks the audience,
-// the tier and the Village rules again, so a refusal here is final.
+// A member registering for themselves, or coming back after cancelling.
+// The database decides where they land (0100): the waiting list when the
+// event is full, a pending place when the host approves people or the
+// event is paid, a confirmed place otherwise. The form only says whether
+// they asked for the waiting list; it no longer says what status to take.
 export async function registerForEvent(
   _prev: RegisterState,
   formData: FormData
@@ -24,46 +27,100 @@ export async function registerForEvent(
   if (!user) redirect(`/login?next=/events/${slug}`);
 
   const eventId = String(formData.get("event_id"));
-  const requiresApproval = formData.get("requires_approval") === "1";
   const isVisitor = formData.get("is_visitor") === "1";
+  const note = String(formData.get("note") ?? "").trim() || null;
+  const dietary = String(formData.get("dietary") ?? "").trim() || null;
 
-  const waiting = formData.get("waiting_list") === "1";
+  const { data: event } = await supabase
+    .from("events")
+    // online_url is served by event_details, to whoever is confirmed once
+    // release_hours has come round. A confirmation goes out the moment
+    // somebody registers, usually well before that, so it points at the
+    // page rather than carrying the link.
+    .select("title, starts_at, ends_at, timezone, venue, is_online, host_id, village_id, reminders, requires_approval, price_cents, member_price_cents")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (!event) return { error: "That event could not be found." };
 
-  const { error } = await supabase.from("event_registrations").insert({
-    event_id: eventId,
-    profile_id: user.id,
-    is_visitor: isVisitor,
-    status: waiting ? "waitlist" : requiresApproval ? "pending" : "confirmed",
-    note: String(formData.get("note") ?? "").trim() || null,
-    dietary: String(formData.get("dietary") ?? "").trim() || null,
-  });
+  // What to ask for. The database has the last word (0100), and this asks
+  // for the same thing, so the answer is right either way.
+  const asked =
+    formData.get("waiting_list") === "1"
+      ? "waitlist"
+      : event.requires_approval || (event.price_cents > 0 && event.member_price_cents !== 0)
+        ? "pending"
+        : "confirmed";
 
-  if (error) {
+  // Somebody who cancelled comes back on the same row.
+  const { data: standing } = await supabase
+    .from("event_registrations")
+    .select("id, status")
+    .eq("event_id", eventId)
+    .eq("profile_id", user.id)
+    .maybeSingle();
+
+  if (standing && standing.status !== "cancelled") {
     return {
       error:
-        "That registration was refused. Either the event is not open to you, or you are already on the list.",
+        standing.status === "declined"
+          ? "The host has already answered this one."
+          : "You are already on the list for this event.",
     };
   }
 
-  // A request to come sits at pending until the host says yes, and the
-  // form told the person "Your request is with the host. You will hear
-  // within a day." Nothing told the host, so they learned of it only by
-  // opening /admin/events and noticing. Nothing enforces a day either,
-  // which the form no longer claims.
-  if (requiresApproval && !waiting) {
+  const { data: saved, error } = standing
+    ? await supabase
+        .from("event_registrations")
+        .update({ status: asked, note, dietary })
+        .eq("id", standing.id)
+        .select("status")
+        .maybeSingle()
+    : await supabase
+        .from("event_registrations")
+        .insert({ event_id: eventId, profile_id: user.id, is_visitor: isVisitor, status: asked, note, dietary })
+        .select("status")
+        .maybeSingle();
+
+  if (error || !saved) {
+    const said = error?.message ?? "";
+    return {
+      error: /full|already happened|not taking/i.test(said)
+        ? said
+        : "That registration was refused. This event is not open to you.",
+    };
+  }
+
+  const status = saved.status as "confirmed" | "pending" | "waitlist";
+
+  if (status === "pending") {
+    // A request waits for whoever runs the event, so they are told. The
+    // host when there is one; otherwise the Village's Local Admins.
     try {
       const service = createAdminClient();
-      const [{ data: hosted }, { data: asking }] = await Promise.all([
-        service.from("events").select("host_id, title").eq("id", eventId).maybeSingle(),
-        service.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-      ]);
+      const { data: asking } = await service
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
 
-      if (hosted?.host_id && hosted.host_id !== user.id) {
+      let toTell: string[] = event.host_id ? [event.host_id] : [];
+      if (!toTell.length && event.village_id) {
+        const { data: admins } = await service
+          .from("member_roles")
+          .select("profile_id")
+          .eq("role", "local_admin")
+          .eq("scope", "village")
+          .eq("scope_id", event.village_id)
+          .is("ended_at", null);
+        toTell = (admins ?? []).map((a) => a.profile_id as string);
+      }
+
+      for (const id of toTell.filter((id) => id !== user.id)) {
         await notify(
-          hosted.host_id,
+          id,
           "event",
           `${asking?.full_name ?? "Somebody"} asked to come`,
-          `${hosted.title ?? "Your event"} is waiting on your yes.`,
+          `${event.title ?? "Your event"} is waiting on your answer.`,
           `/admin/events`
         );
       }
@@ -72,29 +129,36 @@ export async function registerForEvent(
     }
   }
 
-  const [{ data: event }, { data: profile }] = await Promise.all([
-    supabase
-      .from("events")
-      // online_url is served by event_details now, to whoever is
-      // registered once release_hours has come round. A confirmation goes
-      // out the moment somebody registers, which is usually well before
-      // that, so it points at the page rather than carrying the link.
-      .select("title, starts_at, ends_at, timezone, venue, is_online")
-      .eq("id", eventId)
-      .maybeSingle(),
-    supabase
-      .from("member_records")
-      .select("email, full_name")
-      .eq("id", user.id)
-      .maybeSingle(),
-  ]);
+  revalidatePath(`/events/${slug}`);
 
-  if (waiting) {
-    revalidatePath(`/events/${slug}`);
-    return { done: "waiting" };
-  }
+  if (status === "waitlist") return { done: "waiting" };
 
-  if (event && profile?.email) {
+  const { data: profile } = await supabase
+    .from("member_records")
+    .select("email, full_name")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profile?.email) {
+    const reminders = (event.reminders ?? {}) as { day?: boolean; hour?: boolean };
+    const reminderLine =
+      status !== "confirmed"
+        ? null
+        : reminders.day && reminders.hour
+          ? "A reminder comes the day before and an hour before it starts."
+          : reminders.day
+            ? "A reminder comes the day before."
+            : reminders.hour
+              ? "A reminder comes an hour before it starts."
+              : null;
+    const statusLine =
+      status === "pending"
+        ? "Your request is with the host, who will confirm your place."
+        : "Your place is confirmed.";
+    const where = event.is_online
+      ? "Online. The link appears on the event page nearer the time."
+      : event.venue ?? "The venue is on the event page.";
+
     // Through the template, so the Global team's wording is the wording
     // that goes out. The text below is only used if the template has
     // been deleted.
@@ -104,36 +168,20 @@ export async function registerForEvent(
       {
         title: event.title,
         when: whenText(event),
-        where: event.is_online
-          ? "Online. The link appears on the event page nearer the time."
-          : event.venue ?? "The venue is on the event page.",
-        status: requiresApproval
-          ? "Your request is with the host, who will confirm shortly."
-          : "Your place is confirmed.",
+        where,
+        status: statusLine,
         link: url(`/events/${slug}`),
       },
       {
-        subject: requiresApproval
-          ? `Request sent: ${event.title}`
-          : `You are going: ${event.title}`,
+        subject: status === "pending" ? `Request sent: ${event.title}` : `You are going: ${event.title}`,
         title: event.title,
-        lines: [
-          requiresApproval
-            ? "Your request is with the host, who will confirm shortly."
-            : "Your place is confirmed.",
-          whenText(event),
-          event.is_online
-            ? "Online. The link appears on the event page nearer the time."
-            : event.venue ?? "The venue is on the event page.",
-          "A reminder comes the day before and an hour before it starts.",
-        ],
+        lines: [statusLine, whenText(event), where, ...(reminderLine ? [reminderLine] : [])],
         action: { label: "Open the event", href: url(`/events/${slug}`) },
       }
     );
   }
 
-  revalidatePath(`/events/${slug}`);
-  return { done: requiresApproval ? "pending" : "confirmed" };
+  return { done: status };
 }
 
 // A place that comes free goes to whoever has waited longest, and they are
@@ -233,7 +281,8 @@ export async function cancelRegistration(
   return { done: "cancelled" };
 }
 
-// Anyone, on or off the platform, for a public event.
+// Anyone, on or off the platform, for a public event. The database
+// decides where they land, as for members (0100).
 export async function registerAsGuest(
   _prev: RegisterState,
   formData: FormData
@@ -242,23 +291,44 @@ export async function registerAsGuest(
   const name = String(formData.get("guest_name") ?? "").trim();
   const email = String(formData.get("guest_email") ?? "").trim();
   if (!name || !email) return { error: "Your name and email are needed." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That email address does not look right." };
+
+  const eventId = String(formData.get("event_id"));
+  const { data: rules } = await supabase
+    .from("events")
+    .select("requires_approval, price_cents")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (!rules) return { error: "That event could not be found." };
 
   const { error } = await supabase.from("event_registrations").insert({
-    event_id: String(formData.get("event_id")),
+    event_id: eventId,
     guest_name: name,
     guest_email: email,
     guest_company: String(formData.get("guest_company") ?? "").trim() || null,
     guest_city: String(formData.get("guest_city") ?? "").trim() || null,
     guest_hopes: String(formData.get("guest_hopes") ?? "").trim() || null,
-    status: formData.get("requires_approval") === "1" ? "pending" : "confirmed",
+    status: rules.requires_approval || rules.price_cents > 0 ? "pending" : "confirmed",
   });
 
   if (error) {
+    const said = error.message ?? "";
     return {
-      error:
-        "That did not go through. You may already be registered with that address.",
+      error: /full|already happened|not taking/i.test(said)
+        ? said
+        : "That did not go through. You may already be registered with that address.",
     };
   }
+
+  // A visitor cannot read the row back, so the site's own reader does.
+  const service = createAdminClient();
+  const { data: row } = await service
+    .from("event_registrations")
+    .select("status")
+    .eq("event_id", eventId)
+    .eq("guest_email", email)
+    .maybeSingle();
+  const status = (row?.status ?? "confirmed") as "confirmed" | "pending" | "waitlist";
 
   const slug = String(formData.get("slug"));
   const { data: event } = await supabase
@@ -268,16 +338,27 @@ export async function registerAsGuest(
     // the Zoom room to it hands the room to anybody who knows somebody
     // else's address.
     .select("title, starts_at, ends_at, timezone, venue, is_online")
-    .eq("id", String(formData.get("event_id")))
+    .eq("id", eventId)
     .maybeSingle();
 
   if (event) {
+    const first = name.split(" ")[0];
+    const opening =
+      status === "waitlist"
+        ? `Thank you, ${first}. The event is full, so you are on the waiting list. If a place comes free, it is yours and we will write.`
+        : status === "pending"
+          ? `Thank you, ${first}. The host confirms each place and will write to you.`
+          : `Thank you for registering, ${first}. Your place is confirmed.`;
     await sendEmail(
       email,
-      `You are registered: ${event.title}`,
+      status === "confirmed"
+        ? `You are registered: ${event.title}`
+        : status === "pending"
+          ? `Request received: ${event.title}`
+          : `On the waiting list: ${event.title}`,
       event.title,
       [
-        `Thank you for registering, ${name.split(" ")[0]}.`,
+        opening,
         whenText(event),
         event.is_online
           ? "Online. The link follows nearer the time."
@@ -288,5 +369,5 @@ export async function registerAsGuest(
     );
   }
 
-  redirect(`/e/${slug}?registered=1`);
+  return { done: status };
 }

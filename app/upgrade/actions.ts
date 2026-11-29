@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { paymentsOn } from "@/lib/payments";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -200,19 +202,40 @@ export async function startTicketCheckout(
   // clause. That is the same 42P10 that has kept the subscriptions table
   // empty since the day it was made, and it would have broken buying a
   // ticket altogether.
-  const { error: holdError } = standing
+  if (standing?.status === "declined") {
+    return { error: "The host has already answered this one." };
+  }
+
+  const { data: held, error: holdError } = standing
     ? await supabase
         .from("event_registrations")
         .update({ status: "pending" })
         .eq("id", standing.id)
-    : await supabase.from("event_registrations").insert({
-        event_id: eventId,
-        profile_id: user.id,
-        status: "pending",
-      });
+        .select("status")
+        .maybeSingle()
+    : await supabase
+        .from("event_registrations")
+        .insert({
+          event_id: eventId,
+          profile_id: user.id,
+          status: "pending",
+        })
+        .select("status")
+        .maybeSingle();
 
-  if (holdError) {
-    return { error: "That place could not be held. Try again in a moment." };
+  if (holdError || !held) {
+    return {
+      error: /full|already happened|not taking/i.test(holdError?.message ?? "")
+        ? holdError!.message
+        : "That place could not be held. Try again in a moment.",
+    };
+  }
+
+  // The last place went while they were deciding: the database put them on
+  // the waiting list instead (0100), and nobody pays for a waiting list.
+  if (held.status === "waitlist") {
+    revalidatePath(`/events/${slug}`);
+    return { error: "The last place has just gone, so you are on the waiting list. Nothing was charged." };
   }
 
   const stripe = getStripe();

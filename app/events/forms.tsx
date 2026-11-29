@@ -11,14 +11,14 @@ import {
 export function RegisterForm({
   eventId,
   slug,
-  requiresApproval,
   isVisitor,
   label,
   waitingList = false,
 }: {
   eventId: string;
   slug: string;
-  requiresApproval: boolean;
+  // Kept so callers need not change; the database decides approval now.
+  requiresApproval?: boolean;
   isVisitor: boolean;
   label: string;
   waitingList?: boolean;
@@ -31,16 +31,16 @@ export function RegisterForm({
   if (state.done === "confirmed") {
     return (
       <div className="flag ok">
-        You are registered. A reminder comes the day before and an hour before
-        it starts.
+        You are registered. Everything you need is on this page, and it is in
+        your calendar once you add it.
       </div>
     );
   }
   if (state.done === "waiting") {
     return (
       <div className="flag ok">
-        You are on the list. If a place comes free you get it, and you will
-        hear by email.
+        You are on the waiting list. If a place comes free it goes to whoever
+        has waited longest, and you will hear straight away.
       </div>
     );
   }
@@ -58,7 +58,6 @@ export function RegisterForm({
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       <input type="hidden" name="event_id" value={eventId} />
       <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="requires_approval" value={requiresApproval ? "1" : "0"} />
       <input type="hidden" name="is_visitor" value={isVisitor ? "1" : "0"} />
       <input type="hidden" name="waiting_list" value={waitingList ? "1" : "0"} />
 
@@ -87,9 +86,11 @@ export function RegisterForm({
 export function CancelForm({
   eventId,
   slug,
+  label = "Cancel my place",
 }: {
   eventId: string;
   slug: string;
+  label?: string;
 }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(
     cancelRegistration,
@@ -105,7 +106,7 @@ export function CancelForm({
       <input type="hidden" name="event_id" value={eventId} />
       <input type="hidden" name="slug" value={slug} />
       <button className="btn btn-ghost" type="submit" disabled={pending}>
-        {pending ? "Cancelling" : "Cancel my place"}
+        {pending ? "Cancelling" : label}
       </button>
     </form>
   );
@@ -130,9 +131,11 @@ export function GuestRegisterForm({
   if (state.done) {
     return (
       <div className="flag ok">
-        {requiresApproval
-          ? "Thank you. The host will confirm your place by email."
-          : "You are registered. Details are on their way by email."}
+        {state.done === "waitlist"
+          ? "The event is full, so you are on the waiting list. If a place comes free it is yours, and we will write."
+          : state.done === "pending"
+            ? "Thank you. The host confirms each place and will write to you."
+            : "You are registered. Details are on their way by email."}
       </div>
     );
   }
@@ -142,11 +145,6 @@ export function GuestRegisterForm({
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       <input type="hidden" name="event_id" value={eventId} />
       <input type="hidden" name="slug" value={slug} />
-      <input
-        type="hidden"
-        name="requires_approval"
-        value={requiresApproval ? "1" : "0"}
-      />
 
       <div className="formgrid">
         <label className="field">
@@ -177,8 +175,8 @@ export function GuestRegisterForm({
 
       {priced ? (
         <div className="flag hold">
-          This event has a guest price. Payment opens after you register,
-          once card payments are switched on.
+          This event has a guest price. Register here and the host confirms
+          your place once payment is arranged with you.
         </div>
       ) : null}
 

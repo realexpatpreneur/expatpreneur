@@ -8,7 +8,7 @@ import { slugify, zonedToUtc } from "@/lib/events";
 import { offerThePlaceOn } from "@/app/events/actions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "@/lib/notify";
-import { sendEmailToMember, url } from "@/lib/email";
+import { sendEmail, sendEmailToMember, url } from "@/lib/email";
 import { whenText } from "@/lib/events";
 import { record } from "@/lib/audit";
 import { refundTicketsFor } from "@/app/upgrade/actions";
@@ -101,6 +101,18 @@ export async function saveEvent(
 
   const venue = String(formData.get("venue") ?? "").trim();
 
+  const capacity = Number(formData.get("capacity") || 0);
+  const visitorPlaces = Number(formData.get("visitor_places") || 0);
+  if (!Number.isInteger(capacity) || capacity < 1) {
+    return { error: "Capacity needs to be at least 1." };
+  }
+  if (!Number.isInteger(visitorPlaces) || visitorPlaces < 0 || visitorPlaces > capacity) {
+    return { error: "Places for visiting members need to be between 0 and the capacity." };
+  }
+  if (endsAt && endsAt <= startsAt) {
+    return { error: "The end time needs to be after the start time." };
+  }
+
   // A Zoom room is a venue like any other. Pasting one is what makes the
   // event online, so nobody has to remember to write the word as well.
   const onlineUrl = String(formData.get("online_url") ?? "").trim();
@@ -128,8 +140,8 @@ export async function saveEvent(
     tier: String(formData.get("tier") ?? "all"),
     requires_approval: Boolean(formData.get("requires_approval")),
     show_guest_list: Boolean(formData.get("show_guest_list")),
-    capacity: Number(formData.get("capacity") ?? 30),
-    visitor_places: Number(formData.get("visitor_places") ?? 0),
+    capacity,
+    visitor_places: visitorPlaces,
     price_cents: Math.round(Number(formData.get("price") ?? 0) * 100),
     // Empty means members pay the same as everybody else.
     member_price_cents:
@@ -183,8 +195,12 @@ export async function saveEvent(
     if (before) {
       const calledOff =
         before.status !== "cancelled" && row.status === "cancelled";
+      // Compared as moments: the database writes "+00:00" and the form
+      // "Z", so comparing the text said the time had moved on every save,
+      // and every guest was emailed "Something has changed" whenever
+      // anybody fixed a typo.
       const moved =
-        before.starts_at !== row.starts_at ||
+        new Date(before.starts_at).getTime() !== new Date(row.starts_at).getTime() ||
         (before.venue ?? "") !== (row.venue ?? "") ||
         (before.address ?? "") !== (row.address ?? "") ||
         (before.online_url ?? "") !== (row.online_url ?? "");
@@ -211,7 +227,9 @@ export async function saveEvent(
 
   const { data, error } = await supabase
     .from("events")
-    .insert({ ...row, slug: slugify(title) })
+    // Whoever creates it hosts it: the page names them, and requests to
+    // come go to them. Nothing set this, so no event had a host.
+    .insert({ ...row, slug: slugify(title), host_id: admin.userId })
     .select("id")
     .maybeSingle();
 
@@ -228,22 +246,58 @@ export async function decideRegistration(
   await requireAdmin();
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const registrationId = String(formData.get("registration_id"));
+  const decision = String(formData.get("decision")) === "declined" ? "declined" : "confirmed";
+
+  const { data: row, error } = await supabase
     .from("event_registrations")
-    .update({ status: String(formData.get("decision") ?? "confirmed") })
-    .eq("id", String(formData.get("registration_id")));
+    .update({ status: decision })
+    .eq("id", registrationId)
+    .select("profile_id, guest_email, guest_name")
+    .maybeSingle();
 
   if (error) return { error: error.message };
 
-  // Declining somebody frees a place, and the next person waiting takes it.
   const eventId = String(formData.get("event_id"));
-  if (String(formData.get("decision")) === "declined") {
-    const { data: event } = await supabase
-      .from("events")
-      .select("slug")
-      .eq("id", eventId)
-      .maybeSingle();
-    if (event?.slug) await offerThePlaceOn(eventId, event.slug);
+  const { data: event } = await supabase
+    .from("events")
+    .select("slug, title, starts_at, ends_at, timezone, venue, is_online, visibility")
+    .eq("id", eventId)
+    .maybeSingle();
+
+  // The person who asked hears the answer. The form told them it would
+  // arrive in their notifications, and nothing ever sent it.
+  if (event && row) {
+    const yes = decision === "confirmed";
+    const heading = yes ? `You are in: ${event.title}` : `Not this time: ${event.title}`;
+    const lines = yes
+      ? [
+          "The host has confirmed your place.",
+          whenText(event),
+          event.is_online ? "Online. The link is on the event page nearer the time." : event.venue ?? "The venue is on the event page.",
+        ]
+      : ["The host could not offer you a place at this one.", "There will be others, and they are on the events page."];
+    try {
+      if (row.profile_id) {
+        await notify(row.profile_id, "event", heading, lines[0], `/events/${event.slug}`);
+        const service = createAdminClient();
+        const { data: person } = await service.from("profiles").select("email").eq("id", row.profile_id).maybeSingle();
+        await sendEmailToMember(row.profile_id, "events", person?.email ?? null, heading, event.title, lines, {
+          label: "Open the event",
+          href: url(`/events/${event.slug}`),
+        });
+      } else if (row.guest_email) {
+        await sendEmail(row.guest_email, heading, event.title, lines, {
+          label: "See the event",
+          href: url(`/e/${event.slug}`),
+        });
+      }
+    } catch {
+      // The decision stands either way.
+    }
+
+    // Declining somebody frees a place, and the next person waiting takes it.
+    if (!yes) await offerThePlaceOn(eventId, event.slug);
   }
 
   revalidatePath(`/admin/events/${eventId}`);

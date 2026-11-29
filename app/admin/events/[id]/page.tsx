@@ -28,7 +28,7 @@ export default async function AdminEventPage({
   if (!data) notFound();
   const event = data as EventRow;
 
-  const [{ data: registrations }, { data: village }] = await Promise.all([
+  const [{ data: registrations }, { data: village }, { data: payments }] = await Promise.all([
     supabase
       .from("event_registrations")
       .select("id, profile_id, guest_name, guest_email, guest_company, guest_city, guest_hopes, status, is_visitor, note, checked_in_at")
@@ -37,7 +37,20 @@ export default async function AdminEventPage({
     event.village_id
       ? supabase.from("villages").select("name").eq("id", event.village_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    // Who has paid, so a held place on a paid event is not confirmed by
+    // mistake before the money has arrived.
+    event.price_cents > 0
+      ? supabase.from("payments").select("profile_id").eq("event_id", id).eq("status", "paid")
+      : Promise.resolve({ data: [] as { profile_id: string | null }[] }),
   ]);
+  const paidBy = new Set((payments ?? []).map((p) => p.profile_id).filter(Boolean));
+  const STATUS_WORDS: Record<string, string> = {
+    confirmed: "Going",
+    pending: "Waiting for approval",
+    waitlist: "On the waiting list",
+    declined: "Declined",
+    cancelled: "Cancelled",
+  };
 
   const memberIds = (registrations ?? [])
     .map((r) => r.profile_id)
@@ -51,6 +64,7 @@ export default async function AdminEventPage({
 
   const rows = registrations ?? [];
   const waiting = rows.filter((r) => r.status === "pending");
+  const onWaitlist = rows.filter((r) => r.status === "waitlist");
   const confirmed = rows.filter((r) => r.status === "confirmed");
   const checkedIn = rows.filter((r) => r.checked_in_at);
   const nameOf = (row: (typeof rows)[number]) =>
@@ -105,7 +119,7 @@ export default async function AdminEventPage({
       ) : null}
 
       <section className="sec">
-        <div className="g3">
+        <div className="g3 g4">
           <div className="panel">
             <h3>Registered</h3>
             <p className="lead" style={{ margin: 0 }}>
@@ -116,6 +130,12 @@ export default async function AdminEventPage({
             <h3>Waiting for approval</h3>
             <p className="lead" style={{ margin: 0 }}>
               {waiting.length}
+            </p>
+          </div>
+          <div className="panel">
+            <h3>On the waiting list</h3>
+            <p className="lead" style={{ margin: 0 }}>
+              {onWaitlist.length}
             </p>
           </div>
           <div className="panel">
@@ -154,6 +174,11 @@ export default async function AdminEventPage({
                     {row.guest_email ?? ""}
                     {row.note ? ` ${row.note}` : ""}
                   </div>
+                  {event.price_cents > 0 ? (
+                    <span className={`chip ${row.profile_id && paidBy.has(row.profile_id) ? "chip-mint" : "chip-sun"}`}>
+                      {row.profile_id && paidBy.has(row.profile_id) ? "Ticket paid" : "Not paid yet"}
+                    </span>
+                  ) : null}
                 </div>
                 <div className="rowmeta">
                   <DecisionButtons registrationId={row.id} eventId={id} />
@@ -180,7 +205,7 @@ export default async function AdminEventPage({
                       : row.is_visitor
                         ? "Visiting member"
                         : "Member"}
-                    . {row.status}.
+                    . {STATUS_WORDS[row.status] ?? row.status}.
                   </div>
                 </div>
                 <div className="rowmeta">
@@ -191,7 +216,7 @@ export default async function AdminEventPage({
                       checkedIn={Boolean(row.checked_in_at)}
                     />
                   ) : (
-                    <span className="chip">{row.status}</span>
+                    <span className="chip">{STATUS_WORDS[row.status] ?? row.status}</span>
                   )}
                 </div>
               </div>

@@ -101,6 +101,11 @@ export default async function EventPage({
     .order("created_at", { ascending: false })
     .limit(24);
 
+  // Every confirmed place, not just the ones this reader can see: with a
+  // private guest list a member sees only their own row, and the event
+  // never looked full. Falls back to the visible count until 0100 is run.
+  const { data: placesTaken } = await supabase.rpc("event_places_taken", { p_event: event.id });
+
   const isOver = new Date(event.starts_at).getTime() < requestTime();
 
   // The address and the link are not left sitting on a page for weeks.
@@ -108,14 +113,17 @@ export default async function EventPage({
     (new Date(event.starts_at).getTime() - requestTime()) / 3600000;
   const detailsOut = hoursAway <= (event.release_hours ?? 48);
   const blocked = registrationBlock(event, member);
-  // Going means going. A cancelled registration obviously is not, and
-  // neither is one the host declined or one still sitting on the
-  // waitlist, both of which this counted as registered.
-  const registered =
-    mine !== null && (mine.status === "confirmed" || mine.status === "pending");
+  // Going means a confirmed place: that is who gets the link, the address
+  // and the reminders. On the list also covers a request waiting for the
+  // host and the waiting list, which used to show the register button
+  // again with no sign of where the person stood and no way to leave.
+  const going = mine?.status === "confirmed";
+  const onList =
+    mine !== null && ["confirmed", "pending", "waitlist"].includes(mine.status);
+  const declined = mine?.status === "declined";
   const visiting =
     event.village_id !== null && event.village_id !== member.village_id;
-  const taken = (guests ?? []).length;
+  const taken = typeof placesTaken === "number" ? placesTaken : (guests ?? []).length;
 
   return (
     <WorkspaceShell kind="member" nav="/events">
@@ -164,21 +172,21 @@ export default async function EventPage({
                   <dt>Where</dt>
                   <dd>
                     {event.is_online ? (
-                      registered && detailsOut && details?.online_url ? (
+                      going && detailsOut && details?.online_url ? (
                         <a href={details.online_url} target="_blank" rel="noreferrer">
                           {details.online_url}
                         </a>
-                      ) : registered ? (
+                      ) : going ? (
                         `Online. The link appears here ${event.release_hours ?? 48} hours before, and comes by email.`
                       ) : (
-                        "Online. The link goes to people who are registered."
+                        "Online. The link goes to people whose place is confirmed."
                       )
-                    ) : registered && detailsOut ? (
+                    ) : going && detailsOut ? (
                       `${event.venue ?? ""}${details?.address ? `. ${details.address}` : ""}`
-                    ) : registered ? (
+                    ) : going ? (
                       `${event.venue ?? "To be confirmed"}. The full address appears here ${event.release_hours ?? 48} hours before, and comes by email.`
                     ) : (
-                      `${event.venue ?? "To be confirmed"}. The full address goes to people who are registered.`
+                      `${event.venue ?? "To be confirmed"}. The full address goes to people whose place is confirmed.`
                     )}
                   </dd>
                   <dt>Host</dt>
@@ -238,7 +246,7 @@ export default async function EventPage({
                       ))}
                     </div>
                   )}
-                  {registered ? (
+                  {going ? (
                     <div style={{ marginTop: 16 }}>
                       <PhotoForm eventId={event.id} slug={event.slug} />
                     </div>
@@ -280,7 +288,7 @@ export default async function EventPage({
 
             <div className="stack">
               <div className="panel">
-                {registered ? (
+                {onList ? (
                   <>
                     <p>
                       <span className="chip chip-mint">
@@ -305,12 +313,46 @@ export default async function EventPage({
                             : "A reminder comes an hour before it starts."}
                       </p>
                     ) : null}
-                    <p>
-                      <a className="btn btn-ghost" href={`/events/${event.slug}/calendar`}>
-                        Add to calendar
-                      </a>
+                    {mine?.status === "waitlist" ? (
+                      <p className="muted small">
+                        If a place comes free it goes to whoever has waited
+                        longest, and you hear straight away.
+                      </p>
+                    ) : mine?.status === "pending" ? (
+                      <p className="muted small">
+                        {ticketPrice(event, paying)
+                          ? "Your place is held. It is confirmed once your ticket is paid or the host confirms it."
+                          : "The host has your request. Their answer comes to your notifications."}
+                      </p>
+                    ) : null}
+                    {mine?.status !== "waitlist" ? (
+                      <p>
+                        <a className="btn btn-ghost" href={`/events/${event.slug}/calendar`}>
+                          Add to calendar
+                        </a>
+                      </p>
+                    ) : null}
+                    <CancelForm
+                      eventId={event.id}
+                      slug={event.slug}
+                      label={
+                        mine?.status === "waitlist"
+                          ? "Leave the waiting list"
+                          : mine?.status === "pending"
+                            ? "Withdraw my request"
+                            : "Cancel my place"
+                      }
+                    />
+                  </>
+                ) : declined ? (
+                  <>
+                    <h3>The host could not offer you a place</h3>
+                    <p className="muted small" style={{ marginTop: 8 }}>
+                      This one is settled. Other events are on the events page.
                     </p>
-                    <CancelForm eventId={event.id} slug={event.slug} />
+                    <Link className="btn btn-ghost" href="/events">
+                      See what else is on
+                    </Link>
                   </>
                 ) : blocked ? (
                   <>
@@ -365,8 +407,8 @@ export default async function EventPage({
                   <>
                     <h3>{priceText(event, paying)}</h3>
                     <p className="muted small" style={{ marginTop: 8 }}>
-                      Tickets are not being taken online yet. Register here and
-                      the host will sort the payment with you.
+                      Tickets are not being taken online yet. Register here,
+                      and the host confirms your place once you have paid them.
                     </p>
                     <RegisterForm
                       eventId={event.id}

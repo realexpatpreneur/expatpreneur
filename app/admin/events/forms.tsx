@@ -44,6 +44,7 @@ export function EventForm({
     online_url?: string | null;
     release_hours?: number | null;
     status?: string;
+    refund_policy?: string | null;
   };
 }) {
   const [state, action, pending] = useActionState<EventFormState, FormData>(
@@ -240,6 +241,7 @@ export function EventForm({
               name="capacity"
               type="number"
               min={1}
+              required
               defaultValue={event?.capacity ?? 30}
             />
           </label>
@@ -294,7 +296,7 @@ export function EventForm({
         </div>
         <label className="field">
           <span>Refunds</span>
-          <select name="refund_policy" defaultValue="48h">
+          <select name="refund_policy" defaultValue={event?.refund_policy ?? "48h"}>
             <option value="48h">Up to 48 hours before</option>
             <option value="none">No refunds</option>
             <option value="case">Case by case</option>
