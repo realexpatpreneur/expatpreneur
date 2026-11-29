@@ -316,7 +316,7 @@ export default async function LearningPage({
                 const locked =
                   course.tier === "paid" && (!member || !isPaid(member));
                 return (
-                  <article className="card" key={course.id}>
+                  <article className="card mk-card" key={course.id}>
                     <Link href={`/learning/${course.slug}`}>
                       {course.cover_url ? (
                         <div className="cover photo">
@@ -324,14 +324,16 @@ export default async function LearningPage({
                           <img src={course.cover_url} alt="" />
                         </div>
                       ) : (
-                        <div className={`cover ${covers[i % covers.length]}`}>
-                          {course.title}
-                        </div>
+                        <div className={`cover ${covers[i % covers.length]}`} aria-hidden="true" />
                       )}
+                      <div className="mk-body">
                       <div className="kind">
                         {course.format === "live" ? "Live workshop" : "Recorded"}
                         {course.duration ? `, ${course.duration}` : ""}
                       </div>
+                      {/* The title was only ever printed on the coloured
+                          cover, so a course with a photo had none. */}
+                      <h3>{course.title}</h3>
                       <p>{course.summary}</p>
                       <div className="meta">
                         {progress ? (
@@ -349,6 +351,7 @@ export default async function LearningPage({
                             </span>
                           </>
                         )}
+                      </div>
                       </div>
                     </Link>
                   </article>
