@@ -39,11 +39,14 @@ export async function shareCard(slug: string) {
     (
       <div style={{ position: "relative", display: "flex", width: "100%", height: "100%", background: "#1F2D3A", fontFamily: "Inter" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={coverUrl} alt="" width={1200} height={630} style={{ position: "absolute", inset: 0, width: 1200, height: 630, objectFit: "cover" }} />
+        <img src={coverUrl} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover" }} />
         <div
           style={{
             position: "absolute",
-            inset: 0,
+            top: 0,
+            left: 0,
+            width: 1200,
+            height: 630,
             display: "flex",
             backgroundImage: "linear-gradient(180deg, rgba(10,16,24,0.15) 0%, rgba(10,16,24,0.55) 45%, rgba(10,16,24,0.94) 100%)",
           }}
