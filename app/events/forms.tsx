@@ -72,7 +72,7 @@ export function RegisterForm({
       ) : null}
 
       <label className="field">
-        <span>Anything the host should know?</span>
+        <span>A note for the host <em className="opt">optional</em></span>
         <input name="dietary" placeholder="Dietary needs, accessibility, arriving late" />
       </label>
 

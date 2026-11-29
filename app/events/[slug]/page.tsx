@@ -2,6 +2,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { requestTime } from "@/lib/now";
 import Link from "next/link";
 import { Ic } from "@/components/icon";
+import { Av } from "@/components/bits";
 import { Crumbs } from "@/components/crumbs";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -59,7 +60,7 @@ export default async function EventPage({
       event.host_id
         ? supabase
             .from("profiles")
-            .select("id, full_name, headline")
+            .select("id, full_name, headline, avatar_url")
             .eq("id", event.host_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -91,7 +92,7 @@ export default async function EventPage({
   const { data: guestProfiles } = event.show_guest_list && guestIds.length
     ? await supabase
         .from("profiles")
-        .select("id, full_name, headline")
+        .select("id, full_name, headline, avatar_url")
         .in("id", guestIds)
         .limit(30)
     : { data: [] };
@@ -127,110 +128,169 @@ export default async function EventPage({
     event.village_id !== null && event.village_id !== member.village_id;
   const taken = typeof placesTaken === "number" ? placesTaken : (guests ?? []).length;
 
+  // The date as a calendar page, in the event's own time zone.
+  const tz = event.timezone || "UTC";
+  const startsAt = new Date(event.starts_at);
+  const dayPart = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-GB", { timeZone: tz, ...o }).format(startsAt);
+  const left = Math.max(event.capacity - taken, 0);
+  const fill = Math.min(100, Math.round((taken / Math.max(event.capacity, 1)) * 100));
+  const people = guestProfiles ?? [];
+
+  const whereLine = event.is_online
+    ? details?.online_url
+      ? null
+      : going
+        ? `The link appears here ${event.release_hours ?? 48} hours before, and comes by email.`
+        : "The link goes to people whose place is confirmed."
+    : details?.address
+      ? details.address
+      : going && !detailsOut
+        ? `The full address appears here ${event.release_hours ?? 48} hours before.`
+        : going
+          ? null
+          : "The full address goes to people whose place is confirmed.";
+
   return (
     <WorkspaceShell kind="member" nav="/events">
-        <Crumbs trail={[["Events", "/events"], [event.title]]} />
-        <section className="ev-hero">
-          <div
-            className="ev-hero-photo"
-            style={{ backgroundImage: `url('${(event.cover_url || "/brand/members.jpg").replace(/'/g, "%27")}')` }}
-          />
-          <div className="ev-hero-t">
-            <span className={`ed-status ${visiting ? "re-wait" : "on"}`}>
-              {village?.name ? `${village.name} Village` : "Every Village"}
-              {event.visibility === "public" ? ", open to everyone" : ""}
-            </span>
+      <Crumbs trail={[["Events", "/events"], [event.title]]} />
+
+      <section className="evx-hero">
+        <div
+          className="evx-hero-img"
+          style={{ backgroundImage: `url('${(event.cover_url || "/brand/members.jpg").replace(/'/g, "%27")}')` }}
+          aria-hidden="true"
+        />
+        <div className="evx-hero-in">
+          <div className="evx-date" aria-label={dayPart({ weekday: "long", day: "numeric", month: "long" })}>
+            <span className="evx-date-m">{dayPart({ month: "short" })}</span>
+            <span className="evx-date-d">{dayPart({ day: "numeric" })}</span>
+            <span className="evx-date-w">{dayPart({ weekday: "short" })}</span>
+          </div>
+          <div className="evx-hero-t">
+            <div className="evx-tags">
+              <span>{village?.name ? `${village.name} Village` : "Every Village"}</span>
+              <span>{event.visibility === "public" ? "Open to everyone" : "Members"}</span>
+              <span>{event.is_online ? "Online" : "In person"}</span>
+              {isOver ? <span>Already happened</span> : null}
+            </div>
             <h1>{event.title}</h1>
             <p>
-              <Ic name="clock" />
               {whenText(event)}
-            </p>
-            <p>
-              <Ic name="pin" />
-              {event.is_online ? "Online" : event.venue ?? "To be confirmed"}
-            </p>
-            <p>
-              <Ic name="users" />
-              {taken} of {event.capacity} going
-              {host ? `, hosted by ${host.full_name}` : ""}
+              {event.is_online ? "" : event.venue ? ` \u00b7 ${event.venue}` : ""}
             </p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="sec">
-          <div className="gside">
-            <div className="stack">
-              <div className="panel">
-                <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>
-                  {event.description}
-                </p>
+      <div className="evx-layout">
+        <div className="evx-main">
+          <div className="evx-facts">
+            <div className="evx-fact">
+              <span className="evx-fact-ic"><Ic name="clock" /></span>
+              <div>
+                <small>When</small>
+                <b>{dayPart({ weekday: "long", day: "numeric", month: "long" })}</b>
+                <span>{whenText(event).replace(/^[^,]*,\s*/, "")}</span>
               </div>
+            </div>
+            <div className="evx-fact">
+              <span className="evx-fact-ic"><Ic name={event.is_online ? "video" : "pin"} /></span>
+              <div>
+                <small>Where</small>
+                <b>
+                  {event.is_online ? (
+                    details?.online_url ? (
+                      <a href={details.online_url} target="_blank" rel="noreferrer">
+                        Join online
+                      </a>
+                    ) : (
+                      "Online"
+                    )
+                  ) : (
+                    event.venue ?? "To be confirmed"
+                  )}
+                </b>
+                {whereLine ? <span>{whereLine}</span> : null}
+              </div>
+            </div>
+            <div className="evx-fact">
+              {host ? (
+                <Av name={host.full_name} src={host.avatar_url} className="evx-fact-av" />
+              ) : (
+                <span className="evx-fact-ic"><Ic name="user" /></span>
+              )}
+              <div>
+                <small>Host</small>
+                <b>
+                  {host ? <Link href={`/members/${host.id}`}>{host.full_name}</Link> : "The Local Admins"}
+                </b>
+                {host?.headline ? <span>{host.headline}</span> : null}
+              </div>
+            </div>
+          </div>
 
-              <div className="panel">
-                <h3>The detail</h3>
-                <dl className="kv">
-                  <dt>When</dt>
-                  <dd>{whenText(event)}</dd>
-                  <dt>Where</dt>
-                  <dd>
-                    {/* event_details only answers whoever runs the event, its
-                        host, and a confirmed guest once the details are
-                        released, so whatever it returns can be shown. */}
-                    {event.is_online ? (
-                      details?.online_url ? (
-                        <a href={details.online_url} target="_blank" rel="noreferrer">
-                          {details.online_url}
-                        </a>
-                      ) : going ? (
-                        `Online. The link appears here ${event.release_hours ?? 48} hours before, and comes by email.`
-                      ) : (
-                        "Online. The link goes to people whose place is confirmed."
-                      )
-                    ) : details?.address ? (
-                      `${event.venue ?? ""}. ${details.address}`
-                    ) : going && !detailsOut ? (
-                      `${event.venue ?? "To be confirmed"}. The full address appears here ${event.release_hours ?? 48} hours before, and comes by email.`
-                    ) : going ? (
-                      event.venue ?? "To be confirmed"
-                    ) : (
-                      `${event.venue ?? "To be confirmed"}. The full address goes to people whose place is confirmed.`
-                    )}
-                  </dd>
-                  <dt>Host</dt>
-                  <dd>
-                    {host ? (
-                      <Link href={`/members/${host.id}`}>{host.full_name}</Link>
-                    ) : (
-                      "The Local Admins"
-                    )}
-                  </dd>
-                  <dt>Who can register</dt>
-                  <dd>
-                    {audienceText(event, audienceName)}
-                    {event.requires_approval
-                      ? ". The host approves each registration."
-                      : ""}
-                  </dd>
-                  <dt>Price</dt>
-                  <dd>
-                    {priceText(event, paying)}
-                    {!paying && memberSaving(event)
-                      ? `. ${memberSaving(event)}`
-                      : ""}
-                  </dd>
-                  <dt>Places</dt>
-                  <dd>
-                    {taken} of {event.capacity} taken
-                    {event.visitor_places
-                      ? `. ${event.visitor_places} kept for visiting members.`
-                      : ""}
-                  </dd>
-                </dl>
+          {event.description ? (
+            <section className="evx-about">
+              <h2>About this event</h2>
+              <p>{event.description}</p>
+            </section>
+          ) : null}
+
+          <section className="evx-panel">
+            <h2>Good to know</h2>
+            <dl className="evx-kv">
+              <div>
+                <dt><Ic name="users" /> Who can come</dt>
+                <dd>
+                  {audienceText(event, audienceName)}
+                  {event.requires_approval ? ". The host approves each place." : ""}
+                </dd>
               </div>
+              <div>
+                <dt><Ic name="tag" /> Price</dt>
+                <dd>
+                  {priceText(event, paying)}
+                  {!paying && memberSaving(event) ? `. ${memberSaving(event)}` : ""}
+                </dd>
+              </div>
+              <div>
+                <dt><Ic name="grid" /> Places</dt>
+                <dd>
+                  {taken} of {event.capacity} taken
+                  {event.visitor_places ? `, ${event.visitor_places} kept for visiting members` : ""}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="evx-panel">
+            <div className="evx-head">
+              <h2>Who is going</h2>
+              <span>{taken} {taken === 1 ? "person" : "people"}</span>
+            </div>
+            {!event.show_guest_list ? (
+              <p className="evx-quiet">The host keeps the guest list private for this event.</p>
+            ) : people.length === 0 ? (
+              <p className="evx-quiet">Nobody yet. Be the first.</p>
+            ) : (
+              <div className="evx-people">
+                {people.map((person) => (
+                  <Link key={person.id} href={`/members/${person.id}`} className="evx-person">
+                    <Av name={person.full_name} src={person.avatar_url} />
+                    <span>
+                      <b>{person.full_name}</b>
+                      {person.headline ? <small>{person.headline}</small> : null}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
 
               {isOver || (photos ?? []).length ? (
-                <div className="panel">
-                  <h3>Photographs</h3>
+                <section className="evx-panel">
+                  <h2>Photographs</h2>
                   {(photos ?? []).length === 0 ? (
                     <p className="muted small" style={{ marginTop: 8 }}>
                       None yet. If you were there, put one up.
@@ -258,43 +318,31 @@ export default async function EventPage({
                       <PhotoForm eventId={event.id} slug={event.slug} />
                     </div>
                   ) : null}
-                </div>
+                </section>
               ) : null}
 
-              <div className="panel">
-                <h3>Going</h3>
-                {event.show_guest_list ? (
-                  (guestProfiles ?? []).length === 0 ? (
-                    <p className="muted small" style={{ marginTop: 8 }}>
-                      Nobody yet. Be the first.
-                    </p>
-                  ) : (
-                    <div className="divide" style={{ marginTop: 12 }}>
-                      {(guestProfiles ?? []).map((person) => (
-                        <Link
-                          className="li linkrow"
-                          key={person.id}
-                          href={`/members/${person.id}`}
-                        >
-                          <div>
-                            <b>{person.full_name}</b>
-                            <div className="muted small">{person.headline}</div>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  )
-                ) : (
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    The host keeps the guest list private for this event.{" "}
-                    {taken} people are registered.
-                  </p>
-                )}
-              </div>
-            </div>
+        </div>
 
-            <div className="stack">
-              <div className="panel">
+        <aside className="evx-side">
+          <div className="evx-reg">
+            <div className="evx-reg-top">
+              <b>{priceText(event, paying)}</b>
+              <span>{dayPart({ weekday: "short", day: "numeric", month: "short" })}</span>
+            </div>
+            {!isOver ? (
+              <div className="evx-meter" aria-label={`${taken} of ${event.capacity} places taken`}>
+                <div className="evx-meter-bar">
+                  <i style={{ width: `${fill}%` }} />
+                </div>
+                <span>
+                  {left === 0 ? "Full" : `${left} ${left === 1 ? "place" : "places"} left`}
+                  <em>
+                    {taken} of {event.capacity} going
+                  </em>
+                </span>
+              </div>
+            ) : null}
+            <div className="evx-reg-body">
                 {onList ? (
                   <>
                     <p>
@@ -434,20 +482,17 @@ export default async function EventPage({
                     label={visiting ? "Register as a visitor" : "Register"}
                   />
                 )}
-              </div>
-
-              {visiting ? (
-                <div className="panel panel-wash">
-                  <h3>Visiting {village?.name}</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    The Local Admins will see you are coming and can introduce
-                    you to members.
-                  </p>
-                </div>
-              ) : null}
             </div>
           </div>
-        </section>
-      </WorkspaceShell>
+
+          {visiting ? (
+            <div className="evx-visit">
+              <b>Visiting {village?.name}</b>
+              <p>The Local Admins will see you are coming and can introduce you to members.</p>
+            </div>
+          ) : null}
+        </aside>
+      </div>
+    </WorkspaceShell>
   );
 }
