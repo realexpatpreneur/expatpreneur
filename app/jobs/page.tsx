@@ -1,5 +1,6 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
-import { Empty } from "@/components/empty";
+import { Tile, KindMark, PageTop } from "@/components/tile";
+import { Ic } from "@/components/icon";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, timeAgo } from "@/lib/member";
@@ -10,6 +11,12 @@ const kindLabel: Record<string, string> = {
   job: "Hiring",
   freelance: "Freelance",
   partner: "Partner",
+};
+
+const KIND_MARK: Record<string, { icon: string; tone: "blue" | "sun" | "mint" }> = {
+  job: { icon: "briefcase", tone: "blue" },
+  freelance: { icon: "edit", tone: "sun" },
+  partner: { icon: "hand", tone: "mint" },
 };
 
 export default async function JobsPage({
@@ -23,7 +30,7 @@ export default async function JobsPage({
 
   let query = supabase
     .from("jobs")
-    .select("id, title, kind, location, remote, compensation, status, created_at, poster_id, reach, village_id")
+    .select("id, title, kind, location, remote, compensation, status, created_at, poster_id, reach, village_id, description")
     .eq("status", "open")
     .order("created_at", { ascending: false })
     .limit(60);
@@ -35,72 +42,88 @@ export default async function JobsPage({
 
   const ids = [...new Set((jobs ?? []).map((j) => j.poster_id))];
   const { data: people } = ids.length
-    ? await supabase.from("profiles").select("id, full_name").in("id", ids)
+    ? await supabase.from("profiles").select("id, full_name, avatar_url").in("id", ids)
     : { data: [] };
+
+  const rows = jobs ?? [];
 
   return (
     <WorkspaceShell kind="member" nav="/jobs">
-        <section className="sec">
-          <h1>Jobs and freelance</h1>
-          <p className="lead">
-            Members hiring members.
-          </p>
-          {done ? <div className="flag ok">Posted.</div> : null}
-          <p>
-            <Link className="btn btn-primary" href="/jobs/new">
-              Post something
-            </Link>
-          </p>
-          <div className="tabs">
-            {[
+      <PageTop
+        title="Jobs and freelance"
+        lead="Members hiring members, freelancers offering their time, and people looking for a partner."
+        action={
+          <Link className="btn btn-primary" href="/jobs/new">
+            <Ic name="plus" />
+            Post something
+          </Link>
+        }
+      />
+      {done ? <div className="flag ok" style={{ marginBottom: 20 }}>Posted.</div> : null}
+
+      <div className="ws-tools">
+        <div className="filters">
+          {(
+            [
               ["all", "Everything"],
               ["job", "Hiring"],
               ["freelance", "Freelance"],
               ["partner", "Partners"],
               ["mine", "Mine"],
-            ].map(([key, label]) => (
-              <Link
-                key={key}
-                className={`chip ${show === key ? "chip-mint" : ""}`}
-                href={`/jobs?show=${key}`}
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
-        </section>
+            ] as [string, string][]
+          ).map(([key, label]) => (
+            <Link key={key} className={`fchip ${show === key ? "on" : ""}`} href={`/jobs?show=${key}`}>
+              {label}
+            </Link>
+          ))}
+        </div>
+      </div>
 
-        <section className="sec">
-          {(jobs ?? []).length === 0 ? (
-            <Empty line="Nothing open at the moment." />
-          ) : (
-            <div className="divide">
-              {(jobs ?? []).map((job) => (
-                <Link className="li linkrow" key={job.id} href={`/jobs/${job.id}`}>
-                  <div>
-                    <span className="chip chip-blue">{kindLabel[job.kind] ?? job.kind}</span>{" "}
-                    <b>{job.title}</b>
-                    <div className="muted small">
-                      {people?.find((p) => p.id === job.poster_id)?.full_name ??
-                        "A member"}
-                      . {job.location ?? "Location not given"}
-                      {job.remote ? ", remote possible" : ""}.{" "}
-                      {timeAgo(job.created_at)}.
-                    </div>
-                  </div>
-                  <div className="rowmeta">
-                    {job.compensation ? (
-                      <span className="chip">{job.compensation}</span>
-                    ) : null}
-                    {job.reach === "all_villages" ? (
-                      <span className="chip">Every Village</span>
-                    ) : null}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      </WorkspaceShell>
+      {rows.length === 0 ? (
+        <div className="tiles-empty">
+          <Ic name="briefcase" />
+          <div>
+            Nothing open at the moment. <Link href="/jobs/new">Post the first one</Link>.
+          </div>
+        </div>
+      ) : (
+        <div className="tiles">
+          {rows.map((job) => {
+            const poster = people?.find((p) => p.id === job.poster_id);
+            const mark = KIND_MARK[job.kind] ?? KIND_MARK.job;
+            const excerpt = (job.description ?? "").replace(/\s+/g, " ").trim();
+            return (
+              <Tile
+                key={job.id}
+                href={`/jobs/${job.id}`}
+                mark={<KindMark icon={mark.icon} tone={mark.tone} />}
+                kicker={
+                  <>
+                    {kindLabel[job.kind] ?? job.kind}
+                    {job.remote ? " · Remote possible" : ""}
+                  </>
+                }
+                title={job.title}
+                text={
+                  job.compensation
+                    ? `${job.compensation}. ${excerpt}`.slice(0, 150)
+                    : excerpt.slice(0, 150) || null
+                }
+                people={poster ? [{ name: poster.full_name, src: poster.avatar_url }] : undefined}
+                foot={
+                  <>
+                    <b style={{ fontWeight: 500, color: "var(--s-ink)" }}>{poster?.full_name ?? "A member"}</b>
+                    <span aria-hidden="true">·</span>
+                    {job.location ?? (job.reach === "all_villages" ? "Every Village" : "Location not given")}
+                    <span aria-hidden="true">·</span>
+                    {timeAgo(job.created_at)}
+                  </>
+                }
+              />
+            );
+          })}
+        </div>
+      )}
+    </WorkspaceShell>
   );
 }
