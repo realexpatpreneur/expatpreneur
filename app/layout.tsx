@@ -8,6 +8,7 @@ import "./design.css";
 import "./workspace.css";
 // The workspace shell and its type, after Circle's own app.
 import "./shell.css";
+import "./course.css";
 import { siteUrl, siteName, siteDescription } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 

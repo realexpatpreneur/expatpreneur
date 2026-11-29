@@ -7,7 +7,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
 import { Lock } from "@/components/lock";
-import { CourseForm } from "./forms";
+import { CreateCourseForm } from "./forms";
 
 export const metadata = { title: "Educator, ExpatPreneurs Global" };
 
@@ -67,7 +67,7 @@ export default async function EducatorPage({
           actions={
             isEducator ? (
               <AddPanel label="New course">
-                <CourseForm />
+                <CreateCourseForm />
               </AddPanel>
             ) : null
           }
@@ -125,43 +125,38 @@ export default async function EducatorPage({
               {(courses ?? []).length === 0 ? (
                 <Empty line="Nothing yet." />
               ) : (
-                (courses ?? []).map((course) => (
-                  <div className="panel" key={course.id}>
-                    <div className="row" style={{ justifyContent: "space-between" }}>
-                      <h3>{course.title}</h3>
+                <div className="cb-courses">
+                {(courses ?? []).map((course) => {
+                  const state =
+                    course.status === "published"
+                      ? course.review === "approved"
+                        ? ["on", "Published"]
+                        : course.review === "refused"
+                          ? ["off", "Not approved"]
+                          : ["re-wait", "Waiting to be read"]
+                      : course.status === "retired"
+                        ? ["off", "Retired"]
+                        : ["off", "Draft"];
+                  return (
+                    <Link className="cb-ccard" key={course.id} href={`/educator/${course.slug}`}>
                       <span
-                        className={`chip ${
-                          course.status === "published" && course.review === "approved"
-                            ? "chip-mint"
-                            : ""
-                        }`}
+                        className="cb-ccard-cover"
+                        style={course.cover_url ? { backgroundImage: `url('${String(course.cover_url).replace(/'/g, "%27")}')` } : undefined}
                       >
-                        {course.status === "published" && course.review !== "approved"
-                          ? "waiting to be read"
-                          : course.status}
+                        {course.cover_url ? null : <Ic name="book" />}
                       </span>
-                    </div>
-                    <p className="muted small" style={{ marginTop: 8 }}>
-                      {course.summary}
-                    </p>
-                    {course.status === "published" && course.review !== "approved" ? (
-                      <p className="muted small">
-                        {course.review === "refused"
-                          ? "This one was refused."
-                          : "Somebody reads every course before it goes out to members."}
-                        {course.review_note ? ` ${course.review_note}` : ""}
-                      </p>
-                    ) : null}
-                    <div className="row">
-                      <Link className="btn btn-ghost" href={`/educator/${course.slug}`}>
-                        Lessons
-                      </Link>
-                      <Link className="btn btn-ghost" href={`/learning/${course.slug}`}>
-                        See it as a member
-                      </Link>
-                    </div>
-                  </div>
-                ))
+                      <span className="cb-ccard-b">
+                        <span className={`ed-status ${state[0]}`}>{state[1]}</span>
+                        <b>{course.title}</b>
+                        {course.summary ? <small>{course.summary}</small> : null}
+                        <em>
+                          {course.format === "live" ? "Live" : "Recorded"} · Open the builder
+                          <Ic name="arrowr" />
+                        </em>
+                      </span>
+                    </Link>
+                  );
+                })}                </div>
               )}
             </div>
             {isEducator ? null : (

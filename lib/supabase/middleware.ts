@@ -62,6 +62,7 @@ const ALWAYS_OPEN = [
   "/legal",
   "/menu",
   "/e",
+  "/certificates",
   "/reset-password",
   "/auth",
   "/api",
