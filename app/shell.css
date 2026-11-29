@@ -883,3 +883,8 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
    inside the search frame it sits level with the words. */
 .mapp.ws form.sf > button[type="submit"],.mapp.ws form.sf > input{margin:0 !important}
 .mapp.ws form.sf{margin-bottom:0}
+/* The same for the big search panel: the general form rule pushed its
+   button down from the field, so it sat low in the frame. */
+.mapp.ws form.sx-box > button[type="submit"],.mapp.ws form.sx-box > input{margin:0 !important}
+.mapp.ws form.sx-box{height:58px}
+.mapp.ws form.sx-box > input{height:100%}
