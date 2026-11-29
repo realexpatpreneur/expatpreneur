@@ -732,6 +732,17 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws .m-ask-scope form{max-width:560px}
 @media (max-width:640px){.mapp.ws .m-ask-scope{grid-template-columns:1fr;gap:10px;padding:16px}}
 
+/* Market pathway cards: the cover runs edge to edge, the title leads. */
+.mapp.ws .mk-card{padding:0;overflow:hidden;border-radius:14px;transition:border-color .15s,box-shadow .2s}
+.mapp.ws .mk-card:hover{border-color:var(--s-line2);box-shadow:0 10px 30px -18px rgba(15,20,25,.28)}
+.mapp.ws .mk-card > a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
+.mapp.ws .mk-card .cover{height:140px;margin:0;border-radius:0;display:flex;align-items:flex-end;padding:16px 18px;font-size:20px;font-weight:600;color:#fff}
+.mapp.ws .mk-body{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
+.mapp.ws .mk-body .kind{font-size:12px;font-weight:500;color:var(--s-sub);text-transform:none;letter-spacing:0}
+.mapp.ws .mk-body h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--s-ink)}
+.mapp.ws .mk-body p{margin:0;font-size:13.5px;line-height:1.5;color:var(--s-sub)}
+.mapp.ws .mk-body .meta{margin-top:6px}
+
 /* ---------- Phone pass ----------
    Checked on the live site at 375px. Three things read badly. */
 @media (max-width:640px){
@@ -755,6 +766,12 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .table td{display:block;padding:0;border:0;font-size:13px;color:var(--s-sub)}
   .mapp.ws .table td:first-child{flex:1 0 100%;color:var(--s-ink);font-size:14px}
   .mapp.ws .table td:empty{display:none}
+
+  /* Edit rows: the title keeps the line; the status drops under it. */
+  .mapp.ws .ed > summary{flex-wrap:wrap;row-gap:4px;padding:14px 16px}
+  .mapp.ws .ed > summary > .ed-t{order:1}
+  .mapp.ws .ed > summary > .ed-edit{order:2}
+  .mapp.ws .ed > summary > .ed-status{order:3;flex-basis:100%;padding-left:50px}
 
   /* Figures sit two to a row, as on the Local Admin overview. */
   .mapp.ws .g3:has(> .stat),.mapp.ws .g3:has(> a.stat),.mapp.ws .g3:has(> .panel > h3:first-child + p.lead){grid-template-columns:1fr 1fr;gap:12px}

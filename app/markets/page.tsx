@@ -61,26 +61,29 @@ export default async function MarketsPage() {
                 const progress = progressOf(pathway.id);
                 const locked = pathway.tier === "paid" && !isPaid(member);
                 return (
-                  <article className="card" key={pathway.id}>
+                  <article className="card mk-card" key={pathway.id}>
                     <Link href={`/markets/${pathway.slug}`}>
                       <div className={`cover ${covers[i % covers.length]}`}>
                         {pathway.city ?? pathway.country}
                       </div>
-                      <div className="kind">
-                        {pathway.country}
-                        {pathway.industry ? `, ${pathway.industry}` : ""}
-                      </div>
-                      <p>{pathway.summary}</p>
-                      <div className="meta">
-                        {progress ? (
-                          <span className="chip chip-mint">
-                            {progress.done} of {progress.steps} steps
-                          </span>
-                        ) : locked ? (
-                          <span className="chip chip-sun">Village Membership</span>
-                        ) : (
-                          <span className="chip">{pathway.title}</span>
-                        )}
+                      <div className="mk-body">
+                        <div className="kind">
+                          {pathway.country}
+                          {pathway.industry ? `, ${pathway.industry}` : ""}
+                        </div>
+                        <h3>{pathway.title}</h3>
+                        <p>{pathway.summary}</p>
+                        {progress || locked ? (
+                          <div className="meta">
+                            {progress ? (
+                              <span className="chip chip-mint">
+                                {progress.done} of {progress.steps} steps
+                              </span>
+                            ) : (
+                              <span className="chip chip-sun">Village Membership</span>
+                            )}
+                          </div>
+                        ) : null}
                       </div>
                     </Link>
                   </article>
