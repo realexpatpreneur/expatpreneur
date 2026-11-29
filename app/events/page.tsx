@@ -261,7 +261,7 @@ export default async function EventsPage({
   // The member's own feed, for subscribing from a calendar app (0101).
   // Missing until 0101 has run, and the button simply stays away.
   const { data: feedToken } = member ? await supabase.rpc("my_calendar_token") : { data: null };
-  const feedUrl = typeof feedToken === "string" ? url(`/api/calendar/${feedToken}.ics`) : null;
+  const feedUrl = typeof feedToken === "string" ? url(`/api/calendar/${feedToken}`) : null;
 
   return (
     <DualPage member={Boolean(member)} nav="/events" active="/events">
