@@ -15,7 +15,7 @@ const serif = localFont({
   display: "swap",
 });
 const script = localFont({
-  src: "./fonts/allison-latin-400-normal.woff2",
+  src: "./fonts/waterfall-latin-400-normal.woff2",
   variable: "--cert-script",
   display: "swap",
 });
@@ -39,6 +39,8 @@ export function Certificate({
 }) {
   const date = new Date(issued).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const signer = educator ?? "ExpatPreneurs Global";
+  // People sign with their surname; the full name is printed below.
+  const mark = educator ? (educator.trim().split(/\s+/).pop() ?? educator) : "ExpatPreneurs";
   const host = siteUrl.replace(/^https?:\/\//, "");
 
   return (
@@ -70,19 +72,18 @@ export function Certificate({
 
         <div className="cert-foot">
           <div className="cert-sign">
-            <span className={`cert-hand${signer.length > 16 ? " long" : ""}`}>
-              <span className="cert-hand-t">{signer}</span>
-              {/* The quick stroke a hand signature ends with: a long rise
-                  under the name that loops back on itself. */}
-              <svg className="cert-swoosh" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
-                <path
-                  d="M2 38 C 80 33, 168 22, 258 13 C 298 9, 302 31, 254 35 C 204 39, 196 25, 238 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
+            <span className={`cert-hand${mark.length > 11 ? " long" : ""}`}>
+              <span className="cert-hand-t">{mark}</span>
+              {/* The strokes a quick signature is made of: a long line rising
+                  under the name, a stroke up from its last letter, a thin
+                  loop across the top and a wide oval below the end. */}
+              <svg className="cert-swoosh" viewBox="0 0 125 100" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path vectorEffect="non-scaling-stroke" d="M-4 98 C 30 92, 80 72, 124 54" />
+                  <path vectorEffect="non-scaling-stroke" d="M106 62 C 109 46, 112 28, 117 10" />
+                  <path vectorEffect="non-scaling-stroke" d="M46 32 C 62 18, 100 9, 121 7 C 128 6, 127 12, 116 14 C 96 18, 66 26, 50 33" />
+                  <path vectorEffect="non-scaling-stroke" d="M72 86 C 96 72, 128 70, 121 84 C 114 98, 76 104, 64 97 C 57 91, 76 81, 101 77" />
+                </g>
               </svg>
             </span>
             <span className="cert-line" />
