@@ -56,6 +56,36 @@ export default async function SearchPage({
     ["/learning", courseCount ?? 0, (courseCount ?? 0) === 1 ? "course" : "courses", "book", "mint"],
   ];
 
+  // Before anything is typed, the page shows what is new: the latest
+  // members, the next events, and the latest asks and offers.
+  const [freshPeople, freshEvents, freshPosts] =
+    term.length === 0
+      ? await Promise.all([
+          supabase
+            .from("profiles")
+            .select("id, full_name, headline, business_name, avatar_url")
+            .eq("status", "active")
+            .order("created_at", { ascending: false })
+            .limit(4)
+            .then((r) => r.data ?? []),
+          supabase
+            .from("events")
+            .select("slug, title, starts_at, ends_at, timezone, venue")
+            .eq("status", "published")
+            .gte("starts_at", new Date().toISOString())
+            .order("starts_at")
+            .limit(3)
+            .then((r) => r.data ?? []),
+          supabase
+            .from("asks")
+            .select("id, title, kind, created_at")
+            .eq("status", "open")
+            .order("created_at", { ascending: false })
+            .limit(4)
+            .then((r) => r.data ?? []),
+        ])
+      : [[], [], []];
+
   if (term.length >= 2) {
     const like = `%${term}%`;
 
@@ -225,43 +255,141 @@ export default async function SearchPage({
 
   return (
     <WorkspaceShell kind="member" nav="/search">
-      <section className={`sx-hero${term ? " sx-hero-compact" : ""}`}>
-        <div className="sx-shelf" aria-label="In the network now">
-          {SHELF.map(([href, n, label, icon, tone], i) => (
-            <Link key={href} href={href} className={`sx-chip sx-chip-${i}`}>
-              <KindMark icon={icon} tone={tone} />
-              <span>
-                <b>{n}</b>
-                <small>{label}</small>
-              </span>
-            </Link>
-          ))}
+      <section className={`sx2-hero${term ? " sx2-compact" : ""}`}>
+        <div className="sx2-main">
+          <p className="sx2-eyebrow">Search</p>
+          <h1>Find anyone and anything in the network.</h1>
+          <p className="sx2-lead">
+            Members, businesses, posts, events, courses and more, across every Village you can see.
+          </p>
+          <form className="sx2-box" role="search">
+            <Ic name="search" />
+            <input
+              name="q"
+              defaultValue={q}
+              placeholder="A name, a country, a trade, anything"
+              aria-label="Search the network"
+              autoFocus
+            />
+            <button className="btn btn-primary" type="submit">
+              Search
+            </button>
+          </form>
+          <div className="sx2-try">
+            <span>Try</span>
+            {TRY.map((word) => (
+              <Link
+                key={word}
+                href={`/search?q=${encodeURIComponent(word)}`}
+                className={term.toLowerCase() === word.toLowerCase() ? "on" : ""}
+              >
+                {word}
+              </Link>
+            ))}
+          </div>
         </div>
-        <p className="sx-eyebrow">Search</p>
-        <h1>Find anyone and anything in the network.</h1>
-        <p className="sx-lead">Members, businesses, posts, events, courses and more, across every Village you can see.</p>
-        <form className="sx-box" role="search">
-          <Ic name="search" />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="A name, a country, a trade, anything"
-            aria-label="Search the network"
-            autoFocus
-          />
-          <button className="btn btn-primary" type="submit">
-            Search
-          </button>
-        </form>
-        <div className="sx-try">
-          <span>Try</span>
-          {TRY.map((word) => (
-            <Link key={word} href={`/search?q=${encodeURIComponent(word)}`} className={term.toLowerCase() === word.toLowerCase() ? "on" : ""}>
-              {word}
-            </Link>
-          ))}
-        </div>
+        {term ? null : (
+          <div className="sx2-panel" aria-label="In the network now">
+            <span className="sx2-panel-h">In the network now</span>
+            <div className="sx2-stats">
+              {SHELF.map(([href, n, label, icon]) => (
+                <Link key={href} href={href} className="sx2-stat">
+                  <Ic name={icon} />
+                  <b>{n}</b>
+                  <small>{label}</small>
+                </Link>
+              ))}
+            </div>
+            {freshPeople.length ? (
+              <Link className="sx2-faces" href="/directory">
+                <span className="sx2-facerow">
+                  {freshPeople.map((person) => (
+                    <Av key={person.id} name={person.full_name} src={person.avatar_url ?? null} className="av-sm" />
+                  ))}
+                </span>
+                <span>Meet who joined lately</span>
+                <Ic name="arrowr" />
+              </Link>
+            ) : null}
+          </div>
+        )}
       </section>
+
+      {term.length === 0 && (freshPeople.length || freshEvents.length || freshPosts.length) ? (
+        <section className="sec">
+          <h2 className="sx-h2">Fresh in the network</h2>
+          <div className="sx2-fresh">
+            <div className="sx2-col">
+              <div className="sx2-colhead">
+                <b>New members</b>
+                <Link href="/directory">See all</Link>
+              </div>
+              {freshPeople.length ? (
+                freshPeople.map((person) => (
+                  <Link className="sx2-item" key={person.id} href={`/members/${person.id}`}>
+                    <Av name={person.full_name} src={person.avatar_url ?? null} className="av-sm" />
+                    <span>
+                      <b>{person.full_name}</b>
+                      <small>{person.headline || person.business_name || "Member"}</small>
+                    </span>
+                  </Link>
+                ))
+              ) : (
+                <p className="sx2-quiet">Nobody new this week.</p>
+              )}
+            </div>
+            <div className="sx2-col">
+              <div className="sx2-colhead">
+                <b>Coming up</b>
+                <Link href="/events">See all</Link>
+              </div>
+              {freshEvents.length ? (
+                freshEvents.map((event) => {
+                  const zone = event.timezone || undefined;
+                  const d = new Date(event.starts_at);
+                  const day = d.toLocaleDateString("en-GB", { day: "numeric", timeZone: zone });
+                  const month = d.toLocaleDateString("en-GB", { month: "short", timeZone: zone });
+                  return (
+                    <Link className="sx2-item" key={event.slug} href={`/events/${event.slug}`}>
+                      <span className="sx2-date">
+                        <b>{day}</b>
+                        <small>{month}</small>
+                      </span>
+                      <span>
+                        <b>{event.title}</b>
+                        <small>{whenText(event)}</small>
+                      </span>
+                    </Link>
+                  );
+                })
+              ) : (
+                <p className="sx2-quiet">Nothing on the calendar yet.</p>
+              )}
+            </div>
+            <div className="sx2-col">
+              <div className="sx2-colhead">
+                <b>Asks and offers</b>
+                <Link href="/village">See all</Link>
+              </div>
+              {freshPosts.length ? (
+                freshPosts.map((post) => (
+                  <Link className="sx2-item" key={post.id} href={`/village/${post.id}`}>
+                    <span className={`sx2-kind sx2-${post.kind}`}>
+                      <Ic name={post.kind === "offer" ? "heart" : "hand"} />
+                    </span>
+                    <span>
+                      <b>{post.title}</b>
+                      <small>{post.kind === "offer" ? "Offer" : "Ask"}, {ago(post.created_at)}</small>
+                    </span>
+                  </Link>
+                ))
+              ) : (
+                <p className="sx2-quiet">No open asks or offers.</p>
+              )}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {term.length === 0 ? (
         <section className="sec">
@@ -363,3 +491,14 @@ const LOOK: Record<string, { plural: string; icon: string; tone: Tone }> = {
   Freelance: { plural: "Freelance", icon: "briefcase", tone: "ink" },
   Other: { plural: "More", icon: "search", tone: "blue" },
 };
+
+// How long ago something was posted, in plain words.
+function ago(iso: string) {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 7) return `${days} days ago`;
+  if (days < 14) return "last week";
+  if (days < 60) return `${Math.floor(days / 7)} weeks ago`;
+  return new Date(iso).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+}
