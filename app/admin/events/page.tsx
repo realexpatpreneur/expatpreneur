@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchField } from "@/components/search-field";
 import { requestTime } from "@/lib/now";
 import { createClient } from "@/lib/supabase/server";
 import { EVENT_COLUMNS } from "@/lib/events";
@@ -72,13 +73,7 @@ export default async function AdminEventsPage({
       </section>
 
       <div className="ws-tools">
-        <form className="searchrow">
-          <label className="input">
-            <Ic name="search" />
-            <input name="q" defaultValue={q} placeholder="Search by title or venue" />
-          </label>
-          <input type="hidden" name="when" value={when} />
-        </form>
+        <SearchField value={q} placeholder="Title or venue" keep={{ when }} />
         <div className="filters">
           {WHEN.map(([key, label]) => (
             <Link key={key} className={`fchip ${when === key ? "on" : ""}`} href={link({ when: key })}>

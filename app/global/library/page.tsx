@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchField } from "@/components/search-field";
 import { createClient } from "@/lib/supabase/server";
 import { requireGlobal } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
@@ -45,13 +46,7 @@ export default async function GlobalLibraryPage({
             keeps for itself.
           </p>
 
-          <form className="searchrow" action="/global/library" style={{ marginTop: 20 }}>
-            {village ? <input type="hidden" name="village" value={village} /> : null}
-            <input name="q" defaultValue={q} placeholder="A title or a line from it" />
-            <button className="btn btn-ghost" type="submit">
-              Search
-            </button>
-          </form>
+          <SearchField action="/global/library" value={q} placeholder="A title or a line from it" keep={{ village }} />
 
           <div className="tabs">
             <Link className={`chip ${village ? "" : "chip-mint"}`} href="/global/library">

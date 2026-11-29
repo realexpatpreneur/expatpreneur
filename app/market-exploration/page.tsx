@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { SearchField } from "@/components/search-field";
 import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -55,12 +56,7 @@ export default async function MarketExplorationPage({
               Post a market question
             </Link>
           </p>
-          <form className="searchrow">
-            <input name="q" defaultValue={q} placeholder="Country, city or industry" />
-            <button className="btn btn-ghost" type="submit">
-              Search
-            </button>
-          </form>
+          <SearchField value={q} placeholder="Country, city or industry" />
           <div className="tabs">
             <Link className={`chip ${show === "all" ? "chip-mint" : ""}`} href="/market-exploration">
               Everything

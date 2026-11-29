@@ -1,4 +1,5 @@
 import { DualPage } from "@/components/dual-page";
+import { SearchField } from "@/components/search-field";
 import { PageBlocks } from "@/components/page-blocks";
 import { MemberCard } from "@/components/member-card";
 import Link from "next/link";
@@ -331,18 +332,7 @@ export default async function PublicMembersPage({
               : "A few members who chose to be listed publicly are below. The rest of the Directory is for members."}
           </p>
 
-          <form className="searchrow" action="/members" style={{ marginTop: 20 }}>
-            {village ? <input type="hidden" name="village" value={village} /> : null}
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder="An industry, a market, a name"
-              aria-label="Search members"
-            />
-            <button className="btn btn-ghost" type="submit">
-              Search
-            </button>
-          </form>
+          <SearchField action="/members" value={q} placeholder="An industry, a market, a name" label="Search members" keep={{ village }} />
 
           <div className="tabs">
             <Link

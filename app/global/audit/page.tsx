@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchField } from "@/components/search-field";
 import { createClient } from "@/lib/supabase/server";
 import { requireGlobal } from "@/lib/access";
 import { timeAgo } from "@/lib/member";
@@ -75,13 +76,7 @@ export default async function AuditPage({
             Who decided what, and when.
           </p>
 
-          <form className="searchrow" action="/global/audit" style={{ marginTop: 20 }}>
-            {entity ? <input type="hidden" name="entity" value={entity} /> : null}
-            <input name="q" defaultValue={q} placeholder="approved, role, cancelled" />
-            <button className="btn btn-ghost" type="submit">
-              Search
-            </button>
-          </form>
+          <SearchField action="/global/audit" value={q} placeholder="approved, role, cancelled" keep={{ entity }} />
 
           <div className="tabs">
             <Link className={`chip ${entity ? "" : "chip-mint"}`} href="/global/audit">

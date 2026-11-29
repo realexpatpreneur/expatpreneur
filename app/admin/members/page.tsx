@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { SearchField } from "@/components/search-field";
 import { Empty } from "@/components/empty";
 import { PageHead } from "@/components/workspace-shell";
 import { Table } from "@/components/admin-bits";
 import { Av } from "@/components/bits";
-import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { say, memberStatusLabel } from "@/lib/labels";
@@ -61,15 +61,7 @@ export default async function AdminMembersPage({
         }
       />
 
-      <form className="searchrow">
-        <label className="input" style={{ maxWidth: 520 }}>
-          <Ic name="search" />
-          <input name="q" defaultValue={q} placeholder="Name or email" />
-        </label>
-        <button className="btn btn-ghost" type="submit">
-          Search
-        </button>
-      </form>
+      <SearchField value={q} placeholder="Name or email" />
 
       <div className="filters">
         {(

@@ -1,4 +1,5 @@
 import { DualPage } from "@/components/dual-page";
+import { SearchField } from "@/components/search-field";
 import { PublicPage } from "@/components/public-page";
 import { PageBlocks } from "@/components/page-blocks";
 import Link from "next/link";
@@ -256,12 +257,7 @@ export default async function BusinessesPage({
         {done ? <div className="flag ok" style={{ marginBottom: 20 }}>Saved.</div> : null}
 
         <div className="ws-tools">
-          <form className="searchrow">
-            <label className="input">
-              <Ic name="search" />
-              <input name="q" defaultValue={q} placeholder="Name, industry or what they do" />
-            </label>
-          </form>
+          <SearchField value={q} placeholder="Name, industry or what they do" keep={{ show: show !== "all" ? show : null }} />
           <div className="filters">
             {(
               [

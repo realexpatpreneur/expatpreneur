@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchField } from "@/components/search-field";
 import { siteUrl } from "@/lib/site";
 import { PageTop } from "@/components/tile";
 import { AddPanel } from "@/components/edit-row";
@@ -203,14 +204,7 @@ export default async function ReEnrolmentPage({
           ) : null}
 
           <div className="ws-tools">
-            <form className="searchrow">
-              <label className="input">
-                <Ic name="search" />
-                <input name="q" defaultValue={q} placeholder="Name, email or phone" />
-              </label>
-              <input type="hidden" name="village" value={slug} />
-              {show !== "all" ? <input type="hidden" name="show" value={show} /> : null}
-            </form>
+            <SearchField value={q} placeholder="Name, email or phone" keep={{ village: slug, show: show !== "all" ? show : null }} />
             <div className="filters">
               {(
                 [

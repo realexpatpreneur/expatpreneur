@@ -1,4 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
+import { SearchField } from "@/components/search-field";
 import { Empty } from "@/components/empty";
 import { MemberCard } from "@/components/member-card";
 import { Lock } from "@/components/lock";
@@ -108,17 +109,7 @@ export default async function DirectoryPage({
                 ? "Members across every Village."
                 : "Your own Village in full, and members elsewhere who are listed publicly."}
           </p>
-          <form className="searchrow">
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder="Search by name, business, industry"
-            />
-            <input type="hidden" name="village" value={scope} />
-            <button className="btn btn-ghost" type="submit">
-              Search
-            </button>
-          </form>
+          <SearchField value={q} placeholder="Name, business or industry" keep={{ village: scope }} />
           <div className="m-seg" style={{ marginTop: 16 }}>
             <Link
               className={`fchip ${scope === "mine" ? "on" : ""}`}
