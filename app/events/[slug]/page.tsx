@@ -27,7 +27,8 @@ import {
   type EventRow,
   EVENT_COLUMNS,
 } from "@/lib/events";
-import { RegisterForm, CancelForm } from "../forms";
+import { RegisterForm, CancelForm, FeedbackForm } from "../forms";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { PhotoForm, RemovePhoto } from "@/app/photos/forms";
 import { TicketButton } from "@/app/upgrade/forms";
 import { stripeReady } from "@/lib/stripe";
@@ -132,6 +133,16 @@ export default async function EventPage({
         .order("starts_at")
         .limit(12)
     : { data: [] as { slug: string; starts_at: string; timezone: string | null }[] };
+
+  // After the event, somebody who was there is asked how it went, once
+  // (0103). Read with the site's own reader: guests cannot read feedback.
+  const endedAt = new Date(event.ends_at ?? event.starts_at).getTime();
+  const askFeedback = mine?.status === "confirmed" && endedAt < requestTime();
+  let gaveFeedback = false;
+  if (askFeedback && mine) {
+    const { data: fb } = await createAdminClient().from("event_feedback").select("id").eq("registration_id", mine.id).maybeSingle();
+    gaveFeedback = Boolean(fb);
+  }
 
   const isOver = new Date(event.starts_at).getTime() < requestTime();
 
@@ -557,6 +568,18 @@ export default async function EventPage({
                 )}
             </div>
           </div>
+
+          {askFeedback ? (
+            <div className="evx-reg evx-fb" id="feedback">
+              <div className="evx-reg-body" style={{ marginTop: 0, borderTop: 0 }}>
+                {gaveFeedback ? (
+                  <p className="muted">Thank you for your feedback. The host reads every answer.</p>
+                ) : (
+                  <FeedbackForm registrationId={mine!.id} />
+                )}
+              </div>
+            </div>
+          ) : null}
 
           {event.visibility === "public" ? (
             <div className="evx-share">

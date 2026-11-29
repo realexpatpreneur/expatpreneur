@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
 import { audienceNameOf, whenText, priceText, audienceText, type EventRow, EVENT_COLUMNS } from "@/lib/events";
-import { DecisionButtons, CheckInButton } from "../forms";
+import { DecisionButtons, CheckInButton, MessageGuestsForm, InviteForm } from "../forms";
 import { Crumbs } from "@/components/crumbs";
 
 export default async function AdminEventPage({
@@ -44,6 +44,20 @@ export default async function AdminEventPage({
       : Promise.resolve({ data: [] as { profile_id: string | null }[] }),
   ]);
   const audienceName = await audienceNameOf(supabase, event);
+  // What has been said to the guests, who has been invited, and how it
+  // went (0103). Each comes back empty until that has run.
+  const [{ data: messages }, { data: invites }, { data: feedback }] = await Promise.all([
+    supabase.from("event_messages").select("id, audience, subject, sent_count, created_at").eq("event_id", id).order("created_at", { ascending: false }).limit(8),
+    supabase.from("event_invites").select("email, created_at").eq("event_id", id).order("created_at", { ascending: false }).limit(200),
+    supabase.from("event_feedback").select("rating, comment, created_at").eq("event_id", id).order("created_at", { ascending: false }).limit(200),
+  ]);
+  const ratings = (feedback ?? []).map((f) => f.rating as number);
+  const average = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
+  const registeredEmails = new Set(
+    (registrations ?? []).map((r) => String(r.guest_email ?? "").toLowerCase()).filter(Boolean)
+  );
+  const AUDIENCE_WORDS: Record<string, string> = { going: "Everyone going", waiting: "Waiting list", everyone: "Everybody registered" };
+
   const paidBy = new Set((payments ?? []).map((p) => p.profile_id).filter(Boolean));
   const STATUS_WORDS: Record<string, string> = {
     confirmed: "Going",
@@ -224,6 +238,84 @@ export default async function AdminEventPage({
             ))}
           </div>
         )}
+      </section>
+
+      <section className="sec">
+        <h2>Talk to your guests</h2>
+        <div className="talk-grid">
+          <div className="panel">
+            <h3>Write to them</h3>
+            <p className="muted small">Into their notifications, and by email.</p>
+            <MessageGuestsForm eventId={id} />
+            {(messages ?? []).length ? (
+              <div className="talk-history">
+                <h4>Sent</h4>
+                {(messages ?? []).map((m) => (
+                  <div key={m.id} className="talk-row">
+                    <b>{m.subject}</b>
+                    <span>
+                      {AUDIENCE_WORDS[m.audience] ?? m.audience}, {m.sent_count} {m.sent_count === 1 ? "person" : "people"},{" "}
+                      {new Date(m.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="panel">
+            <h3>Invite people</h3>
+            <p className="muted small">By email, with a link to {event.visibility === "public" ? "the public page" : "the event"}.</p>
+            <InviteForm eventId={id} />
+            {(invites ?? []).length ? (
+              <div className="talk-history">
+                <h4>
+                  Invited, {(invites ?? []).length}, of whom{" "}
+                  {(invites ?? []).filter((i) => registeredEmails.has(String(i.email).toLowerCase())).length} registered
+                </h4>
+                {(invites ?? []).slice(0, 12).map((i) => (
+                  <div key={i.email} className="talk-row">
+                    <b>{i.email}</b>
+                    <span>{registeredEmails.has(String(i.email).toLowerCase()) ? "Registered" : "Invited"}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="panel">
+            <h3>How it went</h3>
+            {average === null ? (
+              <p className="muted small">
+                After the event, guests are asked for a rating out of five and a line or two. Their answers appear here.
+              </p>
+            ) : (
+              <>
+                <div className="fb-score">
+                  <b>{average.toFixed(1)}</b>
+                  <span aria-label={`${average.toFixed(1)} out of 5`}>
+                    {"★★★★★".slice(0, Math.round(average))}
+                    <i>{"★★★★★".slice(Math.round(average))}</i>
+                  </span>
+                  <small>
+                    {ratings.length} {ratings.length === 1 ? "answer" : "answers"}
+                  </small>
+                </div>
+                <div className="talk-history">
+                  {(feedback ?? [])
+                    .filter((f) => f.comment)
+                    .slice(0, 12)
+                    .map((f, n) => (
+                      <div key={n} className="talk-row">
+                        <b>{"★".repeat(f.rating as number)}</b>
+                        <span>{f.comment}</span>
+                      </div>
+                    ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </section>
     </main>
   );

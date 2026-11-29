@@ -5,7 +5,10 @@ import {
   saveEvent,
   decideRegistration,
   checkInGuest,
+  messageGuests,
+  inviteToEvent,
   type EventFormState,
+  type GuestTalkState,
 } from "./actions";
 import { Uploader } from "@/components/uploader";
 import { Combo } from "@/components/combo";
@@ -540,5 +543,59 @@ function AttendFields({
         </label>
       </div>
     </>
+  );
+}
+
+// Writing to the guests (0103).
+export function MessageGuestsForm({ eventId }: { eventId: string }) {
+  const [state, action, pending] = useActionState<GuestTalkState, FormData>(messageGuests, {});
+  return (
+    <form action={action} className="talk-form" key={state.done ?? "fresh"}>
+      {state.error ? <div className="flag hold">{state.error}</div> : null}
+      {state.done ? <div className="flag ok">{state.done}</div> : null}
+      <input type="hidden" name="event_id" value={eventId} />
+      <label className="field">
+        <span>To</span>
+        <select name="audience" defaultValue="going">
+          <option value="going">Everyone going</option>
+          <option value="waiting">The waiting list</option>
+          <option value="everyone">Everybody registered, waiting or asking</option>
+        </select>
+      </label>
+      <label className="field">
+        <span>Subject</span>
+        <input name="subject" required maxLength={140} placeholder="Doors open at 18:30" />
+      </label>
+      <label className="field">
+        <span>Message</span>
+        <textarea name="body" required rows={5} placeholder="A blank line starts a new paragraph." />
+      </label>
+      <button className="btn btn-primary" type="submit" disabled={pending}>
+        {pending ? "Sending" : "Send"}
+      </button>
+    </form>
+  );
+}
+
+// Inviting people by email (0103).
+export function InviteForm({ eventId }: { eventId: string }) {
+  const [state, action, pending] = useActionState<GuestTalkState, FormData>(inviteToEvent, {});
+  return (
+    <form action={action} className="talk-form" key={state.done ?? "fresh"}>
+      {state.error ? <div className="flag hold">{state.error}</div> : null}
+      {state.done ? <div className="flag ok">{state.done}</div> : null}
+      <input type="hidden" name="event_id" value={eventId} />
+      <label className="field">
+        <span>Email addresses</span>
+        <textarea name="emails" required rows={3} placeholder="One per line, or separated by commas. Up to 50." />
+      </label>
+      <label className="field">
+        <span>A line from you <em className="opt">optional</em></span>
+        <input name="note" maxLength={600} placeholder="I think you would get a lot from this one." />
+      </label>
+      <button className="btn btn-primary" type="submit" disabled={pending}>
+        {pending ? "Sending" : "Send invitations"}
+      </button>
+    </form>
   );
 }

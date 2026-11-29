@@ -8,9 +8,9 @@ import { slugify, zonedToUtc } from "@/lib/events";
 import { offerThePlaceOn } from "@/app/events/actions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "@/lib/notify";
-import { sendEmail, sendEmailToMember, url } from "@/lib/email";
+import { sendEmail, sendEmailToMember, url, emailReady } from "@/lib/email";
 import { platformOf } from "@/lib/meeting";
-import { whenText } from "@/lib/events";
+import { whenText, placeText } from "@/lib/events";
 import { record } from "@/lib/audit";
 import { refundTicketsFor } from "@/app/upgrade/actions";
 
@@ -388,4 +388,150 @@ function repeatDates(first: string, repeat: string, times: number) {
     out.push(at.toISOString().slice(0, 10));
   }
   return out;
+}
+
+export type GuestTalkState = { error?: string; done?: string };
+
+// Whoever runs this event: an admin of its Village or its host. Admins of
+// other Villages pass requireAdmin but not this.
+async function runsEvent(eventId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("runs_event", { p_event: eventId });
+  return data === true;
+}
+
+// The host writes to the guests: everyone going, the waiting list, or
+// everybody registered. Members get it in their notifications and by
+// email; guests without an account by email. Kept in event_messages (0103).
+export async function messageGuests(_prev: GuestTalkState, formData: FormData): Promise<GuestTalkState> {
+  const admin = await requireAdmin();
+  const eventId = String(formData.get("event_id"));
+  const audience = String(formData.get("audience") ?? "going");
+  const subject = String(formData.get("subject") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  if (!subject || !body) return { error: "Write a subject and a message." };
+  if (body.length > 4000) return { error: "Keep the message under 4,000 characters." };
+  if (!["going", "waiting", "everyone"].includes(audience)) return { error: "Choose who it goes to." };
+  if (!(await runsEvent(eventId))) return { error: "Only whoever runs this event can write to its guests." };
+
+  const service = createAdminClient();
+  const { data: event } = await service.from("events").select("slug, title, visibility").eq("id", eventId).maybeSingle();
+  if (!event) return { error: "That event could not be found." };
+
+  const statuses = audience === "going" ? ["confirmed"] : audience === "waiting" ? ["waitlist"] : ["confirmed", "pending", "waitlist"];
+  const { data: rows } = await service
+    .from("event_registrations")
+    .select("profile_id, guest_email")
+    .eq("event_id", eventId)
+    .in("status", statuses);
+
+  const memberIds = [...new Set((rows ?? []).map((r) => r.profile_id).filter(Boolean))] as string[];
+  const { data: people } = memberIds.length
+    ? await service.from("profiles").select("id, email").in("id", memberIds)
+    : { data: [] as { id: string; email: string | null }[] };
+  const lines = body.split(/\n{2,}/).map((l) => l.trim()).filter(Boolean);
+
+  let sent = 0;
+  for (const person of people ?? []) {
+    await notify(person.id, "event", subject, `${event.title}: ${lines[0]}`.slice(0, 240), `/events/${event.slug}`);
+    await sendEmailToMember(person.id, "events", person.email ?? null, subject, event.title, lines, {
+      label: "Open the event",
+      href: url(`/events/${event.slug}`),
+    });
+    sent += 1;
+  }
+  for (const r of rows ?? []) {
+    if (r.profile_id || !r.guest_email) continue;
+    await sendEmail(r.guest_email, subject, event.title, lines, {
+      label: "See the event",
+      href: url(event.visibility === "public" ? `/e/${event.slug}` : `/events/${event.slug}`),
+    });
+    sent += 1;
+  }
+
+  const { error } = await service
+    .from("event_messages")
+    .insert({ event_id: eventId, sender_id: admin.userId, audience, subject, body, sent_count: sent });
+  if (error) return { error: "It went out, but could not be kept in the history. Run 0103." };
+
+  await record(admin.userId, "event.message", "event", eventId, { audience, sent });
+  revalidatePath(`/admin/events/${eventId}`);
+  const who = sent === 1 ? "1 person" : `${sent} people`;
+  return {
+    done: emailReady
+      ? `Sent to ${who}.`
+      : `In the notifications of ${who}. Emails go out too once RESEND_API_KEY is set in Vercel.`,
+  };
+}
+
+// The host invites people by email. Each address once per event; people
+// already registered are skipped. Kept in event_invites (0103).
+export async function inviteToEvent(_prev: GuestTalkState, formData: FormData): Promise<GuestTalkState> {
+  const admin = await requireAdmin();
+  const eventId = String(formData.get("event_id"));
+  const note = String(formData.get("note") ?? "").trim().slice(0, 600);
+  const raw = String(formData.get("emails") ?? "");
+  const emails = [...new Set(raw.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  const bad = emails.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+  if (!emails.length) return { error: "Add at least one email address." };
+  if (bad.length) return { error: `These do not look like email addresses: ${bad.slice(0, 3).join(", ")}.` };
+  if (emails.length > 50) return { error: "Up to 50 addresses at a time." };
+  if (!(await runsEvent(eventId))) return { error: "Only whoever runs this event can invite people to it." };
+  if (!emailReady) {
+    return { error: "Invitations go by email, and email is not switched on yet: RESEND_API_KEY needs setting in Vercel." };
+  }
+
+  const service = createAdminClient();
+  const { data: event } = await service
+    .from("events")
+    .select("slug, title, starts_at, ends_at, timezone, venue, is_online, visibility, status")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (!event || event.status !== "published") return { error: "Only a published event can take invitations." };
+
+  const [{ data: already }, { data: guests }, { data: inviter }] = await Promise.all([
+    service.from("event_invites").select("email").eq("event_id", eventId).in("email", emails),
+    service.from("event_registrations").select("guest_email, profiles(email)").eq("event_id", eventId),
+    service.from("profiles").select("full_name").eq("id", admin.userId).maybeSingle(),
+  ]);
+  const skip = new Set<string>((already ?? []).map((a) => String(a.email).toLowerCase()));
+  for (const g of guests ?? []) {
+    if (g.guest_email) skip.add(String(g.guest_email).toLowerCase());
+    const p = (Array.isArray(g.profiles) ? g.profiles[0] : g.profiles) as { email?: string } | null;
+    if (p?.email) skip.add(p.email.toLowerCase());
+  }
+  const fresh = emails.filter((e) => !skip.has(e));
+  if (!fresh.length) return { done: "Everyone on that list is already invited or registered." };
+
+  const link = url(event.visibility === "public" ? `/e/${event.slug}` : `/events/${event.slug}`);
+  const from = inviter?.full_name ?? "The host";
+  for (const email of fresh) {
+    await sendEmail(
+      email,
+      `${from} invited you: ${event.title}`,
+      event.title,
+      [
+        `${from} would like you to come to ${event.title}.`,
+        whenText(event),
+        placeText(event),
+        ...(note ? [note] : []),
+        event.visibility === "public"
+          ? "It is open to everyone, and registering takes a minute."
+          : "It is for ExpatPreneurs members: sign in to register.",
+      ],
+      { label: "See the event", href: link }
+    );
+  }
+
+  const { error } = await service
+    .from("event_invites")
+    .insert(fresh.map((email) => ({ event_id: eventId, email, invited_by: admin.userId })));
+  if (error) return { error: "The invitations went out, but could not be kept. Run 0103." };
+
+  await record(admin.userId, "event.invite", "event", eventId, { count: fresh.length });
+  revalidatePath(`/admin/events/${eventId}`);
+  const skipped = emails.length - fresh.length;
+  return {
+    done: `${fresh.length === 1 ? "1 invitation" : `${fresh.length} invitations`} sent${skipped ? `, ${skipped} skipped as already invited or registered` : ""}.`,
+  };
 }

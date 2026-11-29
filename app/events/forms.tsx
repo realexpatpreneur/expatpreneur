@@ -5,6 +5,7 @@ import {
   registerForEvent,
   cancelRegistration,
   registerAsGuest,
+  giveFeedback,
   type RegisterState,
 } from "./actions";
 
@@ -182,6 +183,44 @@ export function GuestRegisterForm({
 
       <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Registering" : requiresApproval ? "Ask for a place" : "Register"}
+      </button>
+    </form>
+  );
+}
+// How it went: five stars and a line or two, after the event.
+export function FeedbackForm({ registrationId }: { registrationId: string }) {
+  const [state, action, pending] = useActionState<RegisterState, FormData>(giveFeedback, {});
+  if (state.done) {
+    return (
+      <div className="flag ok">
+        {state.done === "already"
+          ? "We already have your feedback. Thank you."
+          : "Thank you. The host reads every answer."}
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="fb-form">
+      {state.error ? <div className="flag hold">{state.error}</div> : null}
+      <input type="hidden" name="registration_id" value={registrationId} />
+      <fieldset className="fb-stars">
+        <legend>How was it?</legend>
+        <div>
+          {[5, 4, 3, 2, 1].map((n) => (
+            <label key={n} title={`${n} out of 5`}>
+              <input type="radio" name="rating" value={n} required />
+              <span aria-hidden="true">★</span>
+              <em className="sr-only">{n} out of 5</em>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="field">
+        <span>Anything the host should hear? <em className="opt">optional</em></span>
+        <textarea name="comment" rows={3} placeholder="What worked, and what would make the next one better" />
+      </label>
+      <button className="btn btn-primary" type="submit" disabled={pending}>
+        {pending ? "Sending" : "Send feedback"}
       </button>
     </form>
   );

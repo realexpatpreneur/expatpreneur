@@ -373,3 +373,49 @@ export async function registerAsGuest(
 
   return { done: status };
 }
+
+// How it went, after the event: a rating out of five and a line or two
+// (0103). A member answers from the event page; a guest without an account
+// from the link in their thank-you email, which names their registration.
+// One answer per registration, and only from somebody who had a place.
+export async function giveFeedback(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
+  const registrationId = String(formData.get("registration_id") ?? "");
+  const rating = Number(formData.get("rating"));
+  const comment = String(formData.get("comment") ?? "").trim().slice(0, 2000) || null;
+  if (!/^[0-9a-f-]{36}$/i.test(registrationId)) return { error: "That link is not complete." };
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: "Choose how it went, from one to five." };
+
+  const service = createAdminClient();
+  const { data: reg } = await service
+    .from("event_registrations")
+    .select("id, event_id, profile_id, guest_email, status, events(starts_at, ends_at, slug)")
+    .eq("id", registrationId)
+    .maybeSingle();
+  const event = (Array.isArray(reg?.events) ? reg?.events[0] : reg?.events) as
+    | { starts_at: string; ends_at: string | null; slug: string }
+    | null;
+  if (!reg || !event || reg.status !== "confirmed") return { error: "Feedback comes from people who had a place." };
+
+  // A member's own registration only. A guest's link carries the id.
+  if (reg.profile_id) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user || user.id !== reg.profile_id) return { error: "Sign in as the person who was there." };
+  }
+
+  const ended = new Date(event.ends_at ?? event.starts_at).getTime() < Date.now();
+  if (!ended) return { error: "Feedback opens once the event is over." };
+
+  const { error } = await service
+    .from("event_feedback")
+    .insert({ event_id: reg.event_id, registration_id: reg.id, rating, comment });
+  if (error) {
+    return /duplicate|unique/i.test(error.message)
+      ? { done: "already" }
+      : { error: "That did not save. Try again in a moment." };
+  }
+  revalidatePath(`/events/${event.slug}`);
+  return { done: "thanks" };
+}

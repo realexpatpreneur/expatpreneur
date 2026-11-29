@@ -5,6 +5,7 @@ export const maxDuration = 60;
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail, sendEmailToMember, emailReady, url } from "@/lib/email";
 import { whenText, placeText } from "@/lib/events";
+import { notify } from "@/lib/notify";
 
 // Runs on a schedule. It sends each reminder once, because every send is
 // recorded and checked before the next run.
@@ -130,10 +131,10 @@ export async function GET(request: Request) {
         kind === "thanks"
           ? [
               `${name ? `${name.split(" ")[0]}, thank` : "Thank"} you for coming to ${event.title}.`,
+              "How was it? A rating and a line or two tells the host what to keep and what to change.",
               nextUp
                 ? `Next in your Village: ${nextUp.title}.`
                 : "The next one goes up shortly.",
-              "If you met somebody worth following up with, the Directory has them.",
             ]
           : [
               `${name ? `${name.split(" ")[0]}, a` : "A"} reminder about ${event.title}.`,
@@ -143,10 +144,26 @@ export async function GET(request: Request) {
                 ? "If you can no longer make it, cancel your place so someone else can take it."
                 : "See you there.",
             ],
-        kind === "thanks" && nextUp
-          ? { label: "See what is next", href: url(`/events/${nextUp.slug}`) }
+        kind === "thanks"
+          ? {
+              label: "Say how it went",
+              href: registration.profile_id
+                ? url(`/events/${event.slug}#feedback`)
+                : url(`/e/${event.slug}/feedback?r=${registration.id}`),
+            }
           : { label: "Open the event", href: url(`/events/${event.slug}`) }
       );
+
+      // Members also find the question in their notifications.
+      if (kind === "thanks" && registration.profile_id) {
+        await notify(
+          registration.profile_id as string,
+          "event",
+          `How was ${event.title}?`,
+          "A rating and a line or two helps the host.",
+          `/events/${event.slug}#feedback`
+        );
+      }
 
       await service.from("event_reminders_sent").insert({
         event_id: event.id,
