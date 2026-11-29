@@ -329,7 +329,7 @@ export default async function DiscoverPage({
               </div>
               <div className="d-biz">
                 {grps.map((g) => (
-                  <Link className="d-brow" key={g.id} href="/groups">
+                  <Link className="d-brow" key={g.id} href={`/groups/${g.slug}`}>
                     <span className="d-ini" style={{ width: 52, height: 52, fontSize: 15, background: tintFor(g.name) }}>{initialsOf(g.name)}</span>
                     <span>
                       <b style={{ display: "block", fontSize: 17 }}>{g.name}</b>

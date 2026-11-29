@@ -46,9 +46,9 @@ const ELSEWHERE: [string, string, string][] = [
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string }>;
+  searchParams: Promise<{ kind?: string; village?: string }>;
 }) {
-  const { kind = "general" } = await searchParams;
+  const { kind = "general", village = "" } = await searchParams;
   const here = HEADINGS[kind] ? kind : "general";
   const [title, intro] = HEADINGS[here];
 
@@ -84,7 +84,7 @@ export default async function ContactPage({
         <section className="d-sec d-sec-top0" style={{ paddingBottom: 104 }}>
           <div className="d-wrap d-apply">
             <div className="d-boxed d-form">
-              <ContactForm kind={here} villages={villages ?? []} />
+              <ContactForm kind={here} villages={villages ?? []} village={village} />
             </div>
 
             <div>

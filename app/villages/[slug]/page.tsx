@@ -197,7 +197,7 @@ export default async function VillagePublicPage({
 
                 <div className="d-head" style={{ marginTop: 64 }}>
                   <h3 className="d-h2" style={{ fontSize: 28 }}>Upcoming events</h3>
-                  <Link className="d-ulink" href="/events">
+                  <Link className="d-ulink" href={`/events?village=${village.slug}`}>
                     All {village.name} events
                   </Link>
                 </div>
@@ -270,10 +270,10 @@ export default async function VillagePublicPage({
                     </div>
                   )}
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 24 }}>
-                    <Link className="d-btn d-btn-sm d-btn-line" href="/members">
+                    <Link className="d-btn d-btn-sm d-btn-line" href={`/members?village=${village.slug}`}>
                       Meet members
                     </Link>
-                    <Link className="d-btn d-btn-sm d-btn-line" href="/contact">
+                    <Link className="d-btn d-btn-sm d-btn-line" href={`/contact?village=${village.slug}`}>
                       Contact the Village
                     </Link>
                   </div>
@@ -290,7 +290,7 @@ export default async function VillagePublicPage({
                   </p>
                   <Link
                     className="d-btn d-btn-mint d-btn-wide d-shine"
-                    href={opening ? waitlist : "/apply"}
+                    href={opening ? waitlist : `/apply?village=${village.slug}`}
                     style={{
                       marginTop: 24,
                       height: "auto",
@@ -395,7 +395,7 @@ export default async function VillagePublicPage({
 
               <div className="sechead" style={{ marginTop: 28 }}>
                 <h3>Upcoming events</h3>
-                <Link className="small" style={{ fontWeight: 600 }} href="/events">
+                <Link className="small" style={{ fontWeight: 600 }} href={`/events?village=${village.slug}`}>
                   All {village.name} events
                 </Link>
               </div>
@@ -452,10 +452,10 @@ export default async function VillagePublicPage({
                   ))
                 )}
                 <div className="row" style={{ flexWrap: "wrap" }}>
-                  <Link className="btn btn-ghost btn-sm" href="/members">
+                  <Link className="btn btn-ghost btn-sm" href={`/members?village=${village.slug}`}>
                     Meet members
                   </Link>
-                  <Link className="btn btn-ghost btn-sm" href="/contact">
+                  <Link className="btn btn-ghost btn-sm" href={`/contact?village=${village.slug}`}>
                     Contact the Village
                   </Link>
                 </div>
@@ -472,7 +472,7 @@ export default async function VillagePublicPage({
                 </p>
                 <Link
                   className="btn btn-primary"
-                  href={opening ? waitlist : "/apply"}
+                  href={opening ? waitlist : `/apply?village=${village.slug}`}
                   style={{ marginTop: 16, width: "100%" }}
                 >
                   {opening

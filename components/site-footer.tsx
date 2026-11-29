@@ -149,17 +149,17 @@ export async function SiteFooter() {
           title="Stories"
           items={links("footer_stories", [
             ["/media", "Media"],
-            ["/watch", "Videos"],
+            ["/watch?show=video", "Videos"],
             ["/watch?show=episode", "Podcasts"],
-            ["/media", "Founder story"],
+            ["/media/six-countries-one-lesson-local-belonging-needs-global-contin", "Founder story"],
           ])}
         />
         <Col
           title="Company"
           items={links("footer_company", [
             ["/contact", "Contact"],
-            ["/contact", "Partnerships"],
-            ["/contact", "Press"],
+            ["/contact?kind=partnership", "Partnerships"],
+            ["/contact?kind=press", "Press"],
             ["/login", "Log in"],
           ])}
         />

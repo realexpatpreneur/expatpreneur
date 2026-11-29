@@ -9,9 +9,12 @@ type Village = { slug: string; name: string };
 export function ContactForm({
   kind,
   villages,
+  village = "",
 }: {
   kind: string;
   villages: Village[];
+  // Set when somebody arrives from a Village page's "Contact the Village".
+  village?: string;
 }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(
     sendEnquiry,
@@ -47,7 +50,7 @@ export function ContactForm({
         {general ? (
           <label className="field full">
             <span>Village</span>
-            <select name="village" defaultValue="">
+            <select name="village" defaultValue={villages.some((v) => v.slug === village) ? village : ""}>
               <option value="">Not sure</option>
               {villages.map((village) => (
                 <option key={village.slug} value={village.slug}>

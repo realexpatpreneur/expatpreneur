@@ -126,14 +126,16 @@ const REVIEW: [number, string, Source[]][] = [
   ]],
 ];
 
-export function ApplyForm({ villages }: { villages: Village[] }) {
+export function ApplyForm({ villages, chosen = "" }: { villages: Village[]; chosen?: string }) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(
     submitApplication,
     {}
   );
   // Picking a city with no Village opens the panel that explains what
   // happens next, as the prototype does.
-  const [village, setVillage] = useState("");
+  const [village, setVillage] = useState(
+    villages.some((v) => v.slug === chosen) ? chosen : ""
+  );
   const isGlobal = (slug: string) =>
     villages.some((v) => v.slug === slug && v.kind === "global");
   const globalSlug = villages.find((v) => v.kind === "global")?.slug ?? null;

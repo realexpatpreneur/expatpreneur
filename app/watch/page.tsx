@@ -109,7 +109,7 @@ export default async function WatchPage({
                         than off the site to nothing. */}
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
                       <Link className="d-btn d-btn-mint d-shine" href="/watch?show=episode">Episodes and videos</Link>
-                      <Link className="d-btn d-btn-ghost" href="/media">Read the stories</Link>
+                      <Link className="d-btn d-btn-ghost" href="/media?kind=story">Read the stories</Link>
                     </div>
                   </div>
                 </div>
@@ -220,7 +220,7 @@ export default async function WatchPage({
                   </p>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-                  <Link className="d-btn d-btn-dark d-shine" href="/media">Read the stories</Link>
+                  <Link className="d-btn d-btn-dark d-shine" href="/media?kind=story">Read the stories</Link>
                   {/* /media/suggest requires a member, and this block is
                       the visitor one, so it sent them to a login. */}
                   <Link className="d-btn d-btn-line d-shine" href="/apply">Request an invitation</Link>

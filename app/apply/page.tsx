@@ -27,7 +27,14 @@ const said: Record<string, [string, string]> = {
   exploring: ["Being explored", "#8A5520"],
 };
 
-export default async function ApplyPage() {
+export default async function ApplyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ village?: string }>;
+}) {
+  // A Village page's "Request an invitation to Dubai" arrives with Dubai
+  // already chosen.
+  const { village: chosen = "" } = await searchParams;
   const free = !(await paymentsOn());
   const supabase = await createClient();
   const { data: villages } = await supabase
@@ -73,7 +80,7 @@ export default async function ApplyPage() {
               </details>
 
               <div className="d-apply-card d-form">
-                <ApplyForm villages={villages ?? []} />
+                <ApplyForm villages={villages ?? []} chosen={chosen} />
               </div>
             </div>
 

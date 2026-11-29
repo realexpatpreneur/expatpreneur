@@ -25,9 +25,9 @@ export const metadata = { title: "Events, ExpatPreneurs Global" };
 export default async function EventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ show?: string }>;
+  searchParams: Promise<{ show?: string; village?: string }>;
 }) {
-  const { show = "all" } = await searchParams;
+  const { show = "all", village: villageSlug = "" } = await searchParams;
   const member = await whoIsHere();
   const supabase = await createClient();
   const t = await pageText("events");
@@ -56,7 +56,7 @@ export default async function EventsPage({
             .select("event_id, status")
             .eq("profile_id", member.id)
         : Promise.resolve({ data: [] }),
-      supabase.from("villages").select("id, name"),
+      supabase.from("villages").select("id, slug, name"),
     ]);
 
   const registeredFor = new Set(
@@ -68,7 +68,22 @@ export default async function EventsPage({
   const villageName = (id: string | null) =>
     villages?.find((v) => v.id === id)?.name ?? "";
 
+  // A Village page links here for its own events: "All Dubai events"
+  // should show Dubai's, not everybody's.
+  const picked = villageSlug
+    ? villages?.find((v) => v.slug === villageSlug) ?? null
+    : null;
+  const onlyPicked = picked ? (
+    <p className="d-small" style={{ marginTop: 14 }}>
+      Showing {picked.name} events only.{" "}
+      <Link href="/events" style={{ fontWeight: 600, textDecoration: "underline" }}>
+        See every Village
+      </Link>
+    </p>
+  ) : null;
+
   const rows = ((events ?? []) as EventData[]).filter((event) => {
+    if (picked && event.village_id !== picked.id) return false;
     if (!member) return true;
     if (show === "mine") return registeredFor.has(event.id);
     if (show === "village") return event.village_id === member.village_id;
@@ -106,6 +121,7 @@ export default async function EventsPage({
                 <p className="d-lead" style={{ marginTop: 18, maxWidth: "46ch" }}>
                   {t("intro", "Gatherings in every Village and online. Some are open to everyone; most are for members.")}
                 </p>
+                {onlyPicked}
                 <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 32 }}>
                   <Faces srcs={[PHOTO.nadia, PHOTO.tomas, PHOTO.julien]} size={44} />
                   <p className="d-body" style={{ fontSize: 14 }}>
@@ -278,6 +294,7 @@ export default async function EventsPage({
             ))}
           </div>
         ) : null}
+        {member ? onlyPicked : null}
 
         {rows.length === 0 ? (
           <div className="m-card">
