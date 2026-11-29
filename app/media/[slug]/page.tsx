@@ -1,4 +1,5 @@
 import { DualPage } from "@/components/dual-page";
+import { Av } from "@/components/bits";
 import { PublicPage } from "@/components/public-page";
 import { Arrow } from "@/components/design/parts";
 import Link from "next/link";
@@ -56,7 +57,7 @@ export default async function ArticlePage({
     article.about_id
       ? supabase
           .from("profiles")
-          .select("id, full_name, headline, public_profile")
+          .select("id, full_name, headline, public_profile, avatar_url")
           .eq("id", article.about_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -169,76 +170,90 @@ export default async function ArticlePage({
 
   return (
     <DualPage member={Boolean(me)} nav="/media" active="/media">
-        <section className="sec">
-          <p className="muted small">
-            <Link href="/media">Media</Link>
-          </p>
-          <p>
-            <span className="chip">{kindLabel[article.kind] ?? article.kind}</span>{" "}
-            {village?.name ? <span className="chip">{village.name}</span> : null}{" "}
-            {article.member_only ? <span className="chip chip-sun">Members only</span> : null}
+      <article className="ar">
+        <header className="ar-head">
+          <Link className="ar-back" href="/media">
+            Stories
+          </Link>
+          <p className="ar-kind">
+            {kindLabel[article.kind] ?? article.kind}
+            {village?.name ? <span>{village.name} Village</span> : null}
+            {article.member_only ? <i>Members only</i> : null}
           </p>
           <h1>{article.title}</h1>
-          {article.standfirst ? <p className="lead">{article.standfirst}</p> : null}
-        </section>
+          {article.standfirst ? <p className="ar-stand">{article.standfirst}</p> : null}
+          <div className="ar-by">
+            {about ? (
+              <>
+                <Av name={about.full_name} src={about.avatar_url ?? null} className="av-sm" />
+                <span>
+                  <b>{about.full_name}</b>
+                  {about.headline ? <small>{about.headline}</small> : null}
+                </span>
+              </>
+            ) : null}
+            {article.published_at ? (
+              <time dateTime={article.published_at}>
+                {new Date(article.published_at).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </time>
+            ) : null}
+          </div>
+        </header>
 
         {article.cover_url ? (
-          <section className="sec">
-            <div className="shot">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={article.cover_url} alt="" />
-            </div>
-          </section>
+          <figure className="ar-cover">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={article.cover_url} alt="" />
+          </figure>
         ) : null}
 
-        <section className="sec">
-          <div className="gside">
-            <div className="panel">
-              <div className="article-body">
-                <ArticleBody text={article.body ?? ""} headingStyle={{ fontSize: 18, fontWeight: 600 }} />
-              </div>
-            </div>
+        <div className="ar-body article-body">
+          <ArticleBody text={article.body ?? ""} headingStyle={{}} />
+        </div>
 
-            <div className="stack">
-              {about ? (
-                <div className="panel">
-                  <h3>The member</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    <b>{about.full_name}</b>
-                    {about.headline ? `. ${about.headline}` : ""}
-                  </p>
-                  {about.public_profile || me ? (
-                    <Link className="btn btn-ghost" href={`/members/${about.id}`}>
-                      Their profile
-                    </Link>
-                  ) : null}
-                </div>
+        <footer className="ar-foot">
+          {about ? (
+            <div className="ar-card">
+              <Av name={about.full_name} src={about.avatar_url ?? null} className="av-md" />
+              <span>
+                <small>The member in this story</small>
+                <b>{about.full_name}</b>
+                {about.headline ? <em>{about.headline}</em> : null}
+              </span>
+              {about.public_profile || me ? (
+                <Link className="btn btn-ghost" href={`/members/${about.id}`}>
+                  Their profile
+                </Link>
               ) : null}
-
-              {me ? (
-                <div className="panel panel-wash">
-                  <h3>There is a story here</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    If you know one worth telling, say so.
-                  </p>
-                  <Link className="btn btn-ghost" href="/media/suggest">
-                    Suggest a story
-                  </Link>
-                </div>
-              ) : (
-                <div className="panel panel-wash">
-                  <h3>Join them</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    Membership is by invitation.
-                  </p>
-                  <Link className="btn btn-primary" href="/apply">
-                    Request an invitation
-                  </Link>
-                </div>
-              )}
             </div>
-          </div>
-        </section>
+          ) : null}
+          {me ? (
+            <div className="ar-card ar-wash">
+              <span>
+                <small>There is a story here</small>
+                <b>If you know one worth telling, say so.</b>
+              </span>
+              <Link className="btn btn-ghost" href="/media/suggest">
+                Suggest a story
+              </Link>
+            </div>
+          ) : (
+            <div className="ar-card ar-wash">
+              <span>
+                <small>Join them</small>
+                <b>Membership is by invitation.</b>
+              </span>
+              <Link className="btn btn-primary" href="/apply">
+                Request an invitation
+              </Link>
+            </div>
+          )}
+        </footer>
+      </article>
       </DualPage>
   );
 }

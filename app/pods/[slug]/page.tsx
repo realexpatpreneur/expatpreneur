@@ -1,5 +1,5 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
-import Link from "next/link";
+import { GroupLayout } from "@/components/group-layout";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
@@ -41,7 +41,7 @@ export default async function PodPage({
     pod.lead_id
       ? supabase
           .from("profiles")
-          .select("id, full_name, headline")
+          .select("id, full_name, headline, avatar_url")
           .eq("id", pod.lead_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
@@ -51,7 +51,7 @@ export default async function PodPage({
   const { data: people } = ids.length
     ? await supabase
         .from("profiles")
-        .select("id, full_name, headline")
+        .select("id, full_name, headline, avatar_url")
         .in("id", ids)
     : { data: [] };
 
@@ -59,96 +59,40 @@ export default async function PodPage({
 
   return (
     <WorkspaceShell kind="member" nav="/pods">
-        <section className="sec">
-          <p className="muted small">
-            <Link href="/pods">Pods</Link>
-          </p>
-          <p>
-            <span className="chip">Meets {pod.cadence}</span>{" "}
-            <span className={`chip ${pod.status === "open" ? "chip-mint" : ""}`}>
-              {pod.status}
-            </span>
-          </p>
-          <h1>{pod.name}</h1>
-          <p className="lead">{pod.purpose}</p>
-        </section>
-
-        <section className="sec">
-          <div className="gside">
-            <div className="panel">
-              <h3>
-                {size?.members ?? 0} of {pod.capacity}
-              </h3>
-              {(people ?? []).length === 0 ? (
-                <p className="muted small" style={{ marginTop: 8 }}>
-                  Nobody yet.
-                </p>
-              ) : joined ? (
-                <div className="divide" style={{ marginTop: 12 }}>
-                  {(people ?? []).map((person) => (
-                    <Link
-                      className="li linkrow"
-                      key={person.id}
-                      href={`/members/${person.id}`}
-                    >
-                      <div>
-                        <b>{person.full_name}</b>
-                        <div className="muted small">{person.headline}</div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="muted small" style={{ marginTop: 8 }}>
-                  Who is in a Pod is shown to the people in it. Join and you
-                  will see them.
-                </p>
-              )}
-            </div>
-
-            <div className="stack">
-              <div className="panel">
-                <JoinPodButton
-                  podId={pod.id}
-                  slug={pod.slug}
-                  joined={joined}
-                  full={(size?.places_left ?? 0) <= 0}
-                />
-                {joined && room?.whatsapp_url ? (
-                  <p style={{ marginTop: 12 }}>
-                    <a
-                      className="btn mint"
-                      href={room.whatsapp_url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open the WhatsApp group
-                    </a>
-                  </p>
-                ) : null}
-              </div>
-
-              {lead ? (
-                <div className="panel">
-                  <h3>Led by</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    <Link href={`/members/${lead.id}`}>{lead.full_name}</Link>
-                    {lead.headline ? `, ${lead.headline}` : ""}
-                  </p>
-                </div>
-              ) : null}
-
-              <div className="panel panel-wash">
-                <h3>What joining means</h3>
-                <p className="muted small" style={{ marginTop: 8 }}>
-                  Turning up {pod.cadence}, saying what you are working on, and
-                  being asked about it next time. A Pod with people who drift is
-                  worse than no Pod.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </WorkspaceShell>
+      <GroupLayout
+        back={["/pods", "Pods"]}
+        kicker={`Meets ${pod.cadence}`}
+        status={pod.status}
+        name={pod.name}
+        about={pod.purpose}
+        countLine={`${size?.members ?? 0} of ${pod.capacity} places taken`}
+        people={joined ? people ?? [] : []}
+        hiddenNote={
+          joined
+            ? null
+            : "Who is in a Pod is shown to the people in it. Join and you will see them."
+        }
+        lead={lead}
+        explainer={{
+          title: "What joining means",
+          text: `Turning up ${pod.cadence}, saying what you are working on, and being asked about it next time. A Pod with people who drift is worse than no Pod.`,
+        }}
+        action={
+          <>
+            <JoinPodButton
+              podId={pod.id}
+              slug={pod.slug}
+              joined={joined}
+              full={(size?.places_left ?? 0) <= 0}
+            />
+            {joined && room?.whatsapp_url ? (
+              <a className="btn btn-ghost" href={room.whatsapp_url} target="_blank" rel="noreferrer">
+                Open the WhatsApp group
+              </a>
+            ) : null}
+          </>
+        }
+      />
+    </WorkspaceShell>
   );
 }

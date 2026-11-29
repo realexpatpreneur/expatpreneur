@@ -226,6 +226,7 @@ export function ReplyForm({
     replyToPost,
     {}
   );
+  const [picked, setPicked] = useState<string[]>([]);
 
   return (
     <form action={action}>
@@ -237,21 +238,36 @@ export function ReplyForm({
       </label>
 
       {people.length ? (
-        <label className="field">
-          <span>Put them in touch with somebody</span>
-          <select name="mentions" multiple size={5}>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.full_name}
-                {p.headline ? `, ${p.headline}` : ""}
-              </option>
-            ))}
-          </select>
+        <fieldset className="field touch">
+          <legend>Put them in touch with somebody</legend>
+          <div className="touch-list">
+            {people.map((p) => {
+              const on = picked.includes(p.id);
+              return (
+                <label key={p.id} className={`touch-chip${on ? " on" : ""}`}>
+                  <input
+                    type="checkbox"
+                    name="mentions"
+                    value={p.id}
+                    checked={on}
+                    disabled={!on && picked.length >= 3}
+                    onChange={() =>
+                      setPicked((list) => (on ? list.filter((x) => x !== p.id) : [...list, p.id]))
+                    }
+                  />
+                  <Av name={p.full_name} className="av-sm" />
+                  <span>
+                    <b>{p.full_name}</b>
+                    {p.headline ? <small>{p.headline}</small> : null}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
           <span className="hint">
-            Up to three. Everybody you choose is told, and their names
-            appear under your reply.
+            Up to three. Everybody you choose is told, and their names appear under your reply.
           </span>
-        </label>
+        </fieldset>
       ) : null}
 
       <button className="btn btn-primary" type="submit" disabled={pending}>

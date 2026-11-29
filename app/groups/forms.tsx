@@ -33,7 +33,7 @@ export function JoinGroupButton({
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       <input type="hidden" name="group_id" value={groupId} />
       <input type="hidden" name="slug" value={slug} />
-      <button className={`btn ${joined ? "" : "btn-primary"}`} type="submit" disabled={pending}>
+      <button className={`btn ${joined ? "btn-ghost" : "btn-primary"}`} type="submit" disabled={pending}>
         {pending ? "Saving" : joined ? "Leave the Group" : "Join the Group"}
       </button>
     </form>
@@ -84,7 +84,7 @@ export function JoinPodButton({
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       <input type="hidden" name="pod_id" value={podId} />
       <input type="hidden" name="slug" value={slug} />
-      <button className={`btn ${joined ? "" : "btn-primary"}`} type="submit" disabled={pending}>
+      <button className={`btn ${joined ? "btn-ghost" : "btn-primary"}`} type="submit" disabled={pending}>
         {pending ? "Saving" : joined ? "Leave the Pod" : "Join the Pod"}
       </button>
     </form>

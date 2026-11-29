@@ -16,8 +16,6 @@ export const metadata = {
     "Stories about members building a business away from home, and what they learned doing it.",
 };
 
-const covers = ["blue", "mint", "pink", "paper", "navy", "sun"] as const;
-
 // Photographs for pieces that have no cover of their own yet.
 const COVERS = [PHOTO.table, PHOTO.ines, PHOTO.members, PHOTO.julien, PHOTO.kristiane, PHOTO.reader];
 
@@ -227,70 +225,86 @@ export default async function MediaPage({
           {(articles ?? []).length === 0 ? (
             <Empty line="Nothing published here yet." />
           ) : (
-            <div className="g3 g4">
-              {(articles ?? []).map((article, i) => (
-                <Link className="card" href={`/media/${article.slug}`} key={article.id}>
-                  {article.cover_url ? (
-                    <div className="cover photo">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={article.cover_url} alt="" />
-                    </div>
-                  ) : (
-                    <div className={`cover ${covers[i % covers.length]}`}>
-                      {article.title}
-                    </div>
-                  )}
-                  <div className="kind">{kindLabel[article.kind] ?? article.kind}</div>
-                  <p>
-                    <b>{article.title}</b>
-                    {article.standfirst ? <span>{article.standfirst}</span> : null}
-                  </p>
-                  {article.member_only ? (
-                    <div className="meta">
-                      <span className="chip">Members only</span>
-                    </div>
-                  ) : null}
-                </Link>
-              ))}
-            </div>
+            <>
+              {(() => {
+                const lead = (articles ?? [])[0];
+                return (
+                  <Link className="st-lead" href={`/media/${lead.slug}`}>
+                    <span className={`st-pic${lead.cover_url ? "" : " st-drawn"}`}>
+                      {lead.cover_url ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img src={lead.cover_url} alt="" />
+                      ) : (
+                        <Ic name="book" />
+                      )}
+                    </span>
+                    <span className="st-text">
+                      <span className="st-kind">
+                        {kindLabel[lead.kind] ?? lead.kind}
+                        {lead.member_only ? <i>Members only</i> : null}
+                      </span>
+                      <b>{lead.title}</b>
+                      {lead.standfirst ? <span className="st-stand">{lead.standfirst}</span> : null}
+                      <span className="st-read">
+                        Read the story
+                        <Ic name="arrowr" />
+                      </span>
+                    </span>
+                  </Link>
+                );
+              })()}
+              {(articles ?? []).length > 1 ? (
+                <div className="st-grid">
+                  {(articles ?? []).slice(1).map((article) => (
+                    <Link className="st-card" href={`/media/${article.slug}`} key={article.id}>
+                      <span className={`st-pic${article.cover_url ? "" : " st-drawn"}`}>
+                        {article.cover_url ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img src={article.cover_url} alt="" />
+                        ) : (
+                          <Ic name="book" />
+                        )}
+                      </span>
+                      <span className="st-kind">
+                        {kindLabel[article.kind] ?? article.kind}
+                        {article.member_only ? <i>Members only</i> : null}
+                      </span>
+                      <b>{article.title}</b>
+                      {article.standfirst ? <span className="st-stand">{article.standfirst}</span> : null}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </>
           )}
         </section>
 
         <section className="sec">
-          <div className="panel panel-wash" style={{ maxWidth: 520 }}>
-            <h3>The newsletter</h3>
-            <p className="muted small" style={{ marginTop: 8 }}>
-              Member stories, once a month.
-            </p>
-            <SubscribeForm source="media" />
+          <div className="st-asides">
+            <div className="st-aside">
+              <h3>The newsletter</h3>
+              <p>Member stories, once a month.</p>
+              <SubscribeForm source="media" />
+            </div>
+            {me ? (
+              <div className="st-aside st-aside-wash">
+                <h3>There is a story here</h3>
+                <p>Something you or another member did? Tell the team.</p>
+                <Link className="btn btn-ghost" href="/media/suggest">
+                  Suggest a story
+                </Link>
+              </div>
+            ) : (
+              <div className="st-aside st-aside-wash">
+                <h3>The people in these stories are members</h3>
+                <p>Membership is by invitation.</p>
+                <Link className="btn btn-primary" href="/apply">
+                  Request an invitation
+                </Link>
+              </div>
+            )}
           </div>
         </section>
-
-        {me ? (
-          <section className="sec">
-            <div className="panel panel-wash">
-              <h3>There is a story here</h3>
-              <p className="muted small" style={{ marginTop: 8 }}>
-                Something you or another member did? Tell the team.
-              </p>
-              <Link className="btn btn-ghost" href="/media/suggest">
-                Suggest a story
-              </Link>
-            </div>
-          </section>
-        ) : (
-          <section className="sec">
-            <h2>The people in these stories are members</h2>
-            <p className="lead">
-              Membership is by invitation.
-            </p>
-            <p>
-              <Link className="btn btn-primary" href="/apply">
-                Request an invitation
-              </Link>
-            </p>
-          </section>
-        )}
             </PageBlocks>
 </DualPage>
   );
