@@ -4,7 +4,7 @@ import { Empty } from "@/components/empty";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
-import { whenText, priceText, audienceText, type EventRow, EVENT_COLUMNS } from "@/lib/events";
+import { audienceNameOf, whenText, priceText, audienceText, type EventRow, EVENT_COLUMNS } from "@/lib/events";
 import { DecisionButtons, CheckInButton } from "../forms";
 import { Crumbs } from "@/components/crumbs";
 
@@ -43,6 +43,7 @@ export default async function AdminEventPage({
       ? supabase.from("payments").select("profile_id").eq("event_id", id).eq("status", "paid")
       : Promise.resolve({ data: [] as { profile_id: string | null }[] }),
   ]);
+  const audienceName = await audienceNameOf(supabase, event);
   const paidBy = new Set((payments ?? []).map((p) => p.profile_id).filter(Boolean));
   const STATUS_WORDS: Record<string, string> = {
     confirmed: "Going",
@@ -151,7 +152,7 @@ export default async function AdminEventPage({
         <div className="panel">
           <h3>Who can register</h3>
           <p className="muted small" style={{ marginTop: 8 }}>
-            {audienceText(event, village?.name ?? null)}.{" "}
+            {audienceText(event, audienceName)}.{" "}
             {event.requires_approval
               ? "Each registration waits for your approval."
               : "Registration is immediate until the event is full."}{" "}

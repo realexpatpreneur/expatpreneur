@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
 import {
+  audienceNameOf,
   whenText,
   priceText,
   ticketPrice,
@@ -83,6 +84,7 @@ export default async function EventPage({
         .limit(60),
     ]);
 
+  const audienceName = await audienceNameOf(supabase, event);
   const guestIds = (guests ?? [])
     .map((g) => g.profile_id)
     .filter(Boolean) as string[];
@@ -171,8 +173,11 @@ export default async function EventPage({
                   <dd>{whenText(event)}</dd>
                   <dt>Where</dt>
                   <dd>
+                    {/* event_details only answers whoever runs the event, its
+                        host, and a confirmed guest once the details are
+                        released, so whatever it returns can be shown. */}
                     {event.is_online ? (
-                      going && detailsOut && details?.online_url ? (
+                      details?.online_url ? (
                         <a href={details.online_url} target="_blank" rel="noreferrer">
                           {details.online_url}
                         </a>
@@ -181,10 +186,12 @@ export default async function EventPage({
                       ) : (
                         "Online. The link goes to people whose place is confirmed."
                       )
-                    ) : going && detailsOut ? (
-                      `${event.venue ?? ""}${details?.address ? `. ${details.address}` : ""}`
-                    ) : going ? (
+                    ) : details?.address ? (
+                      `${event.venue ?? ""}. ${details.address}`
+                    ) : going && !detailsOut ? (
                       `${event.venue ?? "To be confirmed"}. The full address appears here ${event.release_hours ?? 48} hours before, and comes by email.`
+                    ) : going ? (
+                      event.venue ?? "To be confirmed"
                     ) : (
                       `${event.venue ?? "To be confirmed"}. The full address goes to people whose place is confirmed.`
                     )}
@@ -199,7 +206,7 @@ export default async function EventPage({
                   </dd>
                   <dt>Who can register</dt>
                   <dd>
-                    {audienceText(event, village?.name ?? null)}
+                    {audienceText(event, audienceName)}
                     {event.requires_approval
                       ? ". The host approves each registration."
                       : ""}

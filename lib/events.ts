@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 // Shared helpers for events: how a time reads, and who may register.
 
 export type EventRow = {
@@ -115,10 +116,18 @@ export function audienceText(
   audienceName: string | null
 ) {
   if (event.visibility === "public") return "Anyone, on or off the platform";
+  // audienceName is the name of the Village or Circle the event is for,
+  // not the Village hosting it: the two can differ.
   const who =
     event.audience === "global"
       ? "Members in every Village"
-      : audienceName ?? "Members";
+      : event.audience === "circle"
+        ? audienceName
+          ? `Members of ${audienceName}`
+          : "Members of one Circle"
+        : audienceName
+          ? `Members of the ${audienceName} Village`
+          : "Members";
   return event.tier === "paid" ? `${who}, Village Members only` : who;
 }
 
@@ -218,3 +227,15 @@ export function utcToZoned(iso: string, timezone: string): { date: string; time:
 // true. A select that names either column here is a permission error.
 export const EVENT_COLUMNS =
   "id, slug, village_id, host_id, title, description, cover_url, starts_at, ends_at, timezone, venue, is_online, visibility, audience, audience_id, tier, requires_approval, show_guest_list, capacity, visitor_places, waitlist, price_cents, member_price_cents, currency, refund_policy, reminders, status, release_hours, created_at, updated_at";
+
+// The name of the Village or Circle an event is for, for audienceText.
+export async function audienceNameOf(
+  supabase: SupabaseClient,
+  event: { audience: string; audience_id: string | null }
+): Promise<string | null> {
+  if (!event.audience_id) return null;
+  const table = event.audience === "circle" ? "circles" : event.audience === "village" ? "villages" : null;
+  if (!table) return null;
+  const { data } = await supabase.from(table).select("name").eq("id", event.audience_id).maybeSingle();
+  return (data?.name as string | undefined) ?? null;
+}

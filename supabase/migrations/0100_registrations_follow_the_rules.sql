@@ -10,7 +10,8 @@
 --   - and, through the update rule (with check true), change their own
 --     row to any status, any event, or anybody else's name.
 -- A member who cancelled could also never come back: the row stayed, and
--- registering again was refused as a duplicate.
+-- registering again was refused as a duplicate. And since 0074, nobody
+-- could register at all (see below).
 --
 -- From here the database decides. For everybody who is not running the
 -- event (the host, an admin of its Village, or the site's own server):
@@ -31,6 +32,27 @@
 -- unpaid checkout, not a place.
 --
 -- Run in the Supabase SQL editor after 0099. Safe to run twice.
+
+-- ------------------------------------------- nobody could register
+-- Since 0074 no member has been able to register for anything. The rule
+-- for a member registering asks can_attend(e), which takes the whole event
+-- row, and 0074 rightly took back the Zoom link and address columns from
+-- members, so reading the whole row is refused: every registration and
+-- every ticket hold failed with "permission denied for table events". The
+-- question is now asked by a function that reads the row itself.
+
+create or replace function can_attend_event(p_event uuid)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select can_attend(e) from events e where e.id = p_event), false)
+$$;
+grant execute on function can_attend_event(uuid) to anon, authenticated;
+
+drop policy if exists registrations_insert_member on event_registrations;
+create policy registrations_insert_member on event_registrations
+  for insert with check (
+    profile_id = auth.uid() and can_attend_event(event_id)
+  );
 
 -- ------------------------------------------------------- places taken
 -- The page counted places from the guest list a member can see, which is
@@ -191,6 +213,7 @@ alter view event_details set (security_invoker = off);
 
 -- ------------------------------------------------------------- the check
 select
+  exists (select 1 from pg_proc where proname = 'can_attend_event') as members_can_register,
   exists (select 1 from pg_trigger where tgname = 'event_registrations_follow_the_rules') as rules_in_place,
   exists (select 1 from pg_proc where proname = 'event_places_taken') as places_counted,
   (select pg_get_viewdef('event_details'::regclass) like '%''confirmed''%'
