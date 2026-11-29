@@ -10,7 +10,10 @@ import { useEffect, useRef, useState } from "react";
 //
 // Each certificate's seal is shaped by its own code, so no two are alike.
 
-const INK = "#1F6E5C";
+// The ExpatPreneurs colours: brand blue for the engraved lines, navy for
+// the rules and lettering.
+const INK = "#4074AE";
+const DEEP = "#2C3E50";
 const TAU = Math.PI * 2;
 
 function hash(s: string) {
@@ -72,25 +75,43 @@ function rosette(s: Shape, parts: { core?: boolean } = {}) {
 export function Seal({ code }: { code: string }) {
   const s = shapeFor(code);
   const paths = rosette(s);
-  const ring = "EXPATPRENEURS GLOBAL • CERTIFICATE OF COMPLETION • ";
+  // Lettering sits in the middle of the band between the two circles: the
+  // name arched over the top, the title along the bottom, both upright.
+  const size = 8;
+  const cap = size * 0.72;
+  const mid = 111;
+  const top = mid - cap / 2;
+  const bottom = mid + cap / 2;
+  const diamond = (x: number) => `${x},116.6 ${x + 3.2},120 ${x},123.4 ${x - 3.2},120`;
   return (
     <svg viewBox="0 0 240 240" className="cert-seal-art" role="img" aria-label="Seal of ExpatPreneurs Global">
       <defs>
-        <path id={`ring-${code}`} d="M120 120 m-111 0 a111 111 0 1 1 222 0 a111 111 0 1 1 -222 0" />
+        <path id={`st-${code}`} d={`M${120 - top} 120 A${top} ${top} 0 0 1 ${120 + top} 120`} />
+        <path id={`sb-${code}`} d={`M${120 - bottom} 120 A${bottom} ${bottom} 0 0 0 ${120 + bottom} 120`} />
       </defs>
-      <circle cx="120" cy="120" r="118" fill="#FFFDF8" stroke={INK} strokeWidth="0.8" />
-      <circle cx="120" cy="120" r="104" fill="none" stroke={INK} strokeWidth="0.6" />
-      <text fontSize="8.4" letterSpacing="2.6" fill={INK} fontWeight="600">
-        <textPath href={`#ring-${code}`} textLength={2 * Math.PI * 111 - 6}>
-          {ring}
-        </textPath>
-      </text>
+      <circle cx="120" cy="120" r="118.5" fill="#FFFFFF" stroke={DEEP} strokeWidth="0.9" />
+      <circle cx="120" cy="120" r="116.5" fill="none" stroke={DEEP} strokeWidth="0.35" />
+      <circle cx="120" cy="120" r="103.5" fill="none" stroke={DEEP} strokeWidth="0.7" />
+      <g fontSize={size} fontWeight="700" letterSpacing="2.4" fill={DEEP}>
+        <text>
+          <textPath href={`#st-${code}`} startOffset="50%" textAnchor="middle">
+            EXPATPRENEURS GLOBAL
+          </textPath>
+        </text>
+        <text>
+          <textPath href={`#sb-${code}`} startOffset="50%" textAnchor="middle">
+            CERTIFICATE OF COMPLETION
+          </textPath>
+        </text>
+      </g>
+      <polygon points={diamond(120 - mid)} fill={DEEP} />
+      <polygon points={diamond(120 + mid)} fill={DEEP} />
       <g fill="none" stroke={INK} strokeWidth="0.45" strokeLinejoin="round">
         {paths.map((d, i) => (
           <path key={i} d={d} />
         ))}
       </g>
-      <circle cx="120" cy="120" r="66" fill="none" stroke={INK} strokeWidth="0.7" />
+      <circle cx="120" cy="120" r="66" fill="none" stroke={DEEP} strokeWidth="0.7" />
     </svg>
   );
 }
@@ -166,7 +187,7 @@ export function Frame({ code }: { code: string }) {
     }
     return (
       <g key={key}>
-        <circle cx={cx} cy={cy} r={R + 2} fill="#FFFDF8" stroke={INK} strokeWidth="0.7" />
+        <circle cx={cx} cy={cy} r={R + 2} fill="#FFFFFF" stroke={DEEP} strokeWidth="0.7" />
         <circle cx={cx} cy={cy} r={R - 1} fill="none" stroke={INK} strokeWidth="0.4" />
         {lines.map((d, n) => (
           <path key={n} d={d} fill="none" stroke={INK} strokeWidth="0.4" />
@@ -193,13 +214,13 @@ export function Frame({ code }: { code: string }) {
         <path id={`${id}-fl`} d={`M${fine} ${h - fine}V${fine}`} />
         <path id={`${id}-fr`} d={`M${w - fine} ${fine}V${h - fine}`} />
       </defs>
-      <rect x={edge} y={edge} width={w - 2 * edge} height={h - 2 * edge} fill="none" stroke={INK} strokeWidth="1" />
+      <rect x={edge} y={edge} width={w - 2 * edge} height={h - 2 * edge} fill="none" stroke={DEEP} strokeWidth="1" />
       {strips.map(([pid, , x, y, sw, sh]) => (
         <rect key={pid} x={x} y={y} width={sw} height={sh} fill={`url(#${pid})`} opacity="0.85" />
       ))}
-      <rect x={o} y={o} width={w - 2 * o} height={h - 2 * o} fill="none" stroke={INK} strokeWidth="0.7" />
-      <rect x={i} y={i} width={w - 2 * i} height={h - 2 * i} fill="none" stroke={INK} strokeWidth="0.7" />
-      <g fontSize={small ? 3.6 : 4.4} letterSpacing={small ? 0.5 : 0.7} fill={INK} opacity="0.75" fontWeight="600">
+      <rect x={o} y={o} width={w - 2 * o} height={h - 2 * o} fill="none" stroke={DEEP} strokeWidth="0.7" />
+      <rect x={i} y={i} width={w - 2 * i} height={h - 2 * i} fill="none" stroke={DEEP} strokeWidth="0.7" />
+      <g fontSize={small ? 3.6 : 4.4} letterSpacing={small ? 0.5 : 0.7} fill={DEEP} opacity="0.7" fontWeight="600">
         {["ft", "fb", "fl", "fr"].map((side) => (
           <text key={side} dy={side === "fb" ? 0 : -1.2}>
             <textPath href={`#${id}-${side}`}>{words.repeat(repeats)}</textPath>
