@@ -1,10 +1,9 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
-import { requestTime } from "@/lib/now";
 import { Empty } from "@/components/empty";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
-import { sessionWhen, joinBlock, type LiveSession } from "@/lib/live";
+import { sessionWhen, joinBlock, phaseOf, type LiveSession } from "@/lib/live";
 
 export const metadata = { title: "Live rooms, ExpatPreneurs Global" };
 
@@ -25,20 +24,10 @@ export default async function LivePage() {
 
   const rows = (sessions ?? []) as LiveSession[];
 
-  // A room is only happening now if it is also still within its own
-  // hours. Without this, a session left at "live" by mistake sits on
-  // the page as live for ever, which is what it was doing.
-  const stillOn = (s: LiveSession) => {
-    const ends = s.scheduled_end
-      ? new Date(s.scheduled_end).getTime()
-      : new Date(s.scheduled_start).getTime() + 3 * 60 * 60 * 1000;
-    return requestTime() < ends + 30 * 60 * 1000;
-  };
-
-  const live = rows.filter((s) => s.status === "live" && stillOn(s));
-  const upcoming = rows.filter(
-    (s) => s.status === "scheduled" || (s.status === "live" && !stillOn(s))
-  );
+  // A room is only happening now while it is also within its own hours,
+  // and one whose hours have passed is neither now nor coming up.
+  const live = rows.filter((s) => phaseOf(s) === "live");
+  const upcoming = rows.filter((s) => phaseOf(s) === "upcoming");
 
   const card = (session: LiveSession) => {
     const blocked = joinBlock(session, member, false);
@@ -51,7 +40,7 @@ export default async function LivePage() {
           </div>
         </div>
         <div className="rowmeta">
-          {session.status === "live" && stillOn(session) ? (
+          {phaseOf(session) === "live" ? (
             <span className="chip chip-mint">Happening now</span>
           ) : null}
           {blocked ? <span className="chip chip-sun">{blocked}</span> : null}

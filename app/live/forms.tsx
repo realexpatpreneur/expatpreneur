@@ -454,17 +454,13 @@ export function BreakoutPanel({
         </form>
       ) : (
         <div className="row">
-          <form action={makeAction} className="row">
+          <form action={makeAction} className="row lr-tables">
             <input type="hidden" name="session_id" value={sessionId} />
             <input type="hidden" name="slug" value={slug} />
-            <input
-              name="rooms"
-              type="number"
-              min={2}
-              max={12}
-              defaultValue={3}
-              style={{ width: 70 }}
-            />
+            <label className="lr-tablecount">
+              <span>Tables</span>
+              <input name="rooms" type="number" min={2} max={12} defaultValue={3} />
+            </label>
             <button className="btn btn-ghost" type="submit" disabled={making}>
               {making ? "Making" : "Make tables"}
             </button>
@@ -566,7 +562,7 @@ export function QuestionsPanel({
         </p>
       )}
 
-      <form action={askAction} style={{ marginTop: 12 }}>
+      <form action={askAction} className="lr-askform">
         <input type="hidden" name="session_id" value={sessionId} />
         <input type="hidden" name="slug" value={slug} />
         <label className="field">

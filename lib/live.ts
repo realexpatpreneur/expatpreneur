@@ -1,3 +1,5 @@
+import { requestTime } from "@/lib/now";
+
 // Live sessions, the community side. Nothing here knows which media
 // provider carries the audio and video.
 
@@ -114,9 +116,34 @@ export function sessionWhen(session: {
   return `${date}, ${from} to ${to}`;
 }
 
+// When a session is over: its end time, or three hours after it starts
+// when it has none, and half an hour's grace for a conversation that runs
+// on. A session a host opened and never ended is over then too, rather
+// than "happening now" for ever.
+export function sessionOver(
+  session: { scheduled_start: string; scheduled_end: string | null },
+  now: number = requestTime()
+) {
+  const ends = session.scheduled_end
+    ? new Date(session.scheduled_end).getTime()
+    : new Date(session.scheduled_start).getTime() + 3 * 60 * 60 * 1000;
+  return now > ends + 30 * 60 * 1000;
+}
+
+// Where a session stands, the way a person would put it.
+export function phaseOf(
+  session: { status: string; scheduled_start: string; scheduled_end: string | null },
+  now: number = requestTime()
+): "live" | "upcoming" | "ended" | "cancelled" {
+  if (session.status === "cancelled") return "cancelled";
+  if (session.status === "ended" || sessionOver(session, now)) return "ended";
+  return session.status === "live" ? "live" : "upcoming";
+}
+
 // Whether the doors are worth opening yet: fifteen minutes before, and
 // while it is running.
 export function doorsOpen(session: LiveSession) {
+  if (sessionOver(session)) return false;
   if (session.status === "live") return true;
   if (session.status !== "scheduled") return false;
   const minutes =

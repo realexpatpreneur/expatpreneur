@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { liveReady, mintToken, speaksByDefault, roomService } from "@/lib/livekit";
+import { sessionOver } from "@/lib/live";
 
 // The door. The database decides whether this person may come in and what
 // they may do; this route only turns that answer into a token.
@@ -45,6 +46,12 @@ export async function POST(request: Request) {
 
   const myRole = (role as string) ?? "participant";
   const isHost = ["host", "cohost"].includes(myRole);
+
+  // A room that was called off, or whose hours are over, has nobody in it
+  // to join. A host can still go in, to open it again.
+  if (!isHost && (session.status === "cancelled" || session.status === "ended" || sessionOver(session))) {
+    return NextResponse.json({ error: "This session has finished." }, { status: 403 });
+  }
 
   // The lobby is real: nobody gets a token until a host has let them in.
   const { data: seat } = await supabase

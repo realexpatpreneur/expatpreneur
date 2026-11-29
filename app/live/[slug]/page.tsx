@@ -7,8 +7,8 @@ import {
   sessionWhen,
   joinBlock,
   doorsOpen,
+  phaseOf,
   roleLabel,
-  stateLabel,
   type LiveSession,
 } from "@/lib/live";
 import {
@@ -24,6 +24,8 @@ import {
   CancelSessionButton,
 } from "../forms";
 import { recordingReady } from "@/lib/egress";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { Ic } from "@/components/icon";
 
 export default async function LiveSessionPage({
   params,
@@ -42,6 +44,20 @@ export default async function LiveSessionPage({
 
   if (!data) notFound();
   const session = data as LiveSession;
+
+  // A room a host opened and never ended closes itself once its hours are
+  // over, so it stops saying "happening now" to everyone who opens it.
+  const phase = phaseOf(session);
+  if (session.status === "live" && phase === "ended") {
+    const endedAt = session.scheduled_end ?? new Date().toISOString();
+    await createAdminClient()
+      .from("live_sessions")
+      .update({ status: "ended", ended_at: endedAt })
+      .eq("id", session.id)
+      .eq("status", "live");
+    session.status = "ended";
+    session.ended_at = endedAt;
+  }
 
   // The database answers both of these, so the page and the rules can
   // never drift apart.
@@ -135,80 +151,204 @@ export default async function LiveSessionPage({
   const blocked = joinBlock(session, member, isHost) ?? (allowed ? null : "This room is not open to you.");
   const open = doorsOpen(session);
 
+  const PHASE = {
+    live: "Live now",
+    upcoming: "Coming up",
+    ended: "Finished",
+    cancelled: "Called off",
+  } as const;
+  const over = phase === "ended" || phase === "cancelled";
+
+  const who =
+    session.visibility === "public" && session.allow_guests
+      ? "Anyone with the link, whether they are a member or not."
+      : session.audience === "global"
+        ? session.tier === "paid"
+          ? "Village Members from every Village."
+          : "Members from every Village."
+        : session.audience === "circle"
+          ? "One Circle."
+          : `${village?.name ?? "This Village"}, and Village Members visiting from elsewhere.`;
+
+  const recordingLine =
+    session.recording === "off"
+      ? "Not recorded"
+      : session.recording === "always"
+        ? "Recorded, and everyone is told when it starts"
+        : "Recorded if the host chooses, and everyone is told";
+
+  // What this person can do now, in the order they would do it.
+  const action = over ? (
+    <div className="lr-say">
+      <b>{phase === "cancelled" ? "This session was called off." : "This session has finished."}</b>
+    </div>
+  ) : blocked ? (
+    <div className="lr-say">
+      <b>{blocked}</b>
+      <Link className="btn btn-ghost" href="/upgrade">
+        See Village Membership
+      </Link>
+    </div>
+  ) : isHost ? (
+    <div className="lr-buttons">
+      <Link className="btn btn-primary lr-big" href={`/live/${slug}/room`}>
+        <Ic name="video" />
+        Enter the room
+      </Link>
+      {phase === "live" ? (
+        <SessionControls sessionId={session.id} slug={slug} status="live" />
+      ) : (
+        <CancelSessionButton sessionId={session.id} slug={slug} />
+      )}
+    </div>
+  ) : mine && ["admitted", "waiting"].includes(mine.state) ? (
+    <div className="lr-buttons">
+      {mine.state === "admitted" ? (
+        <Link className="btn btn-primary lr-big" href={`/live/${slug}/room`}>
+          <Ic name="video" />
+          Enter the room
+        </Link>
+      ) : (
+        <span className="lr-wait">Waiting to be let in</span>
+      )}
+      <LeaveButton sessionId={session.id} slug={slug} />
+    </div>
+  ) : !open ? (
+    <div className="lr-say">
+      <b>The doors open fifteen minutes before it starts.</b>
+      <span>Come back then and you can knock.</span>
+    </div>
+  ) : (
+    <div className="lr-buttons">
+      <KnockButton
+        sessionId={session.id}
+        slug={slug}
+        lobby={session.lobby}
+        label={session.lobby ? "Knock on the door" : "Join the room"}
+      />
+    </div>
+  );
+
   return (
     <WorkspaceShell kind="member" nav="/live">
+      <div className="lr">
         <section className="sec">
-          <p className="muted small">
-            <Link href="/live">Live rooms</Link>
-          </p>
-          <p>
-            <span className={`chip ${session.status === "live" ? "chip-mint" : ""}`}>
-              {session.status === "live" ? "Happening now" : session.status}
-            </span>{" "}
-            {village?.name ? <span className="chip">{village.name}</span> : null}{" "}
-            {session.tier === "paid" ? (
-              <span className="chip chip-sun">Village Members</span>
-            ) : null}{" "}
-            {session.recording !== "off" ? (
-              <span className="chip">Recorded</span>
-            ) : null}
-          </p>
-          <h1>{session.title}</h1>
-          <p className="lead">{sessionWhen(session)}</p>
-          {event ? (
-            <p className="muted small">
-              Part of <Link href={`/events/${event.slug}`}>{event.title}</Link>
-            </p>
-          ) : null}
+          <Link className="lr-back" href="/live">
+            <Ic name="back" />
+            Live rooms
+          </Link>
+
+          <div className={`lr-hero lr-${phase}`}>
+            <div className="lr-hero-text">
+              <div className="lr-tags">
+                <span className="lr-phase">
+                  <i />
+                  {PHASE[phase]}
+                </span>
+                {village?.name ? <span className="lr-tag">{village.name}</span> : null}
+                {session.tier === "paid" ? <span className="lr-tag">Village Members</span> : null}
+                {session.recording !== "off" ? <span className="lr-tag">Recorded</span> : null}
+              </div>
+              <h1>{session.title}</h1>
+              <p className="lr-when">
+                <Ic name="cal" />
+                {sessionWhen(session)}
+              </p>
+              {event ? (
+                <p className="lr-part">
+                  Part of <Link href={`/events/${event.slug}`}>{event.title}</Link>
+                </p>
+              ) : null}
+              {session.purpose ? <p className="lr-purpose">{session.purpose}</p> : null}
+            </div>
+            <div className="lr-act">
+              {isHost && !over ? (
+                <span className="lr-act-note">
+                  {phase === "live"
+                    ? "You run this room. You do not knock."
+                    : "You run this room. Going in opens it for everyone."}
+                </span>
+              ) : null}
+              {action}
+            </div>
+          </div>
         </section>
 
         <section className="sec">
-          <div className="gside">
-            <div className="stack">
-              {session.purpose ? (
-                <div className="panel">
-                  <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>
-                    {session.purpose}
-                  </p>
+          <div className="lr-grid">
+            <div className="lr-main">
+              <div className="lr-card">
+                <div className="lr-cardhead">
+                  <h3>People</h3>
+                  <span className="lr-count">
+                    {inside.length} in the room
+                    {isHost ? `, ${waiting.length} at the door` : ""}
+                  </span>
                 </div>
-              ) : null}
-
-              <div className="panel">
-                <h3>The room</h3>
-                <p className="muted small" style={{ marginTop: 8 }}>
-                  Camera, microphone, screen share and chat. Hosts can mute
-                  someone, give them the floor or remove them.
-                </p>
-                <dl className="kv">
-                  <dt>Your role</dt>
-                  <dd>{roleLabel[myRole] ?? myRole}</dd>
-                  <dt>You are</dt>
-                  <dd>{mine ? stateLabel[mine.state] ?? mine.state : "Not at the door yet"}</dd>
-                  <dt>Lobby</dt>
-                  <dd>
-                    {session.lobby
-                      ? "A host lets people in one by one."
-                      : "Anyone allowed walks straight in."}
-                  </dd>
-                  <dt>Room size</dt>
-                  <dd>{session.max_participants}</dd>
-                  <dt>Recording</dt>
-                  <dd>
-                    {session.recording === "off"
-                      ? "Not recorded"
-                      : session.recording === "always"
-                        ? "Recorded, and everyone is told when it starts"
-                        : "Recorded if the host chooses, and everyone is told"}
-                  </dd>
-                </dl>
+                {isHost && waiting.length ? (
+                  <div className="lr-people">
+                    <span className="lr-sub">At the door</span>
+                    {waiting.map((person) => (
+                      <div className="lr-person" key={person.id}>
+                        <span className="lr-av">{nameOf(person).slice(0, 1)}</span>
+                        <b>{nameOf(person)}</b>
+                        <DoorDecision participantId={person.id} slug={slug} state={person.state} />
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+                {inside.length ? (
+                  <div className="lr-people">
+                    {isHost && waiting.length ? <span className="lr-sub">In the room</span> : null}
+                    {inside.map((person) => (
+                      <div className="lr-person" key={person.id}>
+                        <span className="lr-av">{nameOf(person).slice(0, 1)}</span>
+                        <span>
+                          <b>{nameOf(person)}</b>
+                          <small>{roleLabel[person.role] ?? person.role}</small>
+                        </span>
+                        {isHost ? (
+                          <RoleSelect participantId={person.id} slug={slug} role={person.role} />
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="lr-empty">
+                    <Ic name="users" />
+                    {over ? "Nobody is in the room." : isHost && waiting.length ? "Nobody in the room yet." : "Nobody here yet. People appear as they come in."}
+                  </p>
+                )}
               </div>
 
-              {isHost ? (
-                <div className="panel">
-                  <h3>Tables</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    Break a big room into small ones. People go to their table
-                    when they rejoin, and come back when you call them.
+              <div className="lr-card">
+                <div className="lr-cardhead">
+                  <h3>Questions</h3>
+                  {(questions ?? []).length ? (
+                    <span className="lr-count">{(questions ?? []).length} asked</span>
+                  ) : null}
+                </div>
+                <QuestionsPanel
+                  sessionId={session.id}
+                  slug={slug}
+                  isHost={isHost}
+                  questions={(questions ?? []).map((q) => ({
+                    id: q.id,
+                    body: q.body,
+                    answered_at: q.answered_at,
+                    asker: people?.find((p) => p.id === q.profile_id)?.full_name ?? "A member",
+                  }))}
+                />
+              </div>
+
+              {isHost && !over ? (
+                <div className="lr-card">
+                  <div className="lr-cardhead">
+                    <h3>Tables</h3>
+                  </div>
+                  <p className="lr-lead">
+                    Break a big room into small ones. People go to their table when they
+                    rejoin, and come back when you call them.
                   </p>
                   <BreakoutPanel
                     sessionId={session.id}
@@ -218,176 +358,58 @@ export default async function LiveSessionPage({
                       name: room.name,
                       topic: room.topic,
                       open: room.open,
-                      seats: (seatsTaken ?? []).filter((s) => s.room_id === room.id)
-                        .length,
+                      seats: (seatsTaken ?? []).filter((s) => s.room_id === room.id).length,
                     }))}
                   />
                 </div>
               ) : null}
-
-              <div className="panel">
-                <h3>Questions</h3>
-                <QuestionsPanel
-                  sessionId={session.id}
-                  slug={slug}
-                  isHost={isHost}
-                  questions={(questions ?? []).map((q) => ({
-                    id: q.id,
-                    body: q.body,
-                    answered_at: q.answered_at,
-                    asker:
-                      people?.find((p) => p.id === q.profile_id)?.full_name ??
-                      "A member",
-                  }))}
-                />
-              </div>
-
-              {isHost ? (
-                <div className="panel">
-                  <h3>At the door</h3>
-                  {waiting.length === 0 ? (
-                    <p className="muted small" style={{ marginTop: 8 }}>
-                      Nobody waiting.
-                    </p>
-                  ) : (
-                    <div className="divide" style={{ marginTop: 12 }}>
-                      {waiting.map((person) => (
-                        <div className="li linkrow" key={person.id}>
-                          <div>
-                            <b>{nameOf(person)}</b>
-                          </div>
-                          <div className="rowmeta">
-                            <DoorDecision
-                              participantId={person.id}
-                              slug={slug}
-                              state={person.state}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : null}
-
-              <div className="panel">
-                <h3>In the room</h3>
-                {inside.length === 0 ? (
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    Nobody yet.
-                  </p>
-                ) : (
-                  <div className="divide" style={{ marginTop: 12 }}>
-                    {inside.map((person) => (
-                      <div className="li linkrow" key={person.id}>
-                        <div>
-                          <b>{nameOf(person)}</b>
-                          <div className="muted small">
-                            {roleLabel[person.role] ?? person.role}
-                          </div>
-                        </div>
-                        <div className="rowmeta">
-                          {isHost ? (
-                            <RoleSelect
-                              participantId={person.id}
-                              slug={slug}
-                              role={person.role}
-                            />
-                          ) : null}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
 
-            <div className="stack">
-              <div className="panel">
-                {blocked ? (
-                  <>
-                    <h3>{blocked}</h3>
-                    <Link className="btn btn-ghost" href="/upgrade">
-                      See Village Membership
-                    </Link>
-                  </>
-                ) : mine && ["admitted", "waiting"].includes(mine.state) ? (
-                  <>
-                    <h3>
-                      {mine.state === "waiting"
-                        ? "Waiting to be let in"
-                        : "You are in"}
-                    </h3>
-                    {mine.state === "admitted" ? (
-                      <p>
-                        <Link className="btn btn-primary" href={`/live/${slug}/room`}>
-                          Enter the room
-                        </Link>
-                      </p>
-                    ) : null}
-                    <LeaveButton sessionId={session.id} slug={slug} />
-                  </>
-                ) : isHost ? (
-                  <>
-                    <h3>You run this room</h3>
-                    <p className="muted small" style={{ marginTop: 8 }}>
-                      You do not knock. Use the controls below to open it and
-                      go in.
-                    </p>
-                  </>
-                ) : !open ? (
-                  <>
-                    <h3>The doors open shortly before it starts</h3>
-                    <p className="muted small" style={{ marginTop: 8 }}>
-                      Come back fifteen minutes before, and you will be able to
-                      knock.
-                    </p>
-                  </>
-                ) : (
-                  <KnockButton
-                    sessionId={session.id}
-                    slug={slug}
-                    lobby={session.lobby}
-                    label={session.lobby ? "Knock on the door" : "Join the room"}
-                  />
-                )}
+            <aside className="lr-side">
+              <div className="lr-card">
+                <div className="lr-cardhead">
+                  <h3>The room</h3>
+                </div>
+                <dl className="lr-facts">
+                  <div>
+                    <dt><Ic name="user" />Your role</dt>
+                    <dd>{roleLabel[myRole] ?? myRole}</dd>
+                  </div>
+                  <div>
+                    <dt><Ic name="lock" />Lobby</dt>
+                    <dd>{session.lobby ? "A host lets people in one by one" : "Anyone allowed walks straight in"}</dd>
+                  </div>
+                  <div>
+                    <dt><Ic name="users" />Room size</dt>
+                    <dd>Up to {session.max_participants}</dd>
+                  </div>
+                  <div>
+                    <dt><Ic name="mic" />Recording</dt>
+                    <dd>{recordingLine}</dd>
+                  </div>
+                  <div>
+                    <dt><Ic name="globe" />Who can be here</dt>
+                    <dd>{who}</dd>
+                  </div>
+                </dl>
+                <p className="lr-note">
+                  Camera, microphone, screen share and chat. Hosts can mute someone, give
+                  them the floor or remove them.
+                </p>
               </div>
 
-              {isHost ? (
-                <div className="panel">
-                  <h3>Running it</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    You are the {roleLabel[myRole].toLowerCase()} here, either
-                    because you made it or because of the role you hold in this
-                    Village or Circle.
-                  </p>
-                  <SessionControls
-                    sessionId={session.id}
-                    slug={slug}
-                    status={session.status}
-                  />
-                  <p style={{ marginTop: 12 }}>
-                    <Link className="btn btn-primary" href={`/live/${slug}/room`}>
-                      Enter the room
-                    </Link>
-                  </p>
-                  {session.status !== "ended" ? (
-                    <CancelSessionButton sessionId={session.id} slug={slug} />
-                  ) : null}
-                </div>
-              ) : null}
-
               {isHost && session.recording !== "off" ? (
-                <div className="panel">
-                  <h3>Recording</h3>
+                <div className="lr-card">
+                  <div className="lr-cardhead">
+                    <h3>Recording</h3>
+                  </div>
                   {recordingReady ? (
                     <>
-                      <p className="muted small" style={{ marginTop: 8 }}>
-                        Everyone in the room is told when it starts. The file
-                        lands in our own storage, and only the people this
-                        session was open to can watch it. Recordings are kept
-                        for six months unless you publish one into Watch and
-                        Listen, which keeps it for good.
+                      <p className="lr-lead">
+                        Everyone in the room is told when it starts. The file lands in our
+                        own storage, and only the people this session was open to can watch
+                        it. Recordings are kept for six months unless you publish one into
+                        Watch and Listen, which keeps it for good.
                       </p>
                       <RecordingControls
                         sessionId={session.id}
@@ -396,45 +418,27 @@ export default async function LiveSessionPage({
                       />
                     </>
                   ) : (
-                    <p className="muted small" style={{ marginTop: 8 }}>
-                      Recording needs the storage keys before it can run.
-                    </p>
+                    <p className="lr-lead">Recording needs the storage keys before it can run.</p>
                   )}
                 </div>
               ) : null}
 
-              {isHost ? (
-                <div className="panel">
-                  <h3>Streaming out</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    Send the room to YouTube, LinkedIn or anywhere that takes
-                    RTMP, to more than one at a time.
+              {isHost && !over ? (
+                <div className="lr-card">
+                  <div className="lr-cardhead">
+                    <h3>Streaming out</h3>
+                  </div>
+                  <p className="lr-lead">
+                    Send the room to YouTube, LinkedIn or anywhere that takes RTMP, to more
+                    than one at a time.
                   </p>
-                  <StreamingControls
-                    sessionId={session.id}
-                    slug={slug}
-                    targets={targets ?? []}
-                  />
+                  <StreamingControls sessionId={session.id} slug={slug} targets={targets ?? []} />
                 </div>
               ) : null}
-
-              <div className="panel panel-wash">
-                <h3>Who can be here</h3>
-                <p className="muted small" style={{ marginTop: 8 }}>
-                  {session.visibility === "public" && session.allow_guests
-                    ? "Anyone with the link, whether they are a member or not."
-                    : session.audience === "global"
-                      ? session.tier === "paid"
-                        ? "Village Members from every Village."
-                        : "Members from every Village."
-                      : session.audience === "circle"
-                        ? "One Circle."
-                        : `${village?.name ?? "This Village"}, and Village Members visiting from elsewhere.`}
-                </p>
-              </div>
-            </div>
+            </aside>
           </div>
         </section>
-      </WorkspaceShell>
+      </div>
+    </WorkspaceShell>
   );
 }
