@@ -44,7 +44,7 @@ export default async function NewEventPage() {
         </p>
       </section>
       <section className="sec">
-        <EventForm audiences={audiences} />
+        <EventForm audiences={audiences} villages={mine} homeVillageId={home?.id ?? null} />
       </section>
     </main>
   );

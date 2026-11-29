@@ -35,6 +35,8 @@ export default async function EditEventPage({
     supabase.from("circles").select("id, name, village_id").order("name"),
   ]);
 
+  const hostable = (villages ?? []).filter((v) => admin.isGlobal || admin.villageIds.includes(v.id));
+
   const audiences = [
     { value: "global", label: "Every Village" },
     ...(villages ?? [])
@@ -54,7 +56,7 @@ export default async function EditEventPage({
         <h1>Edit event</h1>
       </section>
       <section className="sec">
-        <EventForm audiences={audiences} event={event} />
+        <EventForm audiences={audiences} villages={hostable} homeVillageId={admin.homeVillageId ?? null} event={event} />
       </section>
     </main>
   );

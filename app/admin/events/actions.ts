@@ -88,10 +88,17 @@ export async function saveEvent(
   }
 
   const { audience, audience_id, visibility } = audienceFrom(formData);
+  // The Village it belongs to: chosen on the form, and one this admin can
+  // run. Without a choice, the Village it is for, or the admin's own. It
+  // used to be the admin's own Village for anything open beyond one
+  // Village, so a public evening in Paris was filed under Dubai.
+  const chosenVillage = String(formData.get("village_id") ?? "");
   const villageId =
-    audience === "village" && audience_id
-      ? audience_id
-      : admin.homeVillageId ?? admin.villageIds[0] ?? null;
+    chosenVillage && (admin.isGlobal || admin.villageIds.includes(chosenVillage))
+      ? chosenVillage
+      : audience === "village" && audience_id
+        ? audience_id
+        : admin.homeVillageId ?? admin.villageIds[0] ?? null;
 
   // The time typed is the time in the event's own zone.
   const zone = String(formData.get("timezone") ?? "Asia/Dubai");

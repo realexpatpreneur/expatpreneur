@@ -16,10 +16,17 @@ type Option = { value: string; label: string };
 
 export function EventForm({
   audiences,
+  villages = [],
+  homeVillageId = null,
   event,
 }: {
   audiences: Option[];
+  // The Villages this admin can host in. The event belongs to the one
+  // chosen, whoever it is open to.
+  villages?: { id: string; name: string }[];
+  homeVillageId?: string | null;
   event?: {
+    village_id?: string | null;
     id: string;
     title: string;
     description: string | null;
@@ -186,6 +193,19 @@ export function EventForm({
         </label>
 
         <div className="g2">
+          {villages.length ? (
+            <label className="field">
+              <span>Hosted in</span>
+              <select name="village_id" defaultValue={event?.village_id ?? homeVillageId ?? villages[0].id}>
+                {villages.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name} Village
+                  </option>
+                ))}
+              </select>
+              <span className="hint">The Village it belongs to and is listed under, whoever it is open to.</span>
+            </label>
+          ) : null}
           <label className="field">
             <span>Which members</span>
             <select name="audience" defaultValue={currentAudience}>
