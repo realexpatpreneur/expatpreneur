@@ -2,7 +2,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid, timeAgo } from "@/lib/member";
-import { whenText } from "@/lib/events";
+import { whenText, placeText } from "@/lib/events";
 
 export const metadata = { title: "For you, ExpatPreneurs Global" };
 
@@ -308,7 +308,7 @@ export default async function ForYouPage({
                           <div className="muted small">
                             {whenText(event)}.{" "}
                             {villageName(event.village_id) ||
-                              (event.is_online ? "Online" : "")}
+                              placeText(event)}
                           </div>
                         </div>
                       </Link>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { icsFile } from "@/lib/calendar";
 import { url } from "@/lib/email";
+import { placeText } from "@/lib/events";
 
 // The calendar file for a public event, for anybody: the venue only, never
 // the full address or the link, which follow by email.
@@ -25,7 +26,7 @@ export async function GET(
   return new NextResponse(
     icsFile({
       ...event,
-      location: event.is_online ? "Online" : event.venue,
+      location: placeText(event),
       url: url(`/e/${event.slug}`),
       uid: event.slug,
     }),

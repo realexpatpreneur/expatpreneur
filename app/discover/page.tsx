@@ -3,7 +3,7 @@ import { PageBlocks } from "@/components/page-blocks";
 import { createClient } from "@/lib/supabase/server";
 import { PublicPage } from "@/components/public-page";
 import { Arrow, Faces, GoArrow, PlayIcon, PHOTO, tintFor, initialsOf } from "@/components/design/parts";
-import { whenText } from "@/lib/events";
+import { whenText, placeText } from "@/lib/events";
 
 export const metadata = {
   title: "Discover, ExpatPreneurs Global",
@@ -362,7 +362,7 @@ export default async function DiscoverPage({
                       <span>
                         <b style={{ display: "block", fontSize: 19 }}>{e.title}</b>
                         <span className="d-body" style={{ display: "block", marginTop: 4, fontSize: 14 }}>
-                          {whenText(e)}{e.is_online ? ", online" : e.venue ? `, ${e.venue}` : ""}
+                          {whenText(e)}, {placeText(e)}
                         </span>
                       </span>
                       <span className="d-act d-status d-open" style={{ fontSize: 13 }}>Open to everyone</span>

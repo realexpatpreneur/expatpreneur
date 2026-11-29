@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { siteUrl } from "@/lib/site";
-import { whenText } from "@/lib/events";
+import { whenText, attendOf, placeText } from "@/lib/events";
 
 // The card WhatsApp, LinkedIn, Slack and the rest show when the link to a
 // public event is shared: the cover, the date, the title and the place.
@@ -33,7 +33,7 @@ export async function shareCard(slug: string) {
   const tz = event?.timezone || "UTC";
   const at = event ? new Date(event.starts_at) : new Date();
   const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, ...o }).format(at);
-  const where = event?.is_online ? "Online" : [event?.venue, village?.city].filter(Boolean).join(", ");
+  const where = !event ? "" : attendOf(event) === "online" ? placeText(event) : [placeText(event), village?.city].filter(Boolean).join(", ");
 
   return new ImageResponse(
     (

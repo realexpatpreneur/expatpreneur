@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { whenText, priceText, EVENT_COLUMNS, type EventRow } from "@/lib/events";
+import { whenText, priceText, attendOf, attendLabel, placeText, EVENT_COLUMNS, type EventRow } from "@/lib/events";
 import { PublicPage } from "@/components/public-page";
 import { GuestRegisterForm } from "@/app/events/forms";
 import { CalendarMenu } from "@/components/calendar-menu";
@@ -82,9 +82,13 @@ export default async function PublicEventPage({
         .maybeSingle()
     : { data: null };
 
-  const where = event.is_online
-    ? "Online"
-    : [event.venue ?? "To be confirmed", village?.city].filter(Boolean).join(", ");
+  const attend = attendOf(event);
+  const { data: platformRow } = await supabase.from("events").select("online_platform").eq("id", event.id).maybeSingle();
+  const platform = (platformRow as { online_platform?: string | null } | null)?.online_platform ?? null;
+  const where =
+    attend === "online"
+      ? placeText(event, platform)
+      : [placeText(event, platform), village?.city].filter(Boolean).join(", ");
 
   return (
     <PublicPage>
@@ -108,7 +112,7 @@ export default async function PublicEventPage({
                 <div className="d-evtags">
                   {village?.name ? <span>{village.name}</span> : null}
                   <span>Open to everyone</span>
-                  <span>{event.is_online ? "Online" : "In person"}</span>
+                  <span>{attendLabel(event, platform)}</span>
                 </div>
                 <h1>{event.title}</h1>
                 <p>
@@ -130,11 +134,17 @@ export default async function PublicEventPage({
               </div>
               <div>
                 <small>Where</small>
-                <b>{event.is_online ? "Online" : event.venue ?? "To be confirmed"}</b>
+                <b>
+                  {attend === "online"
+                    ? placeText(event, platform)
+                    : event.venue ?? "To be confirmed"}
+                </b>
                 <span>
-                  {event.is_online
+                  {attend === "online"
                     ? "The link is sent once your place is confirmed."
-                    : village?.city ?? "The full address follows by email."}
+                    : attend === "hybrid"
+                      ? `${village?.city ? `${village.city}. ` : ""}Or join ${platform && platform !== "Online link" ? `on ${platform}` : "online"}: the link is sent once your place is confirmed.`
+                      : village?.city ?? "The full address follows by email."}
                 </span>
               </div>
               <div>
@@ -151,7 +161,7 @@ export default async function PublicEventPage({
               </div>
             ) : null}
 
-            {!event.is_online && event.venue ? (
+            {attend !== "online" && event.venue ? (
               <VenueMap query={[event.venue, village?.city].filter(Boolean).join(", ")} />
             ) : null}
 
@@ -173,9 +183,11 @@ export default async function PublicEventPage({
                 <li>
                   <b>Come along</b>
                   <span>
-                    {event.is_online
+                    {attend === "online"
                       ? "The link follows nearer the time."
-                      : "The full address follows nearer the time, so it is never left lying on a page."}
+                      : attend === "hybrid"
+                        ? "The full address and the link follow nearer the time. Come in person or join online."
+                        : "The full address follows nearer the time, so it is never left lying on a page."}
                   </span>
                 </li>
               </ol>
@@ -227,7 +239,7 @@ export default async function PublicEventPage({
                     description: event.description,
                     starts_at: event.starts_at,
                     ends_at: event.ends_at,
-                    location: event.is_online ? "Online" : event.venue,
+                    location: placeText(event, platform),
                     url: url(`/e/${event.slug}`),
                   }}
                   ics={`/e/${event.slug}/calendar`}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { paymentsOn } from "@/lib/payments";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { placeText } from "@/lib/events";
 import { currentUser, roleCarriesMembership, STATUSES_IN_PLACE } from "@/lib/member";
 import { WorkspaceShell, PageHead } from "@/components/workspace-shell";
 import { FeedPost, Compose, type FeedItem } from "@/components/feed";
@@ -254,7 +255,7 @@ export default async function MemberHomePage() {
       tone: "navy",
       text: "",
       embedTitle: e.title,
-      embedLine: e.is_online ? "Online" : e.venue,
+      embedLine: placeText(e),
       href: `/events/${e.slug}`,
       image: e.cover_url,
       actions: [["Register", `/events/${e.slug}`]],

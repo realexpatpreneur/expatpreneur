@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { icsFeed } from "@/lib/calendar";
 import { url } from "@/lib/email";
+import { placeText } from "@/lib/events";
 
 // A member's own calendar feed, which Google Calendar, Apple Calendar and
 // Outlook fetch on their own. Calendar apps cannot sign in, so the address
@@ -55,7 +56,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
       description: e.description,
       starts_at: e.starts_at,
       ends_at: e.ends_at,
-      location: e.is_online ? "Online" : e.venue,
+      location: placeText(e),
       url: url(`/events/${e.slug}`),
       cancelled: e.status === "cancelled",
       updated_at: e.updated_at,

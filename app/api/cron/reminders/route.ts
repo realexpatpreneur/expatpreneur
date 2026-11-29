@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail, sendEmailToMember, emailReady, url } from "@/lib/email";
-import { whenText } from "@/lib/events";
+import { whenText, placeText } from "@/lib/events";
 
 // Runs on a schedule. It sends each reminder once, because every send is
 // recorded and checked before the next run.
@@ -96,9 +96,13 @@ export async function GET(request: Request) {
 
       if (!to) continue;
 
-      const where = event.is_online
-        ? `Online. ${event.online_url ?? "The link is on the event page."}`
-        : event.venue ?? "The venue is on the event page.";
+      // In the room, online, or both: the reminder carries whichever apply.
+      const where = [
+        event.venue && event.venue.toLowerCase() !== "online" ? [event.venue, event.address].filter(Boolean).join(", ") : null,
+        event.is_online ? `Online: ${event.online_url ?? "the link is on the event page."}` : null,
+      ]
+        .filter(Boolean)
+        .join(". ") || "The venue is on the event page.";
 
       const send = registration.profile_id
         ? (subject: string, heading: string, lines: string[], action: { label: string; href: string }) =>

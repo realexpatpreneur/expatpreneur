@@ -8,11 +8,15 @@ import { YourTime } from "@/components/your-time";
 import { VenueMap } from "@/components/venue-map";
 import { CopyLink } from "@/app/learning/forms";
 import { url } from "@/lib/email";
+import { platformOf, joinLabel } from "@/lib/meeting";
 import { Crumbs } from "@/components/crumbs";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
 import {
+  attendOf,
+  attendLabel,
+  placeText,
   audienceNameOf,
   whenText,
   priceText,
@@ -157,19 +161,25 @@ export default async function EventPage({
   const fill = Math.min(100, Math.round((taken / Math.max(event.capacity, 1)) * 100));
   const people = guestProfiles ?? [];
 
-  const whereLine = event.is_online
-    ? details?.online_url
-      ? null
+  // In person, online, or both, and which service the link is on (0102,
+  // asked separately so the page loads before that column exists).
+  const attend = attendOf(event);
+  const { data: platformRow } = await supabase.from("events").select("online_platform").eq("id", event.id).maybeSingle();
+  const platform: string | null =
+    (platformRow as { online_platform?: string | null } | null)?.online_platform ?? platformOf(details?.online_url);
+  const linkNote = details?.online_url
+    ? null
+    : going
+      ? `The link appears here ${event.release_hours ?? 48} hours before, and comes by email.`
+      : "The link goes to people whose place is confirmed.";
+  const addressNote = details?.address
+    ? details.address
+    : going && !detailsOut
+      ? `The full address appears here ${event.release_hours ?? 48} hours before.`
       : going
-        ? `The link appears here ${event.release_hours ?? 48} hours before, and comes by email.`
-        : "The link goes to people whose place is confirmed."
-    : details?.address
-      ? details.address
-      : going && !detailsOut
-        ? `The full address appears here ${event.release_hours ?? 48} hours before.`
-        : going
-          ? null
-          : "The full address goes to people whose place is confirmed.";
+        ? null
+        : "The full address goes to people whose place is confirmed.";
+  const onlineName = platform && platform !== "Online link" ? platform : "online";
 
   return (
     <WorkspaceShell kind="member" nav="/events">
@@ -191,13 +201,13 @@ export default async function EventPage({
             <div className="evx-tags">
               <span>{village?.name ? `${village.name} Village` : "Every Village"}</span>
               <span>{event.visibility === "public" ? "Open to everyone" : "Members"}</span>
-              <span>{event.is_online ? "Online" : "In person"}</span>
+              <span>{attendLabel(event, platform)}</span>
               {isOver ? <span>Already happened</span> : null}
             </div>
             <h1>{event.title}</h1>
             <p>
               {whenText(event)}
-              {event.is_online ? "" : event.venue ? ` \u00b7 ${event.venue}` : ""}
+              {` \u00b7 ${placeText(event, platform)}`}
             </p>
           </div>
         </div>
@@ -216,23 +226,32 @@ export default async function EventPage({
               </div>
             </div>
             <div className="evx-fact">
-              <span className="evx-fact-ic"><Ic name={event.is_online ? "video" : "pin"} /></span>
+              <span className="evx-fact-ic"><Ic name={attend === "online" ? "video" : "pin"} /></span>
               <div>
                 <small>Where</small>
-                <b>
-                  {event.is_online ? (
-                    details?.online_url ? (
-                      <a href={details.online_url} target="_blank" rel="noreferrer">
-                        Join online
-                      </a>
-                    ) : (
-                      "Online"
-                    )
-                  ) : (
-                    event.venue ?? "To be confirmed"
-                  )}
-                </b>
-                {whereLine ? <span>{whereLine}</span> : null}
+                {attend === "online" ? (
+                  <>
+                    <b>{platform && platform !== "Online link" ? `Online, on ${platform}` : "Online"}</b>
+                    {linkNote ? <span>{linkNote}</span> : null}
+                  </>
+                ) : (
+                  <>
+                    <b>{event.venue ?? "To be confirmed"}</b>
+                    {addressNote ? <span>{addressNote}</span> : null}
+                    {attend === "hybrid" ? (
+                      <span className="evx-also">
+                        <Ic name="video" /> Also {onlineName === "online" ? "online" : `on ${onlineName}`}
+                        {details?.online_url ? "" : ". The link goes to confirmed guests."}
+                      </span>
+                    ) : null}
+                  </>
+                )}
+                {details?.online_url ? (
+                  <a className="evx-join" href={details.online_url} target="_blank" rel="noreferrer">
+                    <Ic name="video" />
+                    {joinLabel(platform)}
+                  </a>
+                ) : null}
               </div>
             </div>
             <div className="evx-fact">
@@ -272,7 +291,7 @@ export default async function EventPage({
             </section>
           ) : null}
 
-          {!event.is_online && event.venue ? (
+          {attend !== "online" && event.venue ? (
             <VenueMap
               // The full address when this reader may see it, which is the
               // most exact; otherwise the venue and the Village's city.
@@ -430,9 +449,12 @@ export default async function EventPage({
                           description: event.description,
                           starts_at: event.starts_at,
                           ends_at: event.ends_at,
-                          location: event.is_online
-                            ? details?.online_url ?? "Online"
-                            : [event.venue, details?.address].filter(Boolean).join(", "),
+                          location:
+                            attend === "online"
+                              ? details?.online_url ?? "Online"
+                              : [event.venue, details?.address, attend === "hybrid" ? details?.online_url ?? "and online" : null]
+                                  .filter(Boolean)
+                                  .join(", "),
                           url: url(`/events/${event.slug}`),
                         }}
                         ics={`/events/${event.slug}/calendar`}

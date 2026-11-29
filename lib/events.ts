@@ -239,3 +239,28 @@ export async function audienceNameOf(
   const { data } = await supabase.from(table).select("name").eq("id", event.audience_id).maybeSingle();
   return (data?.name as string | undefined) ?? null;
 }
+
+// How people attend. Online means there is a joining link; an online event
+// that also has a real venue is both, in the room and on the link. Older
+// online events carry the venue "Online", so they stay online only.
+export type Attend = "in_person" | "online" | "hybrid";
+
+export function attendOf(e: { is_online: boolean; venue: string | null }): Attend {
+  if (!e.is_online) return "in_person";
+  return e.venue && e.venue.trim().toLowerCase() !== "online" ? "hybrid" : "online";
+}
+
+export function attendLabel(e: { is_online: boolean; venue: string | null }, platform?: string | null) {
+  const a = attendOf(e);
+  const on = platform && platform !== "Online link" ? ` on ${platform}` : "";
+  return a === "in_person" ? "In person" : a === "online" ? `Online${on}` : `In person and online${on}`;
+}
+
+// The place in a line: the venue, "Online, on Zoom", or both.
+export function placeText(e: { is_online: boolean; venue: string | null }, platform?: string | null) {
+  const a = attendOf(e);
+  const on = platform && platform !== "Online link" ? ` on ${platform}` : "";
+  if (a === "in_person") return e.venue ?? "To be confirmed";
+  if (a === "online") return `Online${on}`;
+  return `${e.venue}, and online${on}`;
+}

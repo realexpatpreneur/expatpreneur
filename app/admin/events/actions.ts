@@ -9,6 +9,7 @@ import { offerThePlaceOn } from "@/app/events/actions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "@/lib/notify";
 import { sendEmail, sendEmailToMember, url } from "@/lib/email";
+import { platformOf } from "@/lib/meeting";
 import { whenText } from "@/lib/events";
 import { record } from "@/lib/audit";
 import { refundTicketsFor } from "@/app/upgrade/actions";
@@ -120,13 +121,24 @@ export async function saveEvent(
     return { error: "The end time needs to be after the start time." };
   }
 
-  // A Zoom room is a venue like any other. Pasting one is what makes the
-  // event online, so nobody has to remember to write the word as well.
-  const onlineUrl = String(formData.get("online_url") ?? "").trim();
-  if (onlineUrl && !/^https?:\/\//i.test(onlineUrl)) {
-    return { error: "The Zoom link needs to start with https://" };
+  // In person, online or both, as chosen on the form. Without the choice
+  // (an older form), pasting a link is what makes it online, as before.
+  const attendChoice = String(formData.get("attend") ?? "");
+  const onlineUrlRaw = String(formData.get("online_url") ?? "").trim();
+  if (onlineUrlRaw && !/^https?:\/\//i.test(onlineUrlRaw)) {
+    return { error: "The joining link needs to start with https://" };
   }
-  const isOnline = Boolean(onlineUrl) || venue.toLowerCase() === "online";
+  const attend =
+    attendChoice === "online" || attendChoice === "hybrid" || attendChoice === "in_person"
+      ? attendChoice
+      : onlineUrlRaw || venue.toLowerCase() === "online"
+        ? "online"
+        : "in_person";
+  if (attend === "hybrid" && (!venue || venue.toLowerCase() === "online")) {
+    return { error: "An event in the room and online needs the venue's name." };
+  }
+  const onlineUrl = attend === "in_person" ? "" : onlineUrlRaw;
+  const isOnline = attend !== "in_person";
 
   const row = {
     title,
@@ -135,7 +147,7 @@ export async function saveEvent(
     starts_at: startsAt,
     ends_at: endsAt,
     timezone: String(formData.get("timezone") ?? "Asia/Dubai"),
-    venue: venue || (isOnline ? "Online" : null),
+    venue: attend === "online" ? "Online" : venue || null,
     address: String(formData.get("address") ?? "").trim() || null,
     online_url: onlineUrl || null,
     release_hours: Number(formData.get("release_hours") ?? 48),
@@ -228,6 +240,7 @@ export async function saveEvent(
       }
     }
 
+    await recordPlatform(supabase, [id], platformOf(onlineUrl));
     revalidatePath("/admin/events");
     redirect(`/admin/events/${id}?done=saved`);
   }
@@ -255,8 +268,24 @@ export async function saveEvent(
 
   if (error) return { error: error.message };
 
+  await recordPlatform(supabase, (made ?? []).map((m) => m.id), platformOf(onlineUrl));
   revalidatePath("/admin/events");
   redirect(`/admin/events/${data?.id}?done=published`);
+}
+
+// Which service the link belongs to, readable by everyone (0102). Its own
+// step, so saving still works before that column exists.
+async function recordPlatform(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  ids: string[],
+  platform: string | null
+) {
+  if (!ids.length) return;
+  try {
+    await supabase.from("events").update({ online_platform: platform }).in("id", ids);
+  } catch {
+    // Before 0102 there is no column to write; nothing else depends on it.
+  }
 }
 
 export async function decideRegistration(

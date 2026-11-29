@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { icsFeed } from "@/lib/calendar";
 import { url } from "@/lib/email";
+import { attendOf, placeText } from "@/lib/events";
 
 // A Village's public events as a calendar anyone can subscribe to.
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -28,7 +29,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
       description: e.description,
       starts_at: e.starts_at,
       ends_at: e.ends_at,
-      location: e.is_online ? "Online" : [e.venue, village.city].filter(Boolean).join(", "),
+      location: attendOf(e) === "online" ? placeText(e) : [placeText(e), village.city].filter(Boolean).join(", "),
       url: url(`/e/${e.slug}`),
       cancelled: e.status === "cancelled",
       updated_at: e.updated_at,

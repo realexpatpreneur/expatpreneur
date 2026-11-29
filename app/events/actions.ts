@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "@/lib/notify";
 import { sendTemplate, sendEmail, url } from "@/lib/email";
-import { whenText } from "@/lib/events";
+import { whenText, placeText } from "@/lib/events";
 
 export type RegisterState = { error?: string; done?: string };
 
@@ -156,7 +156,7 @@ export async function registerForEvent(
         ? "Your request is with the host, who will confirm your place."
         : "Your place is confirmed.";
     const where = event.is_online
-      ? "Online. The link appears on the event page nearer the time."
+      ? `${placeText(event)}. The link appears on the event page nearer the time.`
       : event.venue ?? "The venue is on the event page.";
 
     // Through the template, so the Global team's wording is the wording
@@ -243,10 +243,12 @@ export async function offerThePlaceOn(eventId: string, slug: string) {
       [
         `${person.full_name.split(" ")[0]}, somebody gave up their place and you were next.`,
         whenText(event),
-        event.is_online
-          ? `Online. ${event.online_url ?? "The link is on the event page."}`
-          : `${event.venue ?? ""} ${event.address ?? ""}`.trim() ||
-            "The venue is on the event page.",
+        [
+          event.venue && event.venue.toLowerCase() !== "online" ? `${event.venue ?? ""} ${event.address ?? ""}`.trim() : null,
+          event.is_online ? `Online: ${event.online_url ?? "the link is on the event page."}` : null,
+        ]
+          .filter(Boolean)
+          .join(". ") || "The venue is on the event page.",
         "If you can no longer make it, cancel so the next person gets it.",
       ],
       { label: "Open the event", href: url(`/events/${slug}`) }
@@ -361,7 +363,7 @@ export async function registerAsGuest(
         opening,
         whenText(event),
         event.is_online
-          ? "Online. The link follows nearer the time."
+          ? `${placeText(event)}. The link follows nearer the time.`
           : event.venue ?? "The venue follows nearer the time.",
         "This event is open to everyone. Most of what ExpatPreneurs does is for members, by invitation.",
       ],

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   saveEvent,
   decideRegistration,
@@ -11,6 +11,7 @@ import { Uploader } from "@/components/uploader";
 import { Combo } from "@/components/combo";
 import { utcToZoned } from "@/lib/events";
 import { TIMEZONES } from "@/lib/lists/timezones";
+import { platformOf } from "@/lib/meeting";
 
 type Option = { value: string; label: string };
 
@@ -52,6 +53,7 @@ export function EventForm({
     release_hours?: number | null;
     status?: string;
     refund_policy?: string | null;
+    is_online?: boolean;
   };
 }) {
   const [state, action, pending] = useActionState<EventFormState, FormData>(
@@ -126,49 +128,13 @@ export function EventForm({
             </label>
           </div>
         ) : null}
-        <label className="field">
-          <span>Venue</span>
-          <input name="venue" defaultValue={event?.venue ?? ""} />
-          <span className="hint">
-            The name of the place, which everyone can see. Leave it empty for a
-            Zoom event and it says Online by itself.
-          </span>
-        </label>
-        <label className="field">
-          <span>Zoom link</span>
-          <input
-            name="online_url"
-            type="url"
-            inputMode="url"
-            placeholder="https://us02web.zoom.us/j/..."
-            defaultValue={event?.online_url ?? ""}
-          />
-          <span className="hint">
-            Paste the Zoom room and that room becomes the venue. Guests see it
-            once they are registered, near the time, and it also goes out with
-            their reminder. It can be added or changed after the event is made.
-          </span>
-        </label>
-        <div className="g2">
-          <label className="field">
-            <span>Full address</span>
-            <input name="address" defaultValue={event?.address ?? ""} />
-            <span className="hint">
-              For a place people walk into. Only those who are going see it, and
-              only near the time.
-            </span>
-          </label>
-          <label className="field">
-            <span>Show it how many hours before?</span>
-            <input
-              name="release_hours"
-              type="number"
-              min={1}
-              max={336}
-              defaultValue={event?.release_hours ?? 48}
-            />
-          </label>
-        </div>
+        <AttendFields
+          initial={event ? (event.is_online ? (event.venue && event.venue.toLowerCase() !== "online" ? "hybrid" : "online") : "in_person") : "in_person"}
+          venue={event?.venue && event.venue.toLowerCase() !== "online" ? event.venue : ""}
+          address={event?.address ?? ""}
+          link={event?.online_url ?? ""}
+          releaseHours={event?.release_hours ?? 48}
+        />
         <Uploader
           name="cover_url"
           folder="events"
@@ -476,5 +442,103 @@ export function CheckInButton({
         {checkedIn ? "Here" : "Check in"}
       </button>
     </form>
+  );
+}
+// How people attend: in the room, online, or both. The venue and address
+// show for a room, the joining link for online, all three for both. Any
+// service's link works; the one it belongs to is named as it is pasted.
+function AttendFields({
+  initial,
+  venue,
+  address,
+  link,
+  releaseHours,
+}: {
+  initial: "in_person" | "online" | "hybrid";
+  venue: string;
+  address: string;
+  link: string;
+  releaseHours: number;
+}) {
+  const [attend, setAttend] = useState(initial);
+  const [url, setUrl] = useState(link);
+  const room = attend !== "online";
+  const online = attend !== "in_person";
+  const service = platformOf(url.trim());
+
+  return (
+    <>
+      <fieldset className="field attend-pick">
+        <legend>How people attend</legend>
+        <div className="attend-opts">
+          {(
+            [
+              ["in_person", "In person", "At a venue"],
+              ["online", "Online", "Zoom, Google Meet, Teams or any link"],
+              ["hybrid", "Both", "In the room and on a link"],
+            ] as const
+          ).map(([value, label, sub]) => (
+            <label key={value} className={`attend-opt${attend === value ? " on" : ""}`}>
+              <input
+                type="radio"
+                name="attend"
+                value={value}
+                checked={attend === value}
+                onChange={() => setAttend(value)}
+              />
+              <b>{label}</b>
+              <small>{sub}</small>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {room ? (
+        <label className="field">
+          <span>Venue</span>
+          <input name="venue" defaultValue={venue} required={attend === "hybrid"} />
+          <span className="hint">The name of the place, which everyone can see.</span>
+        </label>
+      ) : null}
+
+      {online ? (
+        <label className="field">
+          <span>Joining link</span>
+          <input
+            name="online_url"
+            type="url"
+            inputMode="url"
+            placeholder="https://zoom.us/j/..., https://meet.google.com/..., https://teams.microsoft.com/..."
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+          />
+          <span className="hint">
+            {service && service !== "Online link"
+              ? `${service} link. `
+              : url.trim()
+                ? "Any link works. "
+                : "Zoom, Google Meet, Microsoft Teams, Webex, YouTube or any other link. "}
+            Guests whose place is confirmed see it near the time, and it goes out with their
+            reminder. It can be added or changed later.
+          </span>
+        </label>
+      ) : null}
+
+      <div className="g2">
+        {room ? (
+          <label className="field">
+            <span>Full address</span>
+            <input name="address" defaultValue={address} />
+            <span className="hint">
+              Only those whose place is confirmed see it, and only near the time.
+            </span>
+          </label>
+        ) : null}
+        <label className="field">
+          <span>Show {room && online ? "the address and link" : room ? "it" : "the link"} how many hours before?</span>
+          <input name="release_hours" type="number" min={1} max={336} defaultValue={releaseHours} />
+        </label>
+      </div>
+    </>
   );
 }
