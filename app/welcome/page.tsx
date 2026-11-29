@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser } from "@/lib/member";
 import { WelcomeForm } from "./form";
+import { NotAMember } from "@/components/design/not-a-member";
 
 export const metadata = { title: "Welcome, ExpatPreneurs Global" };
 
@@ -19,19 +20,7 @@ export default async function WelcomePage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profile) {
-    return (
-      <WorkspaceShell kind="member" nav="/welcome">
-          <section className="sec">
-            <h1>Almost there</h1>
-            <p className="lead">
-              You are signed in as {user.email}, but there is no member profile
-              on this account yet.
-            </p>
-          </section>
-        </WorkspaceShell>
-    );
-  }
+  if (!profile) return <NotAMember email={user.email} />;
 
   const { data: village } = profile.village_id
     ? await supabase

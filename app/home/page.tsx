@@ -10,6 +10,7 @@ import { Av } from "@/components/bits";
 import { Ic } from "@/components/icon";
 import { IntroduceForm } from "@/app/village/forms";
 import { ScopeForm } from "@/app/settings/forms";
+import { NotAMember } from "@/components/design/not-a-member";
 
 export const metadata = { title: "Home, ExpatPreneurs Global" };
 
@@ -68,16 +69,7 @@ export default async function MemberHomePage() {
     );
   }
 
-  if (!profile) {
-    return (
-      <WorkspaceShell kind="member">
-        <PageHead
-          title="Almost there"
-          sub={`You are signed in as ${user.email}, but there is no member profile on this account yet. Your Local Admin sets that up when an invitation is approved.`}
-        />
-      </WorkspaceShell>
-    );
-  }
+  if (!profile) return <NotAMember email={user.email} />;
 
   // A newly approved member finishes their profile before anything else.
   // Invited is the same moment seen a step earlier: an invitation has
