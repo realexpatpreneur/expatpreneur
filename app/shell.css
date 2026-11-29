@@ -890,16 +890,18 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws form.sx-box > input{height:100%}
 
 /* ---------- Filters ----------
-   One look for every row of filters (Learning, Events, Resources, Jobs,
-   Businesses and the rest): separate rounded pills, white with a hairline
-   edge, the chosen one filled in ink like the primary buttons. It is the
-   same pill as the words to try on Search and the Directory switch, and
-   replaces the grey tray that read as a different product. */
-.mapp.ws .filters,.mapp.ws .tabs:has(.chip),.mapp.ws .m-seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.mapp.ws .filters .fchip,.mapp.ws .tabs .chip,.mapp.ws .m-seg .fchip{height:34px;display:inline-flex;align-items:center;padding:0 15px;border:1px solid var(--s-line);border-radius:999px;background:#FFFFFF;box-shadow:none;font-size:13.5px;font-weight:500;color:var(--s-text);text-decoration:none;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
-.mapp.ws .filters .fchip:hover,.mapp.ws .tabs .chip:hover,.mapp.ws .m-seg .fchip:hover{border-color:#C9CED5;color:var(--s-ink);background:#FFFFFF}
-.mapp.ws .filters .fchip.on,.mapp.ws .tabs .chip.chip-mint,.mapp.ws .m-seg .fchip.on{border-color:var(--s-ink);background:var(--s-ink);color:#FFFFFF;box-shadow:0 6px 16px -10px rgba(15,20,25,.5)}
-.mapp.ws .filters .fchip.on:hover,.mapp.ws .tabs .chip.chip-mint:hover,.mapp.ws .m-seg .fchip.on:hover{background:#26303A;color:#FFFFFF}
+   The segmented tray, refined: a soft track with a hairline edge and a
+   faint inner shade, the chosen choice lifted on a white pill with a
+   crisp shadow and ink text. Same shape everywhere it appears: Learning,
+   Events, Resources, Jobs, Businesses, the Directory and the rest. */
+.mapp.ws .filters,.mapp.ws .tabs:has(.chip),.mapp.ws .m-seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;border:1px solid var(--s-line);border-radius:12px;background:linear-gradient(#F1F3F6,#ECEEF2);box-shadow:inset 0 1px 2px rgba(15,20,25,.05)}
+.mapp.ws .filters .fchip,.mapp.ws .tabs .chip,.mapp.ws .m-seg .fchip{height:32px;display:inline-flex;align-items:center;padding:0 14px;border:0;border-radius:9px;background:transparent;box-shadow:none;font-size:13.5px;font-weight:500;letter-spacing:-.005em;color:var(--s-sub);text-decoration:none;white-space:nowrap;transition:color .15s,background .2s,box-shadow .2s}
+.mapp.ws .filters .fchip:hover,.mapp.ws .tabs .chip:hover,.mapp.ws .m-seg .fchip:hover{color:var(--s-ink);background:rgba(255,255,255,.55)}
+.mapp.ws .filters .fchip.on,.mapp.ws .tabs .chip.chip-mint,.mapp.ws .m-seg .fchip.on{background:#FFFFFF;color:var(--s-ink);font-weight:600;border:0;box-shadow:0 1px 2px rgba(15,20,25,.08),0 2px 8px -2px rgba(15,20,25,.12),0 0 0 1px rgba(15,20,25,.05)}
+.mapp.ws .filters .fchip.on:hover,.mapp.ws .tabs .chip.chip-mint:hover,.mapp.ws .m-seg .fchip.on:hover{background:#FFFFFF;color:var(--s-ink)}
+.mapp.ws .filters .fchip:focus-visible,.mapp.ws .tabs .chip:focus-visible,.mapp.ws .m-seg .fchip:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(168,220,209,.7)}
+/* Beside a search field the tray matches its height. */
+.mapp.ws .ws-tools .filters{padding:6px}
 @media (max-width:640px){
-  .mapp.ws .filters,.mapp.ws .tabs:has(.chip),.mapp.ws .m-seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:2px}
+  .mapp.ws .filters,.mapp.ws .tabs:has(.chip),.mapp.ws .m-seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
 }
