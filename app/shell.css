@@ -1014,3 +1014,37 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 @media (max-width:720px){
   .mapp.ws .jx-head{flex-direction:column;padding:20px}
 }
+
+/* ===== One market pathway (app/markets/[slug]/page.tsx) =====
+   The steps as a numbered timeline, each with its cost and time, and what
+   people get wrong set apart. */
+.mapp.ws .mk-head{margin-bottom:6px}
+.mapp.ws .mk-progress{display:grid;gap:6px;max-width:420px;margin-top:16px}
+.mapp.ws .mk-progress > div{height:6px;overflow:hidden;border-radius:99px;background:#EDF0F3}
+.mapp.ws .mk-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4074AE,#2C3E50)}
+.mapp.ws .mk-progress span{font-size:13px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .mk-steps{position:relative;display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.mapp.ws .mk-steps > li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
+.mapp.ws .mk-steps > li:not(:last-child)::before{content:"";position:absolute;left:19px;top:44px;bottom:-14px;width:2px;background:var(--s-line)}
+.mapp.ws .mk-steps > li.is-done:not(:last-child)::before{background:#A8DCD1}
+.mapp.ws .mk-num{position:relative;z-index:1;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--s-ink);font-size:15px;font-weight:700;color:var(--s-ink)}
+.mapp.ws .mk-steps > li.is-done .mk-num{border-color:#2F8F77;background:#2F8F77;color:#fff}
+.mapp.ws .mk-num .ic{width:18px;height:18px}
+.mapp.ws .mk-step{min-width:0;padding:18px 20px;border:1px solid var(--s-line);border-radius:16px;background:#fff}
+.mapp.ws .mk-step-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mapp.ws .mk-step h3{margin:6px 0 0;font-size:16.5px;font-weight:600;letter-spacing:-.015em;line-height:1.35;color:var(--s-ink)}
+.mapp.ws .mk-body{margin:8px 0 0;font-size:14.5px;line-height:1.65;color:var(--s-text);white-space:pre-wrap}
+.mapp.ws .mk-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mapp.ws .mk-pills span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--s-hover);font-size:12.5px;font-weight:500;color:var(--s-text)}
+.mapp.ws .mk-pills .ic{width:13px;height:13px;color:var(--s-faint)}
+.mapp.ws .mk-watch{display:flex;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:#FDF3E8;border:1px solid #F6D6B4;font-size:13.5px;line-height:1.55;color:#6E3F10}
+.mapp.ws .mk-watch .ic{flex:none;width:16px;height:16px;margin-top:2px;color:#B8691F}
+.mapp.ws .mk-watch b{font-weight:600}
+.mapp.ws .mk-do{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mapp.ws .mk-do .btn,.mapp.ws .mk-do form{margin:0 !important}
+@media (max-width:720px){
+  .mapp.ws .mk-steps > li{grid-template-columns:32px minmax(0,1fr);gap:10px}
+  .mapp.ws .mk-num{width:32px;height:32px;font-size:13px}
+  .mapp.ws .mk-steps > li:not(:last-child)::before{left:15px;top:36px}
+  .mapp.ws .mk-step{padding:16px}
+}

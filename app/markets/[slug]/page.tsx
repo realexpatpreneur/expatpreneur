@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid } from "@/lib/member";
 import { FollowForm, StepDone } from "../forms";
+import { Crumbs } from "@/components/crumbs";
+import { KindMark } from "@/components/tile";
+import { Ic } from "@/components/icon";
 
 export default async function PathwayPage({
   params,
@@ -69,106 +72,113 @@ export default async function PathwayPage({
 
   const doneIds = new Set((progress ?? []).map((p) => p.step_id));
 
+  const stepList = steps ?? [];
+  const doneCount = stepList.filter((st) => doneIds.has(st.id)).length;
+  const pct = stepList.length ? Math.round((doneCount / stepList.length) * 100) : 0;
+
   return (
     <WorkspaceShell kind="member" nav="/markets">
-        <section className="sec">
-          <p className="muted small">
-            <Link href="/markets">Market pathways</Link>
-          </p>
-          <p>
+      <Crumbs trail={[["Market pathways", "/markets"], [pathway.title]]} />
+
+      <header className="jx-head mk-head">
+        <KindMark icon="globe" tone="blue" />
+        <div className="jx-head-t">
+          <div className="jx-tags">
             <span className="chip chip-blue">
               {pathway.city ? `${pathway.city}, ` : ""}
               {pathway.country}
-            </span>{" "}
-            {pathway.industry ? (
-              <span className="chip">{pathway.industry}</span>
-            ) : null}{" "}
-            {pathway.tier === "paid" ? (
-              <span className="chip chip-sun">Village Membership</span>
-            ) : null}
-          </p>
+            </span>
+            {pathway.industry ? <span className="chip">{pathway.industry}</span> : null}
+            {pathway.tier === "paid" ? <span className="chip chip-sun">Village Membership</span> : null}
+            {stepList.length ? <span className="chip">{stepList.length} steps</span> : null}
+          </div>
           <h1>{pathway.title}</h1>
-          <p className="lead">{pathway.summary}</p>
-        </section>
+          {pathway.summary ? <p>{pathway.summary}</p> : null}
+          {follow && stepList.length ? (
+            <div className="mk-progress" aria-label={`${doneCount} of ${stepList.length} steps done`}>
+              <div>
+                <i style={{ width: `${pct}%` }} />
+              </div>
+              <span>
+                {doneCount} of {stepList.length} steps done
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </header>
 
-        <section className="sec">
-          <div className="gside">
-            <div className="stack">
-              {pathway.body ? (
-                <div className="panel">
-                  <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{pathway.body}</p>
-                </div>
-              ) : null}
+      <section className="sec">
+        <div className="gside">
+          <div className="stack">
+            {pathway.body ? (
+              <section className="evx-about">
+                <h2>Before you start</h2>
+                <p>{pathway.body}</p>
+              </section>
+            ) : null}
 
-              {locked ? (
-                <div className="panel panel-wash">
-                  <h3>The steps are part of Village Membership</h3>
-                  <p className="muted small" style={{ marginTop: 8 }}>
-                    What a pathway is worth is the detail: the order, the costs,
-                    the things people get wrong. That comes with paid
-                    membership.
-                  </p>
-                  <Link className="btn btn-ghost" href="/upgrade">
-                    See Village Membership
-                  </Link>
-                </div>
-              ) : (
-                <div className="stack">
-                  {(steps ?? []).length === 0 ? (
-                    <Empty line="The steps are still being written." />
-                  ) : (
-                    (steps ?? []).map((step) => (
-                      <div className="panel" key={step.id}>
-                        <div className="row" style={{ justifyContent: "space-between" }}>
-                          <h3>
-                            {step.position}. {step.title}
-                          </h3>
-                          {doneIds.has(step.id) ? (
-                            <span className="chip chip-mint">Done</span>
-                          ) : null}
+            {locked ? (
+              <div className="panel panel-wash">
+                <h3>The steps are part of Village Membership</h3>
+                <p className="muted small" style={{ marginTop: 8 }}>
+                  What a pathway is worth is the detail: the order, the costs,
+                  the things people get wrong. That comes with paid membership.
+                </p>
+                <Link className="btn btn-ghost" href="/upgrade">
+                  See Village Membership
+                </Link>
+              </div>
+            ) : stepList.length === 0 ? (
+              <Empty line="The steps are still being written." />
+            ) : (
+              <ol className="mk-steps">
+                {stepList.map((step) => {
+                  const done = doneIds.has(step.id);
+                  return (
+                    <li key={step.id} className={done ? "is-done" : ""}>
+                      <span className="mk-num" aria-hidden="true">
+                        {done ? <Ic name="check" /> : step.position}
+                      </span>
+                      <div className="mk-step">
+                        <div className="mk-step-top">
+                          <h3>{step.title}</h3>
+                          {done ? <span className="chip chip-mint">Done</span> : null}
                         </div>
-                        {step.body ? (
-                          <p style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>
-                            {step.body}
-                          </p>
-                        ) : null}
+                        {step.body ? <p className="mk-body">{step.body}</p> : null}
+                        <div className="mk-pills">
+                          <span>
+                            <Ic name="tag" /> {step.typical_cost || "Cost varies"}
+                          </span>
+                          <span>
+                            <Ic name="clock" /> {step.typical_time || "Time varies"}
+                          </span>
+                        </div>
                         {step.watch_out ? (
-                          <div className="flag hold">
-                            What people get wrong: {step.watch_out}
+                          <div className="mk-watch">
+                            <Ic name="info" />
+                            <span>
+                              <b>What people get wrong.</b> {step.watch_out}
+                            </span>
                           </div>
                         ) : null}
-                        <dl className="kv">
-                          <dt>Usually costs</dt>
-                          <dd>{step.typical_cost || "Varies"}</dd>
-                          <dt>Usually takes</dt>
-                          <dd>{step.typical_time || "Varies"}</dd>
-                        </dl>
-                        <div className="row" style={{ marginTop: 12 }}>
-                          {step.link ? (
-                            <a
-                              className="btn btn-ghost"
-                              href={step.link}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Open the link
-                            </a>
-                          ) : null}
-                          {follow ? (
-                            <StepDone
-                              stepId={step.id}
-                              slug={slug}
-                              done={doneIds.has(step.id)}
-                            />
-                          ) : null}
-                        </div>
+                        {step.link || follow ? (
+                          <div className="mk-do">
+                            {step.link ? (
+                              <a className="btn btn-ghost" href={step.link} target="_blank" rel="noreferrer">
+                                <Ic name="external" />
+                                Open the link
+                              </a>
+                            ) : null}
+                            {follow ? <StepDone stepId={step.id} slug={slug} done={done} /> : null}
+                          </div>
+                        ) : null}
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
-
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </div>
             <div className="stack">
               {!locked && !follow ? (
                 <div className="panel">
