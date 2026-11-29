@@ -5,7 +5,32 @@ import { whenText, priceText, EVENT_COLUMNS, type EventRow } from "@/lib/events"
 import { PublicPage } from "@/components/public-page";
 import { GuestRegisterForm } from "@/app/events/forms";
 import { CalendarMenu } from "@/components/calendar-menu";
+import { YourTime } from "@/components/your-time";
+import { VenueMap } from "@/components/venue-map";
 import { url } from "@/lib/email";
+
+// What a shared link says about the event, alongside its preview card
+// (opengraph-image.tsx next to this page).
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("events")
+    .select("title, description, starts_at, ends_at, timezone")
+    .eq("slug", slug)
+    .eq("visibility", "public")
+    .eq("status", "published")
+    .maybeSingle();
+  if (!data) return { title: "Event, ExpatPreneurs Global" };
+  const about = (data.description ?? "").replace(/\s+/g, " ").trim().slice(0, 180);
+  const description = `${whenText(data)}. ${about}`;
+  return {
+    title: `${data.title}, ExpatPreneurs Global`,
+    description,
+    openGraph: { title: data.title, description, type: "website" },
+    twitter: { card: "summary_large_image", title: data.title, description },
+  };
+}
 
 // The public face of an event. Anyone can open this, whether they have an
 // account or not, as long as the host made the event public.
@@ -96,6 +121,7 @@ export default async function PublicEventPage({
                 <small>When</small>
                 <b>{dayPart({ weekday: "long", day: "numeric", month: "long" })}</b>
                 <span>{whenText(event).replace(/^[^,]*,\s*/, "")}</span>
+                <YourTime iso={event.starts_at} end={event.ends_at} zone={event.timezone} />
               </div>
               <div>
                 <small>Where</small>
@@ -118,6 +144,10 @@ export default async function PublicEventPage({
                 <h2>About this event</h2>
                 <p>{event.description}</p>
               </div>
+            ) : null}
+
+            {!event.is_online && event.venue ? (
+              <VenueMap query={[event.venue, village?.city].filter(Boolean).join(", ")} />
             ) : null}
 
             <div className="d-evhow">

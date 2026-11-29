@@ -76,6 +76,10 @@ export async function SiteFooter() {
 
   return (
     <footer className="pubfoot">
+      {/* The name, set large and faint into the footer, behind the links. */}
+      <div className="ft-mark" aria-hidden="true">
+        Expat<i>Preneurs</i>
+      </div>
       <div className="ft-top">
         <div className="ft-brand">
           <LogoPlain alt smallStyle={{ color: "#A8DCD1" }} />

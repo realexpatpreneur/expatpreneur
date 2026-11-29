@@ -4,6 +4,9 @@ import Link from "next/link";
 import { Ic } from "@/components/icon";
 import { Av } from "@/components/bits";
 import { CalendarMenu } from "@/components/calendar-menu";
+import { YourTime } from "@/components/your-time";
+import { VenueMap } from "@/components/venue-map";
+import { CopyLink } from "@/app/learning/forms";
 import { url } from "@/lib/email";
 import { Crumbs } from "@/components/crumbs";
 import { notFound } from "next/navigation";
@@ -69,7 +72,7 @@ export default async function EventPage({
       event.village_id
         ? supabase
             .from("villages")
-            .select("name")
+            .select("name, city")
             .eq("id", event.village_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -194,6 +197,7 @@ export default async function EventPage({
                 <small>When</small>
                 <b>{dayPart({ weekday: "long", day: "numeric", month: "long" })}</b>
                 <span>{whenText(event).replace(/^[^,]*,\s*/, "")}</span>
+                <YourTime iso={event.starts_at} end={event.ends_at} zone={event.timezone} />
               </div>
             </div>
             <div className="evx-fact">
@@ -237,6 +241,12 @@ export default async function EventPage({
               <h2>About this event</h2>
               <p>{event.description}</p>
             </section>
+          ) : null}
+
+          {!event.is_online && event.venue ? (
+            <VenueMap
+              query={[event.venue, details?.address, village?.city].filter(Boolean).join(", ")}
+            />
           ) : null}
 
           <section className="evx-panel">
@@ -494,6 +504,14 @@ export default async function EventPage({
                 )}
             </div>
           </div>
+
+          {event.visibility === "public" ? (
+            <div className="evx-share">
+              <b>Bring someone</b>
+              <p>This event is open to everyone. The public page needs no account.</p>
+              <CopyLink url={url(`/e/${event.slug}`)} />
+            </div>
+          ) : null}
 
           {visiting ? (
             <div className="evx-visit">

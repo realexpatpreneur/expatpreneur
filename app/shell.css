@@ -1048,3 +1048,7 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .mk-steps > li:not(:last-child)::before{left:15px;top:36px}
   .mapp.ws .mk-step{padding:16px}
 }
+.mapp.ws .evx-share{padding:16px 18px;border:1px solid var(--s-line);border-radius:14px;background:#fff}
+.mapp.ws .evx-share b{font-size:14px;color:var(--s-ink)}
+.mapp.ws .evx-share p{margin:4px 0 12px;font-size:13px;color:var(--s-sub)}
+.mapp.ws .evx-share .btn{width:100%;justify-content:center;margin:0 !important}
