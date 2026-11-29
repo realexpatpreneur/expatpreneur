@@ -502,11 +502,14 @@ export function QuestionsPanel({
   sessionId,
   slug,
   isHost,
+  closed = false,
   questions,
 }: {
   sessionId: string;
   slug: string;
   isHost: boolean;
+  // A finished room keeps its questions but takes no new ones.
+  closed?: boolean;
   questions: {
     id: string;
     body: string;
@@ -558,11 +561,11 @@ export function QuestionsPanel({
         </div>
       ) : (
         <p className="muted small" style={{ marginTop: 8 }}>
-          Nothing asked yet.
+          {closed ? "No questions were asked." : "Nothing asked yet."}
         </p>
       )}
 
-      <form action={askAction} className="lr-askform">
+      {closed ? null : <form action={askAction} className="lr-askform">
         <input type="hidden" name="session_id" value={sessionId} />
         <input type="hidden" name="slug" value={slug} />
         <label className="field">
@@ -572,7 +575,7 @@ export function QuestionsPanel({
         <button className="btn btn-ghost" type="submit" disabled={asking}>
           {asking ? "Asking" : "Ask"}
         </button>
-      </form>
+      </form>}
 
       {isHost && done.length ? (
         <p className="muted small" style={{ marginTop: 12 }}>

@@ -4,7 +4,7 @@ import { KindMark } from "@/components/tile";
 import { Empty } from "@/components/empty";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/access";
-import { sessionWhen, roleLabel, type LiveSession } from "@/lib/live";
+import { sessionWhen, roleLabel, phaseOf, type LiveSession } from "@/lib/live";
 import { AddHostForm } from "./forms";
 
 export const metadata = { title: "Live rooms, Admin" };
@@ -66,10 +66,12 @@ export default async function AdminLivePage({
             {rows.map((session) => {
               const sessionHosts = (hosts ?? []).filter((h) => h.session_id === session.id);
               const counts = attendance?.find((a) => a.session_id === session.id);
+              // Where it stands by its hours too, so one left open reads as ended.
+              const phase = phaseOf(session);
               return (
                 <details className="ed" key={session.id}>
                   <summary>
-                    <KindMark icon="video" tone={session.status === "live" ? "pink" : "blue"} />
+                    <KindMark icon="video" tone={phase === "live" ? "pink" : "blue"} />
                     <span className="ed-t">
                       <b>{session.title}</b>
                       <small>
@@ -78,8 +80,8 @@ export default async function AdminLivePage({
                         {counts ? `, ${counts.attended} attended` : ""}
                       </small>
                     </span>
-                    <span className={`ed-status ${session.status === "live" ? "on" : "off"}`}>
-                      {session.status === "live" ? "Live now" : session.status === "ended" ? "Ended" : "Scheduled"}
+                    <span className={`ed-status ${phase === "live" ? "on" : "off"}`}>
+                      {phase === "live" ? "Live now" : phase === "ended" ? "Ended" : phase === "cancelled" ? "Called off" : "Scheduled"}
                     </span>
                     <span className="ed-edit">
                       Hosts
@@ -97,7 +99,7 @@ export default async function AdminLivePage({
                     <AddHostForm sessionId={session.id} people={people ?? []} />
                     <p style={{ marginTop: 14 }}>
                       <Link className="btn btn-ghost" href={`/live/${session.slug}`}>
-                        Open the room
+                        {phase === "ended" || phase === "cancelled" ? "See the room" : "Open the room"}
                         <Ic name="arrowr" />
                       </Link>
                     </p>

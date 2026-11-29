@@ -332,6 +332,7 @@ export default async function LiveSessionPage({
                   sessionId={session.id}
                   slug={slug}
                   isHost={isHost}
+                  closed={over}
                   questions={(questions ?? []).map((q) => ({
                     id: q.id,
                     body: q.body,

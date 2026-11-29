@@ -1214,7 +1214,7 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .lr-askform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:14px}
 .lr-askform .field{margin:0 !important}
 .mapp.ws .lr-askform .btn{height:36px;margin:0}
-.lr-tables{display:flex;align-items:flex-end;gap:8px;margin:0}
+.lr-tables{display:flex;align-items:flex-end;gap:8px;margin:14px 0 0}
 .lr-tablecount{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--s-ink)}
 .mapp.ws .lr-tablecount input{width:84px;height:36px;padding:0 10px;border:1px solid var(--s-line2);border-radius:8px;background:#FFFFFF;font-size:14px}
 .mapp.ws .lr-tables .btn{height:36px;margin:0}
