@@ -66,7 +66,7 @@ export default async function GlobalRolesPage() {
                         {label[role.role] ?? role.role}.{" "}
                         {villageName(role.scope_id)}. Since{" "}
                         {readableDate(role.starts_on)}
-                        {role.review_on ? `, review ${role.review_on}` : ""}.
+                        {role.review_on ? `, review ${readableDate(role.review_on)}` : ""}.
                       </div>
                     </div>
                     <div className="rowmeta">

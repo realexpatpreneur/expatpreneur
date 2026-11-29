@@ -32,7 +32,7 @@ export default async function ResourcePage({
     .maybeSingle();
   if (!resource) notFound();
 
-  const [{ data: by }, { data: village }] = await Promise.all([
+  const [{ data: by }, { data: village }, { data: others }] = await Promise.all([
     resource.created_by
       ? supabase
           .from("profiles")
@@ -43,7 +43,20 @@ export default async function ResourcePage({
     resource.village_id
       ? supabase.from("villages").select("name").eq("id", resource.village_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from("resources")
+      .select("id, title, kind, description, status")
+      .neq("id", resource.id)
+      .neq("status", "suggested")
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
+
+  // The same kind first, then anything else, so a page is never a single
+  // card on its own.
+  const more = [...(others ?? [])]
+    .sort((a, b) => Number(b.kind === resource.kind) - Number(a.kind === resource.kind))
+    .slice(0, 4);
 
   const look = KIND_LOOK[resource.kind] ?? KIND_LOOK.guide;
   const label = kindLabel[resource.kind] ?? "Resource";
@@ -83,9 +96,12 @@ export default async function ResourcePage({
             {resource.description || "Nothing written about it yet."}
           </p>
           {resource.url ? null : (
-            <p className="muted small" style={{ marginTop: 14 }}>
-              There is no link to this one yet. Ask the person who shared it, or your Local Admins.
-            </p>
+            <div className="rs-nolink">
+              <Ic name="info" />
+              <span>
+                There is no link to this one yet. Ask the person who shared it, or your Local Admins.
+              </span>
+            </div>
           )}
         </div>
 
@@ -100,6 +116,30 @@ export default async function ResourcePage({
               </span>
               <Ic name="arrowr" />
             </Link>
+          ) : null}
+
+          {more.length ? (
+            <div className="panel">
+              <h3>More like this</h3>
+              <div className="rs-more">
+                {more.map((item) => {
+                  const itemLook = KIND_LOOK[item.kind] ?? KIND_LOOK.guide;
+                  return (
+                    <Link href={`/library/${item.id}`} key={item.id}>
+                      <KindMark icon={itemLook.icon} tone={itemLook.tone} />
+                      <span>
+                        <b>{item.title}</b>
+                        <small>{kindLabel[item.kind] ?? "Resource"}</small>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+              <Link className="rs-all" href="/library">
+                Every resource
+                <Ic name="arrowr" />
+              </Link>
+            </div>
           ) : null}
         </div>
       </div>

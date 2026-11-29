@@ -205,31 +205,57 @@ export default async function BusinessPage({
     );
   }
 
+  // Only what the owner filled in. An empty row saying "Not given" tells a
+  // member nothing.
+  const host = (() => {
+    try {
+      return business.website ? new URL(business.website).hostname.replace(/^www\./, "") : "";
+    } catch {
+      return "";
+    }
+  })();
+  const facts = (
+    [
+      ["Industry", business.industry],
+      ["Village", village?.name],
+      ["Started", business.founded ? String(business.founded) : ""],
+      ["Sells into", (business.serves ?? []).join(", ")],
+      ["Website", host],
+    ] as [string, string | null | undefined][]
+  ).filter((row): row is [string, string] => Boolean(row[1]));
+
   return (
     <DualPage member={Boolean(member)} nav="/businesses" active="/businesses">
         <Crumbs trail={[["Businesses", "/businesses"], [business.name]]} />
-        <section className="biz-hero">
-          <Monogram name={business.name} src={business.logo_url} />
-          <div className="biz-hero-t">
-            <span className="tile-kicker">
-              {[business.industry, village?.name].filter(Boolean).join(" · ")}
-            </span>
-            <h1>{business.name}</h1>
-            {business.tagline ? <p>{business.tagline}</p> : null}
-          </div>
-          <div className="ws-head-act">
-            {business.website ? (
-              <a className="btn btn-ghost" href={business.website} target="_blank" rel="noreferrer">
-                Website
-                <Ic name="external" />
-              </a>
-            ) : null}
-            {mine ? (
-              <Link className="btn btn-primary" href="/businesses/new">
-                <Ic name="edit" />
-                Edit
-              </Link>
-            ) : null}
+        <section className="bz-hero">
+          <div
+            className={`bz-cover ${business.logo_url ? "" : "bz-cover-drawn"}`}
+            style={business.logo_url ? { backgroundImage: `url(${JSON.stringify(business.logo_url)})` } : undefined}
+            aria-hidden
+          />
+          <div className="bz-row">
+            <Monogram name={business.name} src={business.logo_url} />
+            <div className="biz-hero-t">
+              <span className="tile-kicker">
+                {[business.industry, village?.name].filter(Boolean).join(" · ")}
+              </span>
+              <h1>{business.name}</h1>
+              {business.tagline ? <p>{business.tagline}</p> : null}
+            </div>
+            <div className="ws-head-act">
+              {business.website ? (
+                <a className="btn btn-ghost" href={business.website} target="_blank" rel="noreferrer">
+                  Website
+                  <Ic name="external" />
+                </a>
+              ) : null}
+              {mine ? (
+                <Link className="btn btn-primary" href="/businesses/new">
+                  <Ic name="edit" />
+                  Edit
+                </Link>
+              ) : null}
+            </div>
           </div>
         </section>
 
@@ -247,12 +273,6 @@ export default async function BusinessPage({
                   ))}
                 </div>
               ) : null}
-              <dl className="kv" style={{ marginTop: 16 }}>
-                <dt>Started</dt>
-                <dd>{business.founded || "Not given"}</dd>
-                <dt>Sells into</dt>
-                <dd>{(business.serves ?? []).join(", ") || "Not given"}</dd>
-              </dl>
             </div>
 
             <div className="panel">
@@ -275,6 +295,20 @@ export default async function BusinessPage({
                 </span>
                 <Ic name="arrowr" />
               </Link>
+            ) : null}
+
+            {facts.length ? (
+              <div className="panel">
+                <h3>At a glance</h3>
+                <dl className="biz-facts">
+                  {facts.map(([term, value]) => (
+                    <div key={term}>
+                      <dt>{term}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             ) : null}
 
             {business.offer ? (
