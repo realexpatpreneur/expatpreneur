@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/site";
 
 // Kept with the site rather than fetched from Google, so a build never
 // depends on another service being reachable.
-const serif = localFont({
+const certSerif = localFont({
   src: [
     { path: "./fonts/cormorant-garamond-latin-500-normal.woff2", weight: "500", style: "normal" },
     { path: "./fonts/cormorant-garamond-latin-500-italic.woff2", weight: "500", style: "italic" },
@@ -14,7 +14,7 @@ const serif = localFont({
   variable: "--cert-serif",
   display: "swap",
 });
-const script = localFont({
+const certScript = localFont({
   src: "./fonts/waterfall-latin-400-normal.woff2",
   variable: "--cert-script",
   display: "swap",
@@ -30,12 +30,15 @@ export function Certificate({
   educator,
   issued,
   code,
+  signature = null,
 }: {
   learner: string;
   course: string;
   educator: string | null;
   issued: string;
   code: string;
+  // The educator's own signature image, when they have uploaded one.
+  signature?: string | null;
 }) {
   const date = new Date(issued).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const signer = educator ?? "ExpatPreneurs Global";
@@ -44,7 +47,7 @@ export function Certificate({
   const host = siteUrl.replace(/^https?:\/\//, "");
 
   return (
-    <article className={`cert ${serif.variable} ${script.variable}`} aria-label={`Certificate for ${learner}`}>
+    <article className={`cert ${certSerif.variable} ${certScript.variable}`} aria-label={`Certificate for ${learner}`}>
       <div className="cert-in">
         <Frame code={code} />
         <div className="cert-wm" aria-hidden="true">
@@ -72,20 +75,25 @@ export function Certificate({
 
         <div className="cert-foot">
           <div className="cert-sign">
-            <span className={`cert-hand${mark.length > 11 ? " long" : ""}`}>
-              <span className="cert-hand-t">{mark}</span>
-              {/* The strokes a quick signature is made of: a long line rising
-                  under the name, a stroke up from its last letter, a thin
-                  loop across the top and a wide oval below the end. */}
-              <svg className="cert-swoosh" viewBox="0 0 125 100" preserveAspectRatio="none" aria-hidden="true">
-                <g fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path vectorEffect="non-scaling-stroke" d="M-4 98 C 30 92, 80 72, 124 54" />
-                  <path vectorEffect="non-scaling-stroke" d="M106 62 C 109 46, 112 28, 117 10" />
-                  <path vectorEffect="non-scaling-stroke" d="M46 32 C 62 18, 100 9, 121 7 C 128 6, 127 12, 116 14 C 96 18, 66 26, 50 33" />
-                  <path vectorEffect="non-scaling-stroke" d="M72 86 C 96 72, 128 70, 121 84 C 114 98, 76 104, 64 97 C 57 91, 76 81, 101 77" />
-                </g>
-              </svg>
-            </span>
+            {signature ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="cert-sig-img" src={signature} alt={`Signature of ${signer}`} />
+            ) : (
+              <span className={`cert-hand${mark.length > 11 ? " long" : ""}`}>
+                <span className="cert-hand-t">{mark}</span>
+                {/* The strokes a quick signature is made of: a long line rising
+                    under the name, a stroke up from its last letter, a thin
+                    loop across the top and a wide oval below the end. */}
+                <svg className="cert-swoosh" viewBox="0 0 125 100" preserveAspectRatio="none" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path vectorEffect="non-scaling-stroke" d="M-4 98 C 30 92, 80 72, 124 54" />
+                    <path vectorEffect="non-scaling-stroke" d="M106 62 C 109 46, 112 28, 117 10" />
+                    <path vectorEffect="non-scaling-stroke" d="M46 32 C 62 18, 100 9, 121 7 C 128 6, 127 12, 116 14 C 96 18, 66 26, 50 33" />
+                    <path vectorEffect="non-scaling-stroke" d="M72 86 C 96 72, 128 70, 121 84 C 114 98, 76 104, 64 97 C 57 91, 76 81, 101 77" />
+                  </g>
+                </svg>
+              </span>
+            )}
             <span className="cert-line" />
             <b>{signer}</b>
             <small>{educator ? "Educator" : "Issued by"}</small>

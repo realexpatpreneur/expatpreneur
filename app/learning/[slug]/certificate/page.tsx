@@ -47,7 +47,7 @@ export default async function CertificatePage({
   }
 
   const [{ data: cert }] = await Promise.all([supabase.rpc("certificate_lookup", { p_code: code })]);
-  const c = (cert ?? [])[0] as { learner: string; course: string; educator: string | null; issued_at: string } | undefined;
+  const c = (cert ?? [])[0] as { learner: string; course: string; educator: string | null; issued_at: string; signature_path?: string | null } | undefined;
   const link = `${siteUrl}/certificates/${code}`;
 
   return (
@@ -73,6 +73,7 @@ export default async function CertificatePage({
         educator={c?.educator ?? null}
         issued={c?.issued_at ?? new Date().toISOString()}
         code={code as string}
+        signature={c?.signature_path ? `/api/signature?code=${code}` : null}
       />
       <p className="muted small no-print" style={{ textAlign: "center", marginTop: 16 }}>
         Anybody can check it at {link.replace(/^https?:\/\//, "")}

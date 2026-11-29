@@ -2,7 +2,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
-import { EducatorProfileForm } from "./forms";
+import { EducatorProfileForm, SignatureForm } from "./forms";
 import { Crumbs } from "@/components/crumbs";
 
 export const metadata = { title: "Educator profile, ExpatPreneurs Global" };
@@ -14,7 +14,8 @@ export default async function EducatorProfilePage() {
   const [{ data: profile }, { data: courses }] = await Promise.all([
     supabase
       .from("educator_profiles")
-      .select("headline, about, teaches_in, markets")
+      // Every column, so the page keeps working before the signature column exists.
+      .select("*")
       .eq("profile_id", member.id)
       .maybeSingle(),
     supabase
@@ -46,7 +47,10 @@ export default async function EducatorProfilePage() {
 
         <section className="sec">
           <div className="gside">
-            <EducatorProfileForm profile={profile} name={member.full_name} />
+            <div style={{ display: "grid", gap: 18, minWidth: 0 }}>
+              <EducatorProfileForm profile={profile} name={member.full_name} />
+              <SignatureForm has={Boolean(profile?.signature_path)} />
+            </div>
 
             <div className="panel panel-wash">
               <h3>Why this is separate</h3>

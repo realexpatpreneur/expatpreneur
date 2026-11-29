@@ -134,7 +134,7 @@ export function Watermark({ code }: { code: string }) {
 // line of fine print that runs all the way round. It is measured to the
 // certificate, so it fits whatever size the certificate is shown at.
 export function Frame({ code }: { code: string }) {
-  const ref = useRef<SVGSVGElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 
   useEffect(() => {
@@ -145,9 +145,30 @@ export function Frame({ code }: { code: string }) {
     return () => ro.disconnect();
   }, []);
 
-  if (!size) return <svg ref={ref} className="cert-frame" aria-hidden="true" />;
+  // Two drawings: one measured to the certificate on screen, and one at
+  // the exact size the certificate has on an A4 landscape sheet, shown only
+  // in print, so the border is never stretched on paper.
+  return (
+    <>
+      <span ref={ref} hidden />
+      {size ? drawFrame(size.w, size.h, code, "s", "cert-frame cert-frame-screen") : null}
+      {drawFrame(PRINT_W, PRINT_H, code, "p", "cert-frame cert-frame-print")}
+    </>
+  );
+}
 
-  const { w, h } = size;
+// The size of the certificate on paper: A4 landscape inside 10 mm margins,
+// 277 by 190 millimetres, in CSS pixels. app/course.css prints it at this size.
+const PRINT_W = 1047;
+const PRINT_H = 718;
+
+function drawFrame(
+  w: number,
+  h: number,
+  code: string,
+  key: string,
+  className: string
+) {
   const small = w < 600;
   const edge = small ? 7 : 12; // the outer rule
   const o = small ? 11 : 17; // where the band starts
@@ -170,7 +191,7 @@ export function Frame({ code }: { code: string }) {
     return out;
   };
   const wave = waves(small ? 4 : 5);
-  const id = `f-${code}`;
+  const id = `f-${code}-${key}`;
   const strips: [string, string, number, number, number, number][] = [
     [`${id}-t`, `translate(0 ${o})`, o, o, w - 2 * o, bw],
     [`${id}-b`, `translate(0 ${h - i})`, o, h - i, w - 2 * o, bw],
@@ -200,7 +221,7 @@ export function Frame({ code }: { code: string }) {
   const repeats = Math.ceil(Math.max(w, h) / (words.length * (small ? 2.9 : 3.4))) + 1;
 
   return (
-    <svg ref={ref} className="cert-frame" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
       <defs>
         {strips.map(([pid, transform]) => (
           <pattern key={pid} id={pid} width={tile} height={bw} patternUnits="userSpaceOnUse" patternTransform={transform}>

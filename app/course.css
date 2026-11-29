@@ -468,19 +468,36 @@
 .cert-wait h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--c-ink)}
 .cert-wait p{margin:0;font-size:15px;color:var(--c-text)}
 .cert-wait .tile-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#FDF0E1;color:#A8621C}
-/* Printing a certificate page prints the certificate alone, on one A4
-   landscape sheet. Other pages print as they are. */
-@page{size:auto}
+/* Printing a certificate page prints the certificate alone, at a fixed
+   277 by 190 millimetres on an A4 landscape sheet with 10 mm margins: the
+   size the printed border in components/cert-art.tsx is drawn for. Type
+   has fixed sizes in print, so nothing depends on the screen it came from.
+   Other pages print as they are. */
+.cert-frame-print{display:none}
+@page cert{size:A4 landscape;margin:10mm}
 @media print{
+  body:has(.cert){page:cert}
   body:has(.cert) *:not(:has(.cert)):not(.cert):not(.cert *){display:none !important}
-  body:has(.cert) :has(.cert){margin:0 !important;padding:0 !important;border:0 !important;min-height:0 !important;height:auto !important;box-shadow:none !important;background:none !important;display:block !important}
-  html:has(.cert),body:has(.cert){height:auto !important;min-height:0 !important;overflow:visible !important;background:#fff !important}
-  body:has(.cert) .cert{position:fixed;left:50%;top:50%;width:1000px;max-width:none;margin:0;transform:translate(-50%,-50%);box-shadow:none;border-radius:0}
-  body:has(.cert) .cert-in{border-radius:0}
+  body:has(.cert) :has(.cert){position:static !important;display:block !important;margin:0 !important;padding:0 !important;border:0 !important;width:auto !important;min-width:0 !important;max-width:none !important;height:auto !important;min-height:0 !important;overflow:visible !important;transform:none !important;box-shadow:none !important;background:none !important}
+  html:has(.cert),body:has(.cert){background:#fff !important}
+  html body .cert{position:static;width:277mm;height:190mm;max-width:none;margin:0;transform:none;box-shadow:none;border-radius:0;container-type:normal;overflow:hidden;break-inside:avoid}
+  html body .cert-in{height:100%;justify-content:center;padding:48px 84px 32px;border-radius:0}
+  html body .cert-frame-screen{display:none !important}
+  html body .cert-frame-print{display:block !important}
+  html body .cert-wm{width:520px}
+  html body .cert .cert-in .cert-kicker{margin-top:18px !important}
+  html body .cert .cert-in .cert-this{margin-top:14px !important;font-size:19px}
+  html body .cert .cert-in .cert-name{font-size:58px}
+  html body .cert .cert-in .cert-course{font-size:28px}
+  html body .cert .cert-in .cert-foot{margin-top:18px !important}
+  html body .cert-seal{width:148px}
+  html body .cert-hand{font-size:52px}
+  html body .cert-hand.long{font-size:40px}
+  html body .cert-sig-img{height:80px}
+  html body .cert-date{font-size:21px}
+  html body .cert .cert-in .cert-verify{margin-top:14px !important}
   .no-print{display:none !important}
 }
-@media print{@page cert{size:A4 landscape;margin:0}}
-@media print{body:has(.cert){page:cert}}
 @media print{.pdf-reader.protected{display:none !important}}
 .mapp.ws .le-dl{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#F6F7F9;font-size:13px;line-height:1.5;color:var(--s-sub)}
 .mapp.ws .le-dl.on{background:#F1FAF7;color:#1F6E5C}
@@ -589,3 +606,11 @@ label:has(> .rx){display:block;width:100%}
   .cert .cert-in .cert-verify span{max-width:100%}
   .cert .cert-in .cert-verify span + span{text-transform:none;letter-spacing:.02em}
 }
+/* An uploaded signature on a certificate, and where an educator sets it. */
+.cert-sig-img{display:block;max-width:100%;height:clamp(62px,8.5cqw,96px);margin:0 auto -6px;object-fit:contain;mix-blend-mode:multiply}
+.sig-panel h3{margin:0 0 6px}
+.sig-preview{position:relative;display:grid;place-items:center;height:132px;margin:16px 0 12px;padding:12px 24px 22px;border:1px solid var(--s-line,#E5E7EB);border-radius:12px;background:#fff}
+.sig-preview img{max-width:100%;max-height:96px;object-fit:contain;mix-blend-mode:multiply}
+.sig-preview-line{position:absolute;left:24px;right:24px;bottom:18px;height:1px;background:#0F1419;opacity:.25}
+.sig-do{display:flex;flex-wrap:wrap;gap:8px}
+.sig-do .btn{margin:0 !important}
