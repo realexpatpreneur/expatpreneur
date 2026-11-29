@@ -43,6 +43,10 @@
 .mapp.v2.ws.side-shut{grid-template-columns:minmax(0,1fr)}
 .mapp.ws .rail{display:none}
 .mapp.ws .mmain{background:var(--s-canvas)}
+/* A short page (one message, one empty state) kept the grey only as far
+   as its content and showed white under it. The canvas fills the screen. */
+.mapp.ws .mmain{min-height:100vh;min-height:100dvh}
+body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 
 /* ------------------------------------------------------------ sidebar */
 .mapp.ws .mside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:0;padding:12px 10px 10px;background:#FFFFFF;border-right:1px solid var(--s-line);overflow-y:auto;scrollbar-width:none}
