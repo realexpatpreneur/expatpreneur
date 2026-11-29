@@ -51,7 +51,7 @@ export default async function VillageResourcesPage() {
 
       <div className="g2" style={{ marginTop: 16 }}>
         {shelf.map((item, i) => (
-          <Link className="panel linkrow libcard" href={item.url ?? "/library"} key={item.id}>
+          <Link className="panel linkrow libcard" href={`/library/${item.id}`} key={item.id}>
             <span className={`lib-tile ${TILES[i % TILES.length]}`}>
               <Ic name={item.kind === "template" ? "download" : "book"} />
             </span>

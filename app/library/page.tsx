@@ -7,23 +7,12 @@ import { myRoles } from "@/lib/roles";
 import { AddPanel } from "@/components/edit-row";
 import { SuggestResourceForm } from "./suggest-form";
 import { requireMember, isPaid } from "@/lib/member";
+import { KIND_LOOK, kindLabel } from "@/lib/resources";
 
 export const metadata = { title: "Resources, ExpatPreneurs Global" };
 
 // Each kind of resource has its own mark, so a grid of them reads at a
 // glance.
-const KIND_LOOK: Record<string, { icon: string; tone: "blue" | "sun" | "pink" }> = {
-  guide: { icon: "book", tone: "blue" },
-  template: { icon: "edit", tone: "sun" },
-  recording: { icon: "play", tone: "pink" },
-};
-
-const kindLabel: Record<string, string> = {
-  guide: "Guide",
-  template: "Template",
-  recording: "Recording",
-};
-
 export default async function LibraryPage({
   searchParams,
 }: {
@@ -109,8 +98,7 @@ export default async function LibraryPage({
                 return (
                   <Tile
                     key={resource.id}
-                    href={resource.url ?? `/library?show=${resource.kind}`}
-                    external={Boolean(resource.url)}
+                    href={`/library/${resource.id}`}
                     mark={<KindMark icon={look.icon} tone={look.tone} />}
                     kicker={kindLabel[resource.kind] ?? resource.kind}
                     title={resource.title}
