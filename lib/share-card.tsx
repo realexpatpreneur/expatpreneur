@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { siteUrl } from "@/lib/site";
 import { whenText } from "@/lib/events";
@@ -35,7 +37,7 @@ export async function shareCard(slug: string) {
 
   return new ImageResponse(
     (
-      <div style={{ position: "relative", display: "flex", width: "100%", height: "100%", background: "#1F2D3A" }}>
+      <div style={{ position: "relative", display: "flex", width: "100%", height: "100%", background: "#1F2D3A", fontFamily: "Inter" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={coverUrl} alt="" width={1200} height={630} style={{ position: "absolute", inset: 0, width: 1200, height: 630, objectFit: "cover" }} />
         <div
@@ -43,7 +45,7 @@ export async function shareCard(slug: string) {
             position: "absolute",
             inset: 0,
             display: "flex",
-            background: "linear-gradient(180deg, rgba(10,16,24,0.1) 0%, rgba(10,16,24,0.45) 45%, rgba(10,16,24,0.92) 100%)",
+            backgroundImage: "linear-gradient(180deg, rgba(10,16,24,0.15) 0%, rgba(10,16,24,0.55) 45%, rgba(10,16,24,0.94) 100%)",
           }}
         />
         <div style={{ position: "absolute", left: 64, right: 64, bottom: 56, display: "flex", alignItems: "flex-end", gap: 32 }}>
@@ -61,18 +63,18 @@ export async function shareCard(slug: string) {
             >
               <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: 3, color: "#C2462E" }}>{part({ month: "short" }).toUpperCase()}</div>
               <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.05, color: "#0F1419" }}>{part({ day: "numeric" })}</div>
-              <div style={{ fontSize: 22, fontWeight: 600, color: "#6B7683" }}>{part({ weekday: "short" })}</div>
+              <div style={{ fontSize: 22, fontWeight: 500, color: "#6B7683" }}>{part({ weekday: "short" })}</div>
             </div>
           ) : null}
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: "#A8DCD1", letterSpacing: 1 }}>
+            <div style={{ display: "flex", fontSize: 24, fontWeight: 800, color: "#A8DCD1", letterSpacing: 1 }}>
               ExpatPreneurs Global · Open to everyone
             </div>
             <div style={{ display: "flex", marginTop: 12, fontSize: title.length > 40 ? 56 : 68, fontWeight: 800, lineHeight: 1.05, color: "#FFFFFF" }}>
               {title}
             </div>
             {event ? (
-              <div style={{ display: "flex", marginTop: 16, fontSize: 28, color: "rgba(255,255,255,0.88)" }}>
+              <div style={{ display: "flex", marginTop: 16, fontSize: 28, fontWeight: 500, color: "rgba(255,255,255,0.9)" }}>
                 {whenText(event)}
                 {where ? ` · ${where}` : ""}
               </div>
@@ -81,6 +83,18 @@ export async function shareCard(slug: string) {
         </div>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+      fonts: [
+        { name: "Inter", data: await font("inter-latin-500-normal.woff"), weight: 500, style: "normal" },
+        { name: "Inter", data: await font("inter-latin-800-normal.woff"), weight: 800, style: "normal" },
+      ],
+    }
   );
+}
+
+// Inter, kept with the site in /assets, because the card maker only reads
+// woff, ttf and otf, and its own default is too thin for a title.
+async function font(file: string) {
+  return readFile(join(process.cwd(), "assets", file));
 }

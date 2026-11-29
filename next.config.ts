@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   experimental: {
     staleTimes: { dynamic: 30, static: 300 },
   },
+  // The share card reads its fonts from /assets at run time.
+  outputFileTracingIncludes: {
+    "/e/[slug]/share.jpg": ["./assets/**"],
+  },
 };
 
 export default nextConfig;
