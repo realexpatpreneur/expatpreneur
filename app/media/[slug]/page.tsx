@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
+import { ArticleBody } from "@/components/article-body";
 
 const kindLabel: Record<string, string> = {
   story: "Member story",
@@ -122,9 +123,9 @@ export default async function ArticlePage({
             <div className="d-wrap d-media" style={{ gap: 64 }}>
               <div
                 className="d-body"
-                style={{ whiteSpace: "pre-wrap", maxWidth: "68ch", fontSize: 18, lineHeight: 1.75 }}
+                style={{ maxWidth: "68ch", fontSize: 18, lineHeight: 1.75 }}
               >
-                {article.body}
+                <ArticleBody text={article.body ?? ""} />
               </div>
 
               <div>
@@ -193,7 +194,9 @@ export default async function ArticlePage({
         <section className="sec">
           <div className="gside">
             <div className="panel">
-              <div style={{ whiteSpace: "pre-wrap" }}>{article.body}</div>
+              <div className="article-body">
+                <ArticleBody text={article.body ?? ""} headingStyle={{ fontSize: 18, fontWeight: 600 }} />
+              </div>
             </div>
 
             <div className="stack">
