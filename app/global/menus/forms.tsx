@@ -69,7 +69,7 @@ export function MenuEditor({
   return (
     <div className="gside">
       <div>
-        <div className="tabs" style={{ marginBottom: 16, flexWrap: "wrap" }}>
+        <div className="tabs" style={{ marginBottom: 16 }}>
           {menus.map(([id, label]) => (
             <button
               type="button"

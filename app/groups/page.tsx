@@ -69,7 +69,7 @@ export default async function GroupsPage() {
                   foot={
                     <>
                       <Ic name="users" />
-                      {paid ? `${sizeOf(group.id)} members` : "Open to Village Members"}
+                      {paid ? `${sizeOf(group.id)} ${sizeOf(group.id) === 1 ? "member" : "members"}` : "Open to Village Members"}
                       {joined.has(group.id) ? " · You are in" : ""}
                     </>
                   }

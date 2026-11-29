@@ -186,7 +186,7 @@ export default async function LearningPage({
                       ) : (
                         <span
                           className="d-cover-tile"
-                          style={{ position: "absolute", inset: 0, background: "#0F1419", padding: 32, fontSize: 30 }}
+                          style={{ position: "absolute", inset: 0, padding: 32, fontSize: 30 }}
                         >
                           {lead.title}
                         </span>

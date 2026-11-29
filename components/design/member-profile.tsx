@@ -92,7 +92,7 @@ export function MemberProfileView({
             /* eslint-disable-next-line @next/next/no-img-element */
             <img src={person.avatar_url} alt={person.full_name} />
           ) : (
-            <span className="m-big" style={{ background: "#E6F4F1" }}>
+            <span className="m-big m-big-drawn">
               {initials}
             </span>
           )}

@@ -1,5 +1,7 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
+import { Ic } from "@/components/icon";
+import { Av } from "@/components/bits";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, isPaid, timeAgo } from "@/lib/member";
 import { whenText, placeText } from "@/lib/events";
@@ -108,10 +110,10 @@ export default async function ForYouPage({
         reasons.push(`Also in ${person.industry}`);
       }
 
-      const markets = overlap(
-        [...(person.markets_known ?? []), ...(person.lived_in ?? [])],
-        myMarkets
-      );
+      // Someone who knows a country and has lived there is counted once.
+      const markets = [
+        ...new Set(overlap([...(person.markets_known ?? []), ...(person.lived_in ?? [])], myMarkets)),
+      ];
       if (markets.length) {
         reasons.push(`Knows ${markets.slice(0, 2).join(" and ")}`);
       }
@@ -187,35 +189,27 @@ export default async function ForYouPage({
                 </Link>
               </div>
             ) : (
-              <div className="g3 g4">
+              <div className="fy-grid">
                 {suggestions.map(({ person, reasons }) => (
-                  <Link className="card" href={`/members/${person.id}`} key={person.id}>
-                    {person.avatar_url ? (
-                      <div className="cover photo">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={person.avatar_url} alt="" />
-                      </div>
-                    ) : (
-                      <div className="cover blue">
-                        {person.full_name
-                          .split(" ")
-                          .map((part: string) => part[0])
-                          .slice(0, 2)
-                          .join("")}
-                      </div>
-                    )}
-                    <div className="kind">{reasons[0]}</div>
-                    <p>
-                      <b>{person.full_name}</b>
-                      {person.headline ? `. ${person.headline}` : ""}
-                    </p>
-                    <div className="meta">
-                      {reasons.slice(1).map((reason) => (
-                        <span className="chip" key={reason}>
-                          {reason}
-                        </span>
+                  <Link className="fy-card" href={`/members/${person.id}`} key={person.id}>
+                    <span className="fy-top">
+                      <Av name={person.full_name} src={person.avatar_url ?? null} />
+                      <span>
+                        <b>{person.full_name}</b>
+                        {person.headline || person.business_name ? (
+                          <small>{person.headline || person.business_name}</small>
+                        ) : null}
+                      </span>
+                    </span>
+                    <span className="fy-why">
+                      {reasons.map((reason) => (
+                        <i key={reason}>{reason}</i>
                       ))}
-                    </div>
+                    </span>
+                    <span className="fy-go">
+                      See their profile
+                      <Ic name="arrowr" />
+                    </span>
                   </Link>
                 ))}
               </div>

@@ -148,12 +148,12 @@ export default async function WatchPage({
             </section>
           ) : null}
 
-          {(shows ?? []).length && show !== "video" && show !== "article" ? (
+          {(shows ?? []).some((x) => episodesIn(x.slug) > 0) && show !== "video" && show !== "article" ? (
             <section style={{ padding: "96px 0 0" }}>
               <div className="d-wrap">
                 <h2 className="d-h2" style={{ marginBottom: 28 }}>The shows</h2>
                 <div className="d-shows">
-                  {(shows ?? []).map((item, i) => (
+                  {(shows ?? []).filter((x) => episodesIn(x.slug) > 0).map((item, i) => (
                     <Link className="d-show" key={item.slug} href={`/watch/show/${item.slug}`}>
                       <span className="d-showcover" style={item.cover_url ? { padding: 0 } : { background: i % 2 ? "#A8DCD1" : "#0F1419", color: i % 2 ? "#0F1419" : "#FFFFFF" }}>
                         {item.cover_url ? (

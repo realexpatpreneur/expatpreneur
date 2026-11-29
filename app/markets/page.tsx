@@ -7,13 +7,12 @@ import { requireMember, isPaid } from "@/lib/member";
 
 export const metadata = { title: "Market pathways, ExpatPreneurs Global" };
 
-const covers = ["blue", "mint", "pink", "navy", "sun", "paper"] as const;
 
 export default async function MarketsPage() {
   const member = await requireMember("/markets");
   const supabase = await createClient();
 
-  const [{ data: pathways }, { data: following }] = await Promise.all([
+  const [{ data: pathways }, { data: following }, { data: villages }] = await Promise.all([
     supabase
       .from("market_pathways")
       .select("id, slug, country, city, title, summary, industry, tier")
@@ -23,7 +22,17 @@ export default async function MarketsPage() {
       .from("pathway_progress")
       .select("pathway_id, steps, done")
       .eq("profile_id", member.id),
+    supabase.from("villages").select("name, city, country, cover_url"),
   ]);
+
+  // A pathway into a city with a Village shows that Village's photograph.
+  const photoFor = (city: string | null, country: string) => {
+    const lower = (x: string | null | undefined) => (x ?? "").trim().toLowerCase();
+    const v =
+      (villages ?? []).find((x) => city && (lower(x.city) === lower(city) || lower(x.name) === lower(city))) ??
+      (villages ?? []).find((x) => lower(x.country) === lower(country));
+    return v?.cover_url ?? null;
+  };
 
   const progressOf = (id: string) =>
     following?.find((f) => f.pathway_id === id);
@@ -57,15 +66,27 @@ export default async function MarketsPage() {
             </div>
           ) : (
             <div className="g3">
-              {(pathways ?? []).map((pathway, i) => {
+              {(pathways ?? []).map((pathway) => {
                 const progress = progressOf(pathway.id);
                 const locked = pathway.tier === "paid" && !isPaid(member);
                 return (
                   <article className="card mk-card" key={pathway.id}>
                     <Link href={`/markets/${pathway.slug}`}>
-                      <div className={`cover ${covers[i % covers.length]}`}>
-                        {pathway.city ?? pathway.country}
-                      </div>
+                      {(() => {
+                        const photo = photoFor(pathway.city, pathway.country);
+                        return (
+                          <div className={`mk-cover${photo ? "" : " mk-drawn"}`}>
+                            {photo ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img src={photo} alt="" />
+                            ) : null}
+                            <span className="mk-place">
+                              <small>{pathway.country}</small>
+                              {pathway.city ?? pathway.country}
+                            </span>
+                          </div>
+                        );
+                      })()}
                       <div className="mk-body">
                         <div className="kind">
                           {pathway.country}

@@ -1413,7 +1413,6 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .ar-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .ar-body{margin-top:34px;font-size:17.5px;line-height:1.75;color:#2B3540}
 .ar-body p{text-wrap:pretty}
-.ar-body p:first-child::first-letter{float:left;margin:6px 10px 0 0;font-size:58px;font-weight:800;line-height:.8;color:var(--s-ink)}
 .ar-foot{display:grid;gap:12px;margin-top:44px;padding-top:28px;border-top:1px solid var(--s-line)}
 .ar-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF}
 .ar-card.ar-wash{background:#F7F8FA}
@@ -1504,3 +1503,50 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .gp-explain p{margin:0;font-size:13px;line-height:1.55;color:var(--s-sub)}
 @media (max-width:900px){.gp-hero{grid-template-columns:120px minmax(0,1fr);gap:18px}.gp-mark{font-size:34px}.gp-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.gp-hero{grid-template-columns:minmax(0,1fr)}.gp-cover{aspect-ratio:16 / 9}}
+
+/* Village cards: the name sits in white over its photo. The workspace's
+   dark heading colour was winning, so the name all but vanished. */
+.mapp.ws .vphoto{position:relative;isolation:isolate}
+.mapp.ws .vphoto::after{z-index:0}
+.mapp.ws .vphoto h3{position:relative;z-index:1;margin:0;color:#FFFFFF;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+
+/* Market pathways: the city's photograph, or a drawn route (app/markets/page.tsx). */
+.mk-cover{position:relative;display:flex;align-items:flex-end;height:150px;overflow:hidden;background:#2C3E50;isolation:isolate}
+.mk-cover img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.mk-cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,20,25,0) 30%,rgba(15,20,25,.7) 100%)}
+.mk-drawn{background:radial-gradient(circle at 85% 10%,rgba(168,220,209,.4),transparent 50%),linear-gradient(140deg,#2C3E50,#4074AE)}
+.mk-drawn::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 1px,transparent 1px 18px)}
+.mk-drawn::after{background:none}
+.mk-place{display:grid;padding:14px 16px;font-size:20px;font-weight:700;letter-spacing:-.02em;color:#FFFFFF;line-height:1.1}
+.mk-place small{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+
+/* For you: people as cards with a face and the reasons, not dark initials blocks. */
+.fy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mapp.ws .fy-card{display:grid;align-content:start;gap:14px;padding:18px;border:1px solid var(--s-line);border-radius:16px;background:#FFFFFF;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .2s}
+.mapp.ws .fy-card:hover{border-color:var(--s-line2);box-shadow:0 10px 26px -18px rgba(15,20,25,.3)}
+.fy-top{display:flex;align-items:center;gap:12px}
+.mapp.ws .fy-top .av{width:52px;height:52px;flex:none;font-size:17px}
+.fy-top > span{display:grid;min-width:0}
+.fy-top b{font-size:15px;font-weight:600;color:var(--s-ink)}
+.fy-top small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:1.4;color:var(--s-sub)}
+.fy-why{display:flex;flex-wrap:wrap;gap:6px}
+.fy-why i{font-style:normal;padding:4px 10px;border-radius:999px;background:#E8F0F9;font-size:12px;font-weight:500;color:#2F5E92}
+.fy-why i:first-child{background:#E3F4EF;color:#1F7A63}
+.fy-go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--s-ink)}
+.fy-go .ic{width:14px;height:14px;transition:transform .2s}
+.mapp.ws .fy-card:hover .fy-go .ic{transform:translateX(3px)}
+
+/* A Circle's page (app/circles/[id]/page.tsx): the words on the photograph
+   sit on a dark wash from the left, so they read on a light picture too,
+   and with no host to show the members take the full width. */
+.mapp.ws .m-chead{position:relative;isolation:isolate;overflow:hidden}
+.mapp.ws .m-chead::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,20,25,.82) 0%,rgba(15,20,25,.55) 45%,rgba(15,20,25,.12) 100%)}
+.mapp.ws .m-chead h1,.mapp.ws .m-chead p{color:#FFFFFF}
+.ws .m-vgrid:has(> aside:empty){grid-template-columns:minmax(0,1fr)}
+
+/* A member's page without a photograph: a drawn portrait, not a pale tile. */
+.mapp.ws .m-big.m-big-drawn{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(150deg,#2C3E50 0%,#4074AE 100%);color:#FFFFFF}
+.mapp.ws .m-big.m-big-drawn::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 100% 0%,rgba(255,255,255,.08) 0 1px,transparent 1px 24px)}
+
+/* Card footers wrap onto a second line instead of being cut mid-word. */
+.mapp.ws .tile-meta{flex-wrap:wrap;row-gap:2px;white-space:normal;line-height:1.45}
