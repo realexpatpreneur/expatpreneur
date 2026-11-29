@@ -735,7 +735,7 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 /* Market pathway cards: the cover runs edge to edge, the title leads. */
 .mapp.ws .mk-card{padding:0;overflow:hidden;border-radius:14px;transition:border-color .15s,box-shadow .2s}
 .mapp.ws .mk-card:hover{border-color:var(--s-line2);box-shadow:0 10px 30px -18px rgba(15,20,25,.28)}
-.mapp.ws .mk-card > a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
+.mapp.ws .mk-card > a{padding:0;display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
 .mapp.ws .mk-card .cover{height:140px;margin:0;border-radius:0;display:flex;align-items:flex-end;padding:16px 18px;font-size:20px;font-weight:600;color:#fff}
 .mapp.ws .mk-body{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
 .mapp.ws .mk-body .kind{font-size:12px;font-weight:500;color:var(--s-sub);text-transform:none;letter-spacing:0}
