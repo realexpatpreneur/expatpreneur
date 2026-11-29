@@ -3734,9 +3734,9 @@ body, .app { font-size:14.5px; }
 /* The name set large and faint into the footer, behind the links. */
 .pubfoot{position:relative;overflow:hidden;isolation:isolate}
 .pubfoot > :not(.ft-mark){position:relative;z-index:1}
-.pubfoot .ft-mark{position:absolute;left:50%;bottom:-.2em;z-index:0;transform:translateX(-50%);font-size:clamp(88px,15.5vw,260px);font-weight:800;letter-spacing:-.05em;line-height:1;white-space:nowrap;color:rgba(255,255,255,.06);pointer-events:none;user-select:none}
+.pubfoot .ft-mark{position:absolute;left:50%;bottom:calc(30px - .2em);z-index:0;transform:translateX(-50%);font-size:clamp(88px,15.5vw,260px);font-weight:800;letter-spacing:-.05em;line-height:1;white-space:nowrap;color:rgba(255,255,255,.06);pointer-events:none;user-select:none}
 .pubfoot .ft-mark i{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-.03em}
-@media (max-width:720px){.pubfoot .ft-mark{bottom:-.12em;font-size:21vw}}
+@media (max-width:720px){.pubfoot .ft-mark{bottom:calc(30px - .12em);font-size:21vw}}
 /* The column headings in the footer, mint on the dark ground. A later
    heading rule had turned them near black, so they could not be seen. */
 .pubfoot .ft-cols h4{color:#A8DCD1 !important}

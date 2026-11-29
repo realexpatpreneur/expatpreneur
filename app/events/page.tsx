@@ -18,6 +18,9 @@ import {
   type EventRow as EventData,
 } from "@/lib/events";
 
+import { SubscribeMenu } from "@/components/subscribe-menu";
+import { url } from "@/lib/email";
+
 export const metadata = { title: "Events, ExpatPreneurs Global" };
 
 // Open to everyone. A visitor sees the events that are open to the
@@ -255,6 +258,11 @@ export default async function EventsPage({
 
   const roles = member ? await myRoles() : { localAdmin: false, globalAdmin: false };
 
+  // The member's own feed, for subscribing from a calendar app (0101).
+  // Missing until 0101 has run, and the button simply stays away.
+  const { data: feedToken } = member ? await supabase.rpc("my_calendar_token") : { data: null };
+  const feedUrl = typeof feedToken === "string" ? url(`/api/calendar/${feedToken}.ics`) : null;
+
   return (
     <DualPage member={Boolean(member)} nav="/events" active="/events">
       <PageBlocks data={{ events: events ?? [] }} slug="events">
@@ -263,12 +271,15 @@ export default async function EventsPage({
           title="Events"
           sub="Gatherings in your Village, in other Villages and online."
           actions={
-            roles.localAdmin ? (
-              <Link className="btn btn-primary" href="/admin/events/new">
-                <Ic name="plus" />
-                Create an event
-              </Link>
-            ) : null
+            <>
+              {feedUrl ? <SubscribeMenu feedUrl={feedUrl} name="ExpatPreneurs" label="Add to my calendar" /> : null}
+              {roles.localAdmin ? (
+                <Link className="btn btn-primary" href="/admin/events/new">
+                  <Ic name="plus" />
+                  Create an event
+                </Link>
+              ) : null}
+            </>
           }
         />
       ) : (

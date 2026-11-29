@@ -103,3 +103,50 @@ export function icsFile(e: CalendarEvent & { uid: string }) {
     "END:VCALENDAR",
   ].join("\r\n");
 }
+
+// A whole calendar of events, for feeds people subscribe to. Calendar apps
+// fetch it again every few hours, so new and changed events appear by
+// themselves; a called-off event is sent as cancelled so it disappears.
+export function icsFeed(
+  name: string,
+  events: (CalendarEvent & { uid: string; cancelled?: boolean; updated_at?: string | null })[]
+) {
+  const out = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//ExpatPreneurs Global//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${escapeIcs(name)}`,
+    "X-PUBLISHED-TTL:PT3H",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT3H",
+  ];
+  for (const e of events) {
+    out.push(
+      "BEGIN:VEVENT",
+      `UID:${e.uid}@expatpreneurs`,
+      `DTSTAMP:${stamp(e.updated_at ?? new Date().toISOString())}`,
+      `DTSTART:${stamp(e.starts_at)}`,
+      `DTEND:${stamp(endOf(e))}`,
+      `SUMMARY:${escapeIcs(e.title)}`,
+      `DESCRIPTION:${escapeIcs(notes(e))}`,
+      `LOCATION:${escapeIcs(e.location ?? "")}`,
+      `URL:${e.url}`,
+      `STATUS:${e.cancelled ? "CANCELLED" : "CONFIRMED"}`,
+      "END:VEVENT"
+    );
+  }
+  out.push("END:VCALENDAR");
+  return out.join("\r\n");
+}
+
+// Links that subscribe a calendar app to a feed, so it stays up to date.
+export function subscribeLinks(feedUrl: string, name: string) {
+  const webcal = feedUrl.replace(/^https?:\/\//, "webcal://");
+  return {
+    google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
+    apple: webcal,
+    outlook: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(feedUrl)}&name=${encodeURIComponent(name)}`,
+    office: `https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(feedUrl)}&name=${encodeURIComponent(name)}`,
+  };
+}

@@ -114,6 +114,21 @@ export default async function EventPage({
   // never looked full. Falls back to the visible count until 0100 is run.
   const { data: placesTaken } = await supabase.rpc("event_places_taken", { p_event: event.id });
 
+  // The other dates of a repeating event (0101). Asked separately so the
+  // page still loads before series_id exists.
+  const { data: seriesRow } = await supabase.from("events").select("series_id").eq("id", event.id).maybeSingle();
+  const { data: siblings } = seriesRow?.series_id
+    ? await supabase
+        .from("events")
+        .select("slug, starts_at, timezone")
+        .eq("series_id", seriesRow.series_id)
+        .eq("status", "published")
+        .neq("id", event.id)
+        .gte("starts_at", new Date().toISOString())
+        .order("starts_at")
+        .limit(12)
+    : { data: [] as { slug: string; starts_at: string; timezone: string | null }[] };
+
   const isOver = new Date(event.starts_at).getTime() < requestTime();
 
   // The address and the link are not left sitting on a page for weeks.
@@ -240,6 +255,20 @@ export default async function EventPage({
             <section className="evx-about">
               <h2>About this event</h2>
               <p>{event.description}</p>
+            </section>
+          ) : null}
+
+          {(siblings ?? []).length ? (
+            <section className="evx-panel">
+              <h2>Also on</h2>
+              <p className="evx-quiet">This event repeats. Each date has its own places.</p>
+              <div className="evx-dates">
+                {(siblings ?? []).map((d) => (
+                  <Link key={d.slug} href={`/events/${d.slug}`}>
+                    {new Intl.DateTimeFormat("en-GB", { timeZone: d.timezone || "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(d.starts_at))}
+                  </Link>
+                ))}
+              </div>
             </section>
           ) : null}
 

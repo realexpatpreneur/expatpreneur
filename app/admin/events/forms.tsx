@@ -107,6 +107,25 @@ export function EventForm({
             value={zone}
           />
         </div>
+        {!event ? (
+          <div className="g2">
+            <label className="field">
+              <span>Repeats</span>
+              <select name="repeat" defaultValue="none">
+                <option value="none">Does not repeat</option>
+                <option value="weekly">Every week</option>
+                <option value="fortnightly">Every two weeks</option>
+                <option value="monthly">Every month, same date</option>
+              </select>
+              <span className="hint">Each date gets its own page and guest list, and can be changed or called off on its own.</span>
+            </label>
+            <label className="field">
+              <span>Number of dates</span>
+              <input name="repeat_times" type="number" min={2} max={12} defaultValue={4} />
+              <span className="hint">Including the first. Up to 12.</span>
+            </label>
+          </div>
+        ) : null}
         <label className="field">
           <span>Venue</span>
           <input name="venue" defaultValue={event?.venue ?? ""} />

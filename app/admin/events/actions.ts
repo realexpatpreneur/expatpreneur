@@ -232,13 +232,26 @@ export async function saveEvent(
     redirect(`/admin/events/${id}?done=saved`);
   }
 
-  const { data, error } = await supabase
-    .from("events")
+  // A repeating event is one event per date, sharing a series_id, so each
+  // date keeps its own guests and can be changed on its own (0101).
+  const repeat = String(formData.get("repeat") ?? "none");
+  const times = Math.min(Math.max(Number(formData.get("repeat_times") || 1), 1), 12);
+  const dates = repeat !== "none" && times > 1 ? repeatDates(date, repeat, times) : [date];
+  const seriesId = dates.length > 1 ? crypto.randomUUID() : null;
+
+  const rows = dates.map((d) => ({
+    ...row,
+    starts_at: zonedToUtc(d, time, zone),
+    ends_at: endTime ? zonedToUtc(d, endTime, zone) : null,
+    slug: slugify(title),
     // Whoever creates it hosts it: the page names them, and requests to
     // come go to them. Nothing set this, so no event had a host.
-    .insert({ ...row, slug: slugify(title), host_id: admin.userId })
-    .select("id")
-    .maybeSingle();
+    host_id: admin.userId,
+    ...(seriesId ? { series_id: seriesId } : {}),
+  }));
+
+  const { data: made, error } = await supabase.from("events").insert(rows).select("id, starts_at");
+  const data = (made ?? []).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
 
   if (error) return { error: error.message };
 
@@ -328,4 +341,22 @@ export async function checkInGuest(
 
   revalidatePath(`/admin/events/${String(formData.get("event_id"))}`);
   return {};
+}
+// The dates of a repeating event, as YYYY-MM-DD in the event's own
+// calendar, starting with the first. Monthly keeps the same day of the
+// month, or the last day when a month is shorter.
+function repeatDates(first: string, repeat: string, times: number) {
+  const [y, m, d] = first.split("-").map(Number);
+  const out: string[] = [];
+  for (let i = 0; i < times; i++) {
+    let at: Date;
+    if (repeat === "monthly") {
+      const last = new Date(Date.UTC(y, m - 1 + i + 1, 0)).getUTCDate();
+      at = new Date(Date.UTC(y, m - 1 + i, Math.min(d, last)));
+    } else {
+      at = new Date(Date.UTC(y, m - 1, d + i * (repeat === "fortnightly" ? 14 : 7)));
+    }
+    out.push(at.toISOString().slice(0, 10));
+  }
+  return out;
 }
