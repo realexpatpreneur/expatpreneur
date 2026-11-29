@@ -727,3 +727,27 @@
 .mapp.ws .m-ask-scope .m-muted{margin:4px 0 0;font-size:14px}
 .mapp.ws .m-ask-scope form{max-width:560px}
 @media (max-width:640px){.mapp.ws .m-ask-scope{grid-template-columns:1fr;gap:10px;padding:16px}}
+
+/* ---------- Phone pass ----------
+   Checked on the live site at 375px. Three things read badly. */
+@media (max-width:640px){
+  /* Filters stay on one line and scroll sideways, rather than wrapping
+     their last choice onto a second row of the pill. */
+  .mapp.ws .filters,.mapp.ws .tabs:has(.chip){display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;justify-self:stretch}
+  .mapp.ws .filters::-webkit-scrollbar,.mapp.ws .tabs:has(.chip)::-webkit-scrollbar{display:none}
+  .mapp.ws .filters .fchip,.mapp.ws .tabs .chip{flex:0 0 auto;white-space:nowrap}
+
+  /* Tables become a list of rows: the first cell (who or what) across
+     the top, the rest as small tags under it. No sideways scrolling. */
+  .mapp.ws .tablewrap{overflow:visible}
+  .mapp.ws .table,.mapp.ws .table tbody{display:block;width:100%}
+  .mapp.ws .table thead{display:none}
+  .mapp.ws .table tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 16px;border-bottom:1px solid var(--s-line)}
+  .mapp.ws .table tbody tr:last-child{border-bottom:0}
+  .mapp.ws .table td{display:block;padding:0;border:0;font-size:13px;color:var(--s-sub)}
+  .mapp.ws .table td:first-child{flex:1 0 100%;color:var(--s-ink);font-size:14px}
+  .mapp.ws .table td:empty{display:none}
+
+  /* Figures sit two to a row, as on the Local Admin overview. */
+  .mapp.ws .g3:has(> .stat),.mapp.ws .g3:has(> a.stat){grid-template-columns:1fr 1fr;gap:12px}
+}
