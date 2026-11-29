@@ -4,6 +4,7 @@ import { membershipHidden, MEMBERSHIP_PATH } from "@/lib/payments";
 import { createClient } from "@/lib/supabase/server";
 import { Ic } from "@/components/icon";
 import { SidebarToggle } from "@/components/sidebar-toggle";
+import { TopSearch } from "@/components/top-search";
 import { WorkspaceNav } from "@/components/workspace-nav";
 import { Av } from "@/components/bits";
 import { WORKSPACE_START } from "@/components/spaces";
@@ -86,10 +87,10 @@ export async function WorkspaceShell({
             </span>
             {WORKSPACE_NAME[kind] ?? "Your space"}
           </Link>
-          <Link className="cmd" href={searchHref ?? "/search"}>
-            <Ic name="search" />
-            <span>{searchText ?? "Search people, businesses, events"}</span>
-          </Link>
+          <TopSearch
+            action={searchHref ?? "/search"}
+            placeholder={searchText ?? "Search people, businesses, events"}
+          />
           <span className="spacer" />
           {/* Always one small way back to the public website, from any
               workspace page, on a phone as well as a computer. */}

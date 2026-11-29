@@ -1234,3 +1234,12 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .lr-doneic .ic{width:17px;height:17px}
 .lr-cancelled .lr-doneic{color:#A4492B}
 .mapp.ws .lr-done .btn{width:auto;margin-top:4px}
+
+/* The search box at the top is a real field now (components/top-search.tsx). */
+.mapp.ws .cmd{cursor:text;transition:background-color .15s,box-shadow .15s}
+.mapp.ws .cmd input{flex:1 1 auto;min-width:0;height:100%;margin:0;padding:0;border:0;outline:0;background:transparent;box-shadow:none;font:inherit;font-size:13.5px;color:var(--s-ink)}
+.mapp.ws .cmd input::placeholder{color:var(--s-faint)}
+.mapp.ws .cmd input::-webkit-search-cancel-button{cursor:pointer}
+.mapp.ws .cmd:focus-within{background:#FFFFFF;box-shadow:0 0 0 1px var(--s-line2),0 0 0 4px rgba(15,20,25,.06);color:var(--s-sub)}
+.mapp.ws .cmd em{margin-left:auto;padding:1px 7px;border:1px solid var(--s-line2);border-radius:6px;background:#FFFFFF;font-style:normal;font-size:11px;font-weight:600;color:var(--s-faint)}
+.mapp.ws .cmd:focus-within em{display:none}
