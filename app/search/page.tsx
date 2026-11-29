@@ -31,15 +31,8 @@ export default async function SearchPage({
   // Nothing appears here that they could not open anyway.
   const hits: Hit[] = [];
 
-  // A few faces for the search panel, and how many people it reaches.
-  const [{ data: faces }, { count: people }, { count: bizCount }, { count: eventCount }, { count: courseCount }] =
+  const [{ count: people }, { count: bizCount }, { count: eventCount }, { count: courseCount }] =
     await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, full_name, avatar_url")
-        .eq("status", "active")
-        .not("avatar_url", "is", null)
-        .limit(5),
       supabase
         .from("profiles")
         .select("id", { count: "exact", head: true })
@@ -268,16 +261,6 @@ export default async function SearchPage({
             </Link>
           ))}
         </div>
-        {(faces ?? []).length ? (
-          <div className="sx-people">
-            <span className="sx-faces">
-              {(faces ?? []).map((f) => (
-                <Av key={f.id} name={f.full_name} src={f.avatar_url} className="av-sm" />
-              ))}
-            </span>
-            <span>{people ?? 0} {people === 1 ? "member" : "members"} to find, and everything they share</span>
-          </div>
-        ) : null}
       </section>
 
       {term.length === 0 ? (
