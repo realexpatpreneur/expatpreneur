@@ -5,16 +5,6 @@ import { whenText, priceText, EVENT_COLUMNS, type EventRow } from "@/lib/events"
 import { PublicPage } from "@/components/public-page";
 import { GuestRegisterForm } from "@/app/events/forms";
 
-// The three lines of the detail, ruled rather than boxed.
-const DT = { fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#6B7683" } as const;
-const ROW = {
-  display: "grid",
-  gridTemplateColumns: "120px minmax(0,1fr)",
-  gap: 16,
-  padding: "18px 0",
-  borderBottom: "1px solid #E3E6EA",
-} as const;
-
 // The public face of an event. Anyone can open this, whether they have an
 // account or not, as long as the host made the event public.
 export default async function PublicEventPage({
@@ -41,6 +31,17 @@ export default async function PublicEventPage({
   if (!data) notFound();
   const event = data as EventRow;
 
+  const { data: placesTaken } = await supabase.rpc("event_places_taken", { p_event: event.id });
+  const taken = typeof placesTaken === "number" ? placesTaken : 0;
+  const left = Math.max(event.capacity - taken, 0);
+  const fill = Math.min(100, Math.round((taken / Math.max(event.capacity, 1)) * 100));
+
+  // The date as a calendar page, in the event's own time zone.
+  const tz = event.timezone || "UTC";
+  const startsAt = new Date(event.starts_at);
+  const dayPart = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-GB", { timeZone: tz, ...o }).format(startsAt);
+
   const { data: village } = event.village_id
     ? await supabase
         .from("villages")
@@ -49,102 +50,155 @@ export default async function PublicEventPage({
         .maybeSingle()
     : { data: null };
 
+  const where = event.is_online
+    ? "Online"
+    : [event.venue ?? "To be confirmed", village?.city].filter(Boolean).join(", ");
+
   return (
     <PublicPage>
       <main className="d-page">
-        {/* The hero. For somebody who has never heard of us, this is the
-            whole of the company they see. */}
-        <section style={{ padding: "48px 0 72px" }}>
-          <div className={event.cover_url ? "d-wrap d-hero" : "d-wrap"}>
-            <div>
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
-                {village?.name ? (
-                  <p className="d-eyebrow">{village.name}</p>
-                ) : null}
-                <span className="d-status d-open" style={{ fontSize: 13 }}>Open to everyone</span>
+        {/* For somebody who has never heard of us, this is the whole of the
+            company they see, so it opens on the evening itself. */}
+        <section className="d-wrap" style={{ paddingTop: 28 }}>
+          <div className="d-evhero">
+            <div
+              className="d-evhero-img"
+              style={{ backgroundImage: `url('${(event.cover_url || "/brand/members.jpg").replace(/'/g, "%27")}')` }}
+              aria-hidden="true"
+            />
+            <div className="d-evhero-in">
+              <div className="d-evdate" aria-label={dayPart({ weekday: "long", day: "numeric", month: "long" })}>
+                <span>{dayPart({ month: "short" })}</span>
+                <b>{dayPart({ day: "numeric" })}</b>
+                <small>{dayPart({ weekday: "short" })}</small>
               </div>
-              <h1 className="d-h1" style={{ marginTop: 18, maxWidth: "20ch" }}>{event.title}</h1>
-              <p className="d-lead" style={{ marginTop: 18, fontSize: 20, maxWidth: "38ch" }}>{whenText(event)}</p>
-              <p className="d-body" style={{ marginTop: 10, fontSize: 16, maxWidth: "38ch" }}>
-                {event.is_online
-                  ? "Online. The link is sent after you register."
-                  : `${event.venue ?? "To be confirmed"}, ${village?.city ?? ""}`}
-              </p>
+              <div className="d-evhero-t">
+                <div className="d-evtags">
+                  {village?.name ? <span>{village.name}</span> : null}
+                  <span>Open to everyone</span>
+                  <span>{event.is_online ? "Online" : "In person"}</span>
+                </div>
+                <h1>{event.title}</h1>
+                <p>
+                  {whenText(event)} &middot; {where}
+                </p>
+              </div>
             </div>
-            {event.cover_url ? (
-              <figure className="d-shine" style={{ borderRadius: 6, overflow: "hidden" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={event.cover_url} alt="" style={{ width: "100%", height: 440, objectFit: "cover" }} />
-              </figure>
-            ) : null}
           </div>
         </section>
 
-        <section className="d-sec d-sec-top0" style={{ paddingBottom: 104 }}>
-          {/* Two columns of equal width, so the registration form is as
-              wide as what it is asking you to register for. */}
-          <div className="d-wrap d-notify" style={{ gap: 56 }}>
-            <div>
-              <p className="d-lead" style={{ whiteSpace: "pre-wrap", fontSize: 17, maxWidth: "66ch" }}>
-                {event.description}
-              </p>
-
-              <h3 style={{ marginTop: 56, fontSize: 21, fontWeight: 800, letterSpacing: "-.02em" }}>The detail</h3>
-              <dl style={{ marginTop: 20, borderTop: "2px solid #0F1419", maxWidth: 620 }}>
-                <div style={ROW}>
-                  <dt style={DT}>When</dt>
-                  <dd className="d-body" style={{ margin: 0, color: "#0F1419" }}>{whenText(event)}</dd>
-                </div>
-                <div style={ROW}>
-                  <dt style={DT}>Where</dt>
-                  <dd className="d-body" style={{ margin: 0, color: "#0F1419" }}>
-                    {event.is_online
-                      ? "Online. The link is sent after you register."
-                      : `${event.venue ?? "To be confirmed"}, ${village?.city ?? ""}`}
-                  </dd>
-                </div>
-                <div style={ROW}>
-                  <dt style={DT}>Price</dt>
-                  <dd className="d-body" style={{ margin: 0, color: "#0F1419" }}>{priceText(event)}</dd>
-                </div>
-              </dl>
-            </div>
-
-            <div style={{ display: "grid", gap: 24, alignContent: "start" }}>
-              {registered ? (
-                <div className="d-boxed">
-                  <h3 style={{ fontSize: 21, fontWeight: 800, letterSpacing: "-.02em" }}>You are registered</h3>
-                  <p className="d-body" style={{ marginTop: 10, fontSize: 16 }}>
-                    {event.requires_approval
-                      ? "The host reviews each registration and will be in touch."
-                      : "The details are on their way to your inbox."}
-                  </p>
-                </div>
-              ) : (
-                <div className="d-boxed d-form">
-                  <GuestRegisterForm
-                    eventId={event.id}
-                    slug={event.slug}
-                    requiresApproval={event.requires_approval}
-                    priced={Boolean(event.price_cents)}
-                  />
-                </div>
-              )}
-
-              <div className="d-inkbox" style={{ padding: 32 }}>
-                <h3 className="d-h2 d-light" style={{ fontSize: 24 }}>About ExpatPreneurs</h3>
-                <p style={{ marginTop: 12, fontSize: 15, lineHeight: 1.6, color: "#B9C3CD" }}>
-                  A curated network of expat entrepreneurs. Most of what we do
-                  is for members, but some events are open to anyone.
-                </p>
-                <div style={{ marginTop: 24 }}>
-                  <Link className="d-btn d-btn-mint d-shine" href="/apply">
-                    Request an invitation
-                  </Link>
-                </div>
+        <section className="d-wrap d-evbody">
+          <div className="d-evmain">
+            <div className="d-evfacts">
+              <div>
+                <small>When</small>
+                <b>{dayPart({ weekday: "long", day: "numeric", month: "long" })}</b>
+                <span>{whenText(event).replace(/^[^,]*,\s*/, "")}</span>
+              </div>
+              <div>
+                <small>Where</small>
+                <b>{event.is_online ? "Online" : event.venue ?? "To be confirmed"}</b>
+                <span>
+                  {event.is_online
+                    ? "The link is sent once your place is confirmed."
+                    : village?.city ?? "The full address follows by email."}
+                </span>
+              </div>
+              <div>
+                <small>Price</small>
+                <b>{priceText(event)}</b>
+                <span>{event.requires_approval ? "The host confirms each place." : "Your place is confirmed straight away."}</span>
               </div>
             </div>
+
+            {event.description ? (
+              <div className="d-evabout">
+                <h2>About this event</h2>
+                <p>{event.description}</p>
+              </div>
+            ) : null}
+
+            <div className="d-evhow">
+              <h2>How it works</h2>
+              <ol>
+                <li>
+                  <b>Register</b>
+                  <span>Your name and email are enough. Tell the host what you hope to get from the evening.</span>
+                </li>
+                <li>
+                  <b>Hear from us</b>
+                  <span>
+                    {event.requires_approval
+                      ? "The host reads each request and confirms your place by email."
+                      : "Your confirmation arrives by email, with the details."}
+                  </span>
+                </li>
+                <li>
+                  <b>Come along</b>
+                  <span>
+                    {event.is_online
+                      ? "The link follows nearer the time."
+                      : "The full address follows nearer the time, so it is never left lying on a page."}
+                  </span>
+                </li>
+              </ol>
+            </div>
           </div>
+
+          <aside className="d-evside">
+            <div className="d-evreg">
+              <div className="d-evreg-top">
+                <b>{priceText(event)}</b>
+                <span>{dayPart({ weekday: "short", day: "numeric", month: "short" })}</span>
+              </div>
+              <div className="d-evmeter" aria-label={`${taken} of ${event.capacity} places taken`}>
+                <div>
+                  <i style={{ width: `${fill}%` }} />
+                </div>
+                <span>
+                  {left === 0 ? "Full, with a waiting list" : `${left} ${left === 1 ? "place" : "places"} left`}
+                  <em>{event.capacity} in all</em>
+                </span>
+              </div>
+              <div className="d-evreg-body">
+                {registered ? (
+                  <>
+                    <h3>You are registered</h3>
+                    <p>
+                      {event.requires_approval
+                        ? "The host reviews each registration and will be in touch."
+                        : "The details are on their way to your inbox."}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h3>Save your place</h3>
+                    <div className="d-form">
+                      <GuestRegisterForm
+                        eventId={event.id}
+                        slug={event.slug}
+                        requiresApproval={event.requires_approval}
+                        priced={Boolean(event.price_cents)}
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="d-inkbox" style={{ padding: 28 }}>
+              <h3 className="d-h2 d-light" style={{ fontSize: 22 }}>About ExpatPreneurs</h3>
+              <p style={{ marginTop: 10, fontSize: 15, lineHeight: 1.6, color: "#B9C3CD" }}>
+                A curated network of expat entrepreneurs. Most of what we do is
+                for members, but some events are open to anyone.
+              </p>
+              <div style={{ marginTop: 20 }}>
+                <Link className="d-btn d-btn-mint d-shine" href="/apply">
+                  Request an invitation
+                </Link>
+              </div>
+            </div>
+          </aside>
         </section>
       </main>
     </PublicPage>

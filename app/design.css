@@ -522,3 +522,63 @@
 @media (prefers-reduced-motion: reduce) {
   .d-page .d-why:not([open]) > summary .d-pm { animation: none; }
 }
+
+/* ===== A public event (app/e/[slug]/page.tsx) ===== */
+.d-page .d-evhero { position: relative; isolation: isolate; overflow: hidden; min-height: 420px; border-radius: 24px; background: #1F2D3A; box-shadow: 0 30px 60px -36px rgba(15,20,25,.55); }
+.d-page .d-evhero-img { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center; }
+.d-page .d-evhero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,16,24,.04) 0%, rgba(10,16,24,.28) 45%, rgba(10,16,24,.86) 100%); }
+.d-page .d-evhero-in { display: flex; align-items: flex-end; gap: 24px; min-height: 420px; padding: 40px; }
+.d-page .d-evdate { display: flex; flex-direction: column; align-items: center; flex: none; width: 86px; padding: 11px 0 12px; border-radius: 16px; background: #FFFFFF; line-height: 1; text-align: center; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
+.d-page .d-evdate span { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #C2462E; }
+.d-page .d-evdate b { margin: 6px 0 5px; font-size: 36px; font-weight: 800; letter-spacing: -.04em; color: var(--d-ink); }
+.d-page .d-evdate small { font-size: 12.5px; font-weight: 600; color: var(--d-muted); }
+.d-page .d-evhero-t { min-width: 0; color: #FFFFFF; }
+.d-page .d-evtags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.d-page .d-evtags span { padding: 5px 12px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; color: #FFFFFF; }
+.d-page .d-evhero-t h1 { margin: 0; max-width: 22ch; font-size: clamp(32px, 4.6vw, 56px); font-weight: 800; letter-spacing: -.035em; line-height: 1.04; color: #FFFFFF; text-wrap: balance; }
+.d-page .d-evhero-t p { margin: 14px 0 0; font-size: 17px; color: rgba(255,255,255,.88); }
+
+.d-page .d-evbody { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: start; padding-top: 40px; padding-bottom: 104px; }
+.d-page .d-evmain { display: grid; gap: 36px; min-width: 0; }
+.d-page .d-evfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.d-page .d-evfacts > div { display: grid; gap: 4px; align-content: start; padding: 20px; border: 1px solid var(--d-line); border-radius: 16px; background: #FFFFFF; }
+.d-page .d-evfacts small { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--d-muted); }
+.d-page .d-evfacts b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--d-ink); }
+.d-page .d-evfacts span { font-size: 14px; line-height: 1.5; color: var(--d-text); }
+.d-page .d-evabout h2, .d-page .d-evhow h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.025em; color: var(--d-ink); }
+.d-page .d-evabout p { max-width: 64ch; margin: 14px 0 0; font-size: 18px; line-height: 1.7; color: var(--d-text); white-space: pre-wrap; }
+.d-page .d-evhow ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: evhow; }
+.d-page .d-evhow li { position: relative; display: grid; gap: 6px; align-content: start; padding: 22px 20px 20px; border-radius: 16px; background: var(--d-wash); counter-increment: evhow; }
+.d-page .d-evhow li::before { content: counter(evhow); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 6px; border-radius: 50%; background: var(--d-ink); font-size: 13px; font-weight: 800; color: #FFFFFF; }
+.d-page .d-evhow li b { font-size: 16px; font-weight: 700; color: var(--d-ink); }
+.d-page .d-evhow li span { font-size: 14px; line-height: 1.55; color: var(--d-text); }
+
+.d-page .d-evside { position: sticky; top: 92px; display: grid; gap: 20px; }
+.d-page .d-evreg { overflow: hidden; border: 1.5px solid var(--d-ink); border-radius: 20px; background: #FFFFFF; box-shadow: 8px 8px 0 var(--d-mint); }
+.d-page .d-evreg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 24px 26px 0; }
+.d-page .d-evreg-top b { font-size: 30px; font-weight: 800; letter-spacing: -.035em; color: var(--d-ink); }
+.d-page .d-evreg-top span { font-size: 14px; font-weight: 600; color: var(--d-muted); }
+.d-page .d-evmeter { display: grid; gap: 8px; padding: 16px 26px 0; }
+.d-page .d-evmeter > div { height: 7px; overflow: hidden; border-radius: 99px; background: #EDF0F3; }
+.d-page .d-evmeter i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--d-blue), #2C3E50); }
+.d-page .d-evmeter span { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 700; color: var(--d-ink); }
+.d-page .d-evmeter em { font-style: normal; font-weight: 500; color: var(--d-muted); }
+.d-page .d-evreg-body { margin-top: 20px; padding: 22px 26px 26px; border-top: 1px solid var(--d-line); }
+.d-page .d-evreg-body h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--d-ink); }
+.d-page .d-evreg-body > p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--d-text); }
+.d-page .d-evreg .formgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.d-page .d-evreg .d-form .field { margin-top: 16px; }
+.d-page .d-evreg .d-form .btn { width: 100%; justify-content: center; min-height: 52px; margin-top: 20px; border-radius: 12px; font-size: 16px; }
+
+@media (max-width: 980px) {
+  .d-page .d-evbody { grid-template-columns: minmax(0, 1fr); }
+  .d-page .d-evside { position: static; }
+}
+@media (max-width: 640px) {
+  .d-page .d-evhero, .d-page .d-evhero-in { min-height: 340px; }
+  .d-page .d-evhero-in { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px; }
+  .d-page .d-evdate { width: 66px; }
+  .d-page .d-evdate b { font-size: 28px; }
+  .d-page .d-evhero-t p { font-size: 15px; }
+  .d-page .d-evreg { box-shadow: 5px 5px 0 var(--d-mint); }
+}
