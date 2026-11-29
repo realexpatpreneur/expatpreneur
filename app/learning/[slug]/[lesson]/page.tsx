@@ -8,7 +8,7 @@ import { VideoEmbed } from "@/components/video-embed";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { whoIsHere } from "@/lib/member";
-import { minutesText, type Attachment, type OutlineLesson } from "@/lib/course";
+import { minutesText, isPdf, type Attachment, type OutlineLesson } from "@/lib/course";
 import { completeLesson } from "../../actions";
 import { QuizTaker, EnrolButton } from "../../forms";
 
@@ -93,18 +93,37 @@ export default async function LessonPage({
   // the lesson itself has been allowed for this reader.
   const files = (lesson.attachments ?? []) as Attachment[];
   let links: { name: string; href: string; stored: boolean }[] = [];
+  // A PDF shown in the lesson gets a second link that opens in the page
+  // rather than downloading.
+  let readers: { name: string; view: string; download: string }[] = [];
   if (files.length) {
     const stored = files.filter((f) => f.path);
     let signed: { path: string | null; signedUrl: string }[] = [];
+    let viewing: { path: string | null; signedUrl: string }[] = [];
     if (stored.length) {
       try {
         const admin = createAdminClient();
-        const { data } = await admin.storage.from("course-files").createSignedUrls(stored.map((f) => f.path!), 3600, { download: true });
-        signed = (data ?? []).filter((d) => d.signedUrl) as { path: string | null; signedUrl: string }[];
+        const shown = stored.filter((f) => f.show && isPdf(f));
+        const [dl, vw] = await Promise.all([
+          admin.storage.from("course-files").createSignedUrls(stored.map((f) => f.path!), 3600, { download: true }),
+          shown.length
+            ? admin.storage.from("course-files").createSignedUrls(shown.map((f) => f.path!), 3600)
+            : Promise.resolve({ data: [] }),
+        ]);
+        signed = (dl.data ?? []).filter((d) => d.signedUrl) as { path: string | null; signedUrl: string }[];
+        viewing = (vw.data ?? []).filter((d) => d.signedUrl) as { path: string | null; signedUrl: string }[];
       } catch {
         signed = [];
       }
     }
+    readers = files
+      .filter((f) => f.show && isPdf(f))
+      .map((f) => ({
+        name: f.name,
+        view: f.path ? viewing.find((v) => v.path === f.path)?.signedUrl ?? "" : f.url ?? "",
+        download: f.path ? signed.find((v) => v.path === f.path)?.signedUrl ?? "" : f.url ?? "",
+      }))
+      .filter((r) => r.view);
     links = files
       .map((f) => ({
         name: f.name,
@@ -165,6 +184,28 @@ export default async function LessonPage({
           </p>
 
           {lesson.kind !== "quiz" ? <VideoEmbed url={lesson.video_url} title={lesson.title} /> : null}
+
+          {readers.map((r) => (
+            <div className="lp-pdf" key={r.view}>
+              <div className="lp-pdf-head">
+                <span className="lp-pdf-ic">PDF</span>
+                <b>{r.name}</b>
+                <span className="spacer" />
+                <a className="btn btn-ghost btn-sm" href={r.view} target="_blank" rel="noreferrer">
+                  <Ic name="external" />
+                  Open full screen
+                </a>
+                <a className="btn btn-ghost btn-sm" href={r.download}>
+                  <Ic name="download" />
+                  Download
+                </a>
+              </div>
+              <iframe src={`${r.view}#view=FitH`} title={r.name} loading="lazy" />
+              <p className="lp-pdf-phone">
+                On a phone, the PDF reads best opened full screen.
+              </p>
+            </div>
+          ))}
 
           {lesson.body ? <Prose text={lesson.body} className="prose lp-prose" /> : null}
 

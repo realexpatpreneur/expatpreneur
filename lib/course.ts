@@ -1,7 +1,11 @@
 // Shared pieces of the course system: the shapes the pages read, and the
 // small rules more than one page needs.
 
-export type Attachment = { name: string; path?: string; url?: string };
+// A file on a lesson. A PDF can also be shown in the lesson itself, to
+// read on the page, as well as offered to download.
+export type Attachment = { name: string; path?: string; url?: string; show?: boolean };
+
+export const isPdf = (a: Attachment) => /\.pdf($|\?)/i.test(a.path ?? a.url ?? a.name);
 
 export type OutlineLesson = {
   id: string;

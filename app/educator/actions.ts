@@ -244,7 +244,7 @@ export async function saveLesson(_prev: EducatorState, fd: FormData): Promise<Ed
   const title = text(fd, "title");
   if (!title) return { error: "A lesson needs a title." };
 
-  let attachments: { name: string; path?: string; url?: string }[] = [];
+  let attachments: { name: string; path?: string; url?: string; show?: boolean }[] = [];
   try {
     attachments = JSON.parse(text(fd, "attachments") || "[]");
   } catch {
@@ -252,6 +252,11 @@ export async function saveLesson(_prev: EducatorState, fd: FormData): Promise<Ed
   }
   attachments = attachments
     .filter((a) => a && a.name && (a.path || /^https?:\/\//.test(a.url ?? "")))
+    .map((a) => ({
+      name: String(a.name).slice(0, 200),
+      ...(a.path ? { path: String(a.path) } : { url: String(a.url) }),
+      ...(a.show ? { show: true } : {}),
+    }))
     .slice(0, 20);
 
   const minutes = text(fd, "minutes");

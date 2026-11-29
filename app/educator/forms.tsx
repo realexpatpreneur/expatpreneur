@@ -20,7 +20,7 @@ import {
 import { Uploader } from "@/components/uploader";
 import { Ic } from "@/components/icon";
 import { Prose } from "@/components/prose";
-import { videoEmbed, type Attachment } from "@/lib/course";
+import { videoEmbed, isPdf, type Attachment } from "@/lib/course";
 import { createClient } from "@/lib/supabase/client";
 
 // ------------------------------------------------------------ new course
@@ -723,7 +723,9 @@ function FilesBlock({ files, setFiles }: { files: Attachment[]; setFiles: (f: At
       const path = `${user.id}/${Date.now()}-${safe}`;
       const { error: up } = await supabase.storage.from("course-files").upload(path, file, { upsert: false });
       if (up) throw up;
-      setFiles([...files, { name: file.name, path }]);
+      // A PDF is shown in the lesson to read by default.
+      const pdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      setFiles([...files, { name: file.name, path, ...(pdf ? { show: true } : {}) }]);
     } catch {
       setError("That did not upload. Documents, spreadsheets, slides, PDFs and images, under 50 megabytes.");
     } finally {
@@ -735,7 +737,7 @@ function FilesBlock({ files, setFiles }: { files: Attachment[]; setFiles: (f: At
     <div className="le-block">
       <div className="le-files-head">
         <b>Files to download</b>
-        <small>Worksheets, templates, slides. Only learners who can open the lesson can download them.</small>
+        <small>PDFs, worksheets, templates, slides. A PDF can be shown in the lesson to read on the page. Only learners who can open the lesson get them.</small>
       </div>
       {files.length ? (
         <ul className="le-files">
@@ -743,6 +745,16 @@ function FilesBlock({ files, setFiles }: { files: Attachment[]; setFiles: (f: At
             <li key={`${f.name}-${i}`}>
               <Ic name={f.path ? "download" : "external"} />
               <span>{f.name}</span>
+              {isPdf(f) ? (
+                <label className="le-show">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(f.show)}
+                    onChange={(e) => setFiles(files.map((x, j) => (j === i ? { ...x, show: e.target.checked } : x)))}
+                  />
+                  Show in the lesson
+                </label>
+              ) : null}
               <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}>
                 <Ic name="x" />
               </button>
@@ -764,7 +776,8 @@ function FilesBlock({ files, setFiles }: { files: Attachment[]; setFiles: (f: At
           className="btn btn-ghost btn-sm"
           onClick={() => {
             if (!/^https?:\/\//.test(link)) return setError("A link starts with https://");
-            setFiles([...files, { name: name.trim() || link, url: link.trim() }]);
+            const added: Attachment = { name: name.trim() || link, url: link.trim() };
+            setFiles([...files, isPdf(added) ? { ...added, show: true } : added]);
             setLink("");
             setName("");
             setError(null);
