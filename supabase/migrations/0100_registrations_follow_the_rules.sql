@@ -20,8 +20,9 @@
 --     confirmed place otherwise.
 --   - Only a published event that has not finished takes registrations.
 --   - On their own registration a member may cancel, come back after
---     cancelling (decided afresh, as above), hold a place again while
---     paying, and change their note. Nothing else.
+--     cancelling (decided afresh, as above), and change their note.
+--     Nothing else: no moving off the waiting list or out of a request
+--     into a place, which is for the queue and the host.
 -- Places are counted under a lock, so two people cannot take the last
 -- seat at the same moment.
 --
@@ -62,9 +63,11 @@ begin
     raise exception 'That event does not exist.' using errcode = 'P0001';
   end if;
 
-  -- Whoever runs the event, and the site's own server, are not limited.
+  -- Whoever runs the event, the site's own server, and work done directly
+  -- in the database (no signed request at all) are not limited. Not
+  -- current_user: inside this function that is always its owner.
   if coalesce(auth.role(), '') = 'service_role'
-     or current_user in ('postgres', 'supabase_admin')
+     or coalesce(current_setting('request.jwt.claims', true), '') = ''
      or is_admin(e.village_id)
      or (me is not null and e.host_id = me) then
     return new;
@@ -92,11 +95,13 @@ begin
     if old.status = 'declined' then
       raise exception 'The host has said no to this one.' using errcode = '42501';
     end if;
-    if new.status not in ('confirmed', 'pending', 'waitlist') then
+    -- Only somebody who had cancelled comes back, and they are decided
+    -- afresh below, like a new registration. Nobody moves themselves from
+    -- the waiting list or a request into a place: the queue and the host
+    -- do that.
+    if old.status <> 'cancelled' or new.status not in ('confirmed', 'pending', 'waitlist') then
       raise exception 'That is not a change you can make.' using errcode = '42501';
     end if;
-    -- Otherwise somebody coming back, or holding a place again while
-    -- paying: decided afresh below, like a new registration.
   else
     new.checked_in_at := null;
     if new.status not in ('confirmed', 'pending', 'waitlist') then

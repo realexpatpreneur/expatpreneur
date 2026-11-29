@@ -205,6 +205,9 @@ export async function startTicketCheckout(
   if (standing?.status === "declined") {
     return { error: "The host has already answered this one." };
   }
+  if (standing?.status === "waitlist") {
+    return { error: "You are on the waiting list. If a place comes free it is yours, and you will hear straight away." };
+  }
 
   const { data: held, error: holdError } = standing
     ? await supabase
