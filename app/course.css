@@ -556,3 +556,11 @@
   .lp-pdf-head{flex-wrap:wrap}
   .lp-pdf-head .spacer{display:none}
 }
+.pdf-reader{background:#EEF0F3}
+.pdf-pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;max-height:min(80vh,960px);overflow:auto}
+.pdf-page{position:relative;background:#fff;box-shadow:0 2px 6px rgba(15,20,25,.12),0 12px 30px -18px rgba(15,20,25,.35)}
+.pdf-page canvas{display:block;max-width:100%;height:auto !important}
+.pdf-page span{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:99px;background:rgba(15,20,25,.65);color:#fff;font-size:11px;font-weight:600}
+.pdf-note{margin:0;padding:18px;font-size:14px;color:var(--c-sub);text-align:center}
+.pdf-note a{color:var(--c-blue)}
+@media (max-width:640px){.pdf-pages{padding:10px;max-height:70vh}}

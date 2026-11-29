@@ -5,6 +5,7 @@ import { PublicPage } from "@/components/public-page";
 import { Ic } from "@/components/icon";
 import { Prose } from "@/components/prose";
 import { VideoEmbed } from "@/components/video-embed";
+import { PdfReader } from "@/components/pdf-reader";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { whoIsHere } from "@/lib/member";
@@ -200,10 +201,7 @@ export default async function LessonPage({
                   Download
                 </a>
               </div>
-              <iframe src={`${r.view}#view=FitH`} title={r.name} loading="lazy" />
-              <p className="lp-pdf-phone">
-                On a phone, the PDF reads best opened full screen.
-              </p>
+              <PdfReader src={r.view} title={r.name} />
             </div>
           ))}
 
