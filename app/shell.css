@@ -740,6 +740,10 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .filters,.mapp.ws .tabs:has(.chip){display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;justify-self:stretch}
   .mapp.ws .filters::-webkit-scrollbar,.mapp.ws .tabs:has(.chip)::-webkit-scrollbar{display:none}
   .mapp.ws .filters .fchip,.mapp.ws .tabs .chip{flex:0 0 auto;white-space:nowrap}
+  /* Underlined tabs that run past the edge scroll without a bar. */
+  .mapp.ws .tabs,.mapp.ws .set-tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+  .mapp.ws .tabs::-webkit-scrollbar,.mapp.ws .set-tabs::-webkit-scrollbar{display:none}
+  .mapp.ws .tabs > *,.mapp.ws .set-tabs > *{flex:0 0 auto;white-space:nowrap}
 
   /* Tables become a list of rows: the first cell (who or what) across
      the top, the rest as small tags under it. No sideways scrolling. */
