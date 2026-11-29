@@ -1314,3 +1314,55 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .sx2-box .btn{padding:0 16px}
   .mapp.ws .sx2-compact{padding:20px 18px}
 }
+
+/* ==== Ticked options, everywhere ====
+   A ticked option was outlined in heavy black, so a form with a few ticks
+   turned into a stack of black boxes. The tick itself says it is chosen;
+   the option takes a soft wash and a slightly darker edge. */
+.mapp.ws .check:has(input:checked),.mapp.ws .radio:has(input:checked){border-color:var(--s-line2);background:#F7F8FA;box-shadow:none}
+.mapp.ws .check input,.mapp.ws .radio input{accent-color:var(--s-ink)}
+.mapp.ws .check:has(input:focus-visible),.mapp.ws .radio:has(input:focus-visible){box-shadow:0 0 0 3px rgba(15,20,25,.1)}
+.mapp.ws .field + .check,.mapp.ws .g2 + .check,.mapp.ws .g3 + .check{margin-top:12px}
+
+/* ==== The picture uploader (components/uploader.tsx) ====
+   A thumbnail beside a proper button, instead of a preview that filled
+   the form and the browser's own "Choose File". */
+.upl-row{display:flex;align-items:center;gap:16px}
+.upl-thumb{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;background:#F1F2F4;color:#8B929C;box-shadow:inset 0 0 0 1px rgba(15,20,25,.06)}
+.upl-thumb.upl-wide{width:168px;aspect-ratio:16 / 10;border-radius:10px}
+.upl-thumb.upl-round{width:72px;height:72px;border-radius:50%}
+.upl-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.upl-thumb .ic{width:22px;height:22px}
+.upl-side{display:grid;gap:6px;min-width:0}
+.upl-btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.field .upl-pick{display:inline-flex;align-items:center;margin:0;cursor:pointer;font-weight:500}
+.field .upl-pick.is-busy{opacity:.6;cursor:progress}
+.field .upl-pick:has(input:focus-visible){box-shadow:0 0 0 3px rgba(15,20,25,.12)}
+.upl-remove{padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--s-sub,#5E6670);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.upl-remove:hover{color:var(--s-ink,#0F1419)}
+.field .upl-side .hint{margin:0}
+.upl-error{color:#A4492B !important}
+@media (max-width:520px){.upl-row{align-items:flex-start}.upl-thumb.upl-wide{width:120px}}
+
+/* ==== One piece in Watch and Listen (app/watch/[slug]/page.tsx) ==== */
+.wv{max-width:980px}
+.wv-stage{margin-top:16px;border-radius:16px;overflow:hidden;background:#0F1419;box-shadow:0 24px 48px -28px rgba(15,20,25,.45)}
+.wv-stage iframe{display:block;width:100%;aspect-ratio:16 / 9;border:0}
+.wv-cover{position:relative;display:block;color:#FFFFFF;text-decoration:none}
+.wv-cover .wl-art{border-radius:0}
+.mapp.ws a.wv-cover:hover .wl-badge{transform:scale(1.08)}
+.mapp.ws a.wv-cover:hover .wl-photo img{transform:scale(1.02)}
+.wv-open,.wv-soon{position:absolute;left:18px;bottom:16px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(15,20,25,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:13.5px;font-weight:600;color:#FFFFFF}
+.wv-open .ic{width:14px;height:14px}
+.wv-soon{font-weight:500;color:#DDE3E8}
+.wv-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:20px;margin-top:22px}
+.wv-text{display:grid;gap:8px;flex:1 1 480px;min-width:0}
+.mapp.ws .wv-text h1{margin:2px 0 0;font-size:clamp(24px,2.6vw,32px);line-height:1.18;letter-spacing:-.025em}
+.wv-sum{margin:0;max-width:62ch;font-size:15.5px;line-height:1.6;color:#3B4650}
+.mapp.ws .wv-show{display:inline-flex;align-items:center;gap:8px;justify-self:start;margin-top:4px;padding:7px 12px;border:1px solid var(--s-line);border-radius:999px;background:#FFFFFF;font-size:13px;font-weight:500;color:var(--s-ink);text-decoration:none}
+.mapp.ws .wv-show:hover{border-color:var(--s-line2)}
+.wv-show .ic{width:14px;height:14px;color:var(--s-sub)}
+.wv-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mapp.ws .wv-actions .btn{gap:8px;margin:0}
+.wv-actions .ic{width:15px;height:15px}
+.wv-body{margin-top:26px;padding-top:24px;border-top:1px solid var(--s-line);max-width:68ch;font-size:16px;line-height:1.75;color:#2B3540;white-space:pre-wrap}

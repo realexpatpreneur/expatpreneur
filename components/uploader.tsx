@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Ic } from "@/components/icon";
 
 // One uploader for every image on the platform. It puts the file in the
 // person's own folder, which is what the storage rules check, and hands
@@ -67,37 +68,41 @@ export function Uploader({
   }
 
   return (
-    <div className="field">
+    <div className="field upl">
       <span>{label}</span>
       <input type="hidden" name={name} value={url ?? ""} />
 
-      {url ? (
-        <div className={`shot ${shape}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt="" />
-        </div>
-      ) : null}
-
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={onPick}
-        disabled={busy}
-      />
-
-      {busy ? <span className="hint">Uploading</span> : null}
-      {error ? <span className="hint">{error}</span> : null}
-      {hint && !error ? <span className="hint">{hint}</span> : null}
-      {url ? (
-        <button
-          className="btn btn-ghost"
-          type="button"
-          style={{ marginTop: 8 }}
-          onClick={() => setUrl(null)}
-        >
-          Remove
-        </button>
-      ) : null}
+      <div className={`upl-row upl-${shape}`}>
+        <span className={`upl-thumb upl-${shape}`}>
+          {url ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={url} alt="" />
+          ) : (
+            <Ic name="image" />
+          )}
+        </span>
+        <span className="upl-side">
+          <span className="upl-btns">
+            <label className={`btn btn-ghost upl-pick${busy ? " is-busy" : ""}`}>
+              {busy ? "Uploading" : url ? "Replace" : "Choose a picture"}
+              <input
+                type="file"
+                className="sr-only"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={onPick}
+                disabled={busy}
+              />
+            </label>
+            {url && !busy ? (
+              <button className="upl-remove" type="button" onClick={() => setUrl(null)}>
+                Remove
+              </button>
+            ) : null}
+          </span>
+          {error ? <span className="hint upl-error">{error}</span> : null}
+          {hint && !error ? <span className="hint">{hint}</span> : null}
+        </span>
+      </div>
     </div>
   );
 }

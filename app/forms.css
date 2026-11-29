@@ -257,9 +257,6 @@
 .mapp .evform .evf-toggle input:checked::before{transform:translateX(14px)}
 .mapp .evform .evf-toggle input:focus-visible{outline:2px solid #0F1419;outline-offset:2px}
 
-.mapp .evform .field input[type=file]{width:100%;min-height:0;padding:10px;border:1px dashed #C2C8CF;border-radius:10px;background:#FAFAFB;font-size:13px;color:#5E6670;cursor:pointer}
-.mapp .evform .field input[type=file]::file-selector-button{margin-right:12px;padding:7px 12px;border:1px solid #D4D8DE;border-radius:8px;background:#FFFFFF;font:inherit;font-weight:500;color:#0F1419;cursor:pointer}
-.mapp .evform .field input[type=file]:hover{border-color:#9AA5B1}
 
 .evform [hidden]{display:none !important}
 .evf-tabs{display:flex;gap:4px;padding:4px;border:1px solid #E5E7EB;border-radius:12px;background:#FFFFFF;overflow-x:auto;scrollbar-width:none}
