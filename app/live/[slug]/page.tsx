@@ -179,8 +179,15 @@ export default async function LiveSessionPage({
 
   // What this person can do now, in the order they would do it.
   const action = over ? (
-    <div className="lr-say">
+    <div className="lr-say lr-done">
+      <span className="lr-doneic">
+        <Ic name={phase === "cancelled" ? "x" : "check"} />
+      </span>
       <b>{phase === "cancelled" ? "This session was called off." : "This session has finished."}</b>
+      <span>Nobody can join it now. Other rooms are on the Live rooms page.</span>
+      <Link className="btn btn-ghost" href="/live">
+        See other live rooms
+      </Link>
     </div>
   ) : blocked ? (
     <div className="lr-say">

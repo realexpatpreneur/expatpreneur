@@ -1229,3 +1229,8 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .lr-card{padding:18px 16px}
   .lr-askform{grid-template-columns:minmax(0,1fr)}
 }
+.lr-done{justify-items:start;text-align:left}
+.lr-doneic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--s-line2);color:var(--s-sub)}
+.lr-doneic .ic{width:17px;height:17px}
+.lr-cancelled .lr-doneic{color:#A4492B}
+.mapp.ws .lr-done .btn{width:auto;margin-top:4px}
