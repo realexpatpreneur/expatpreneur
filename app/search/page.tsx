@@ -32,18 +32,36 @@ export default async function SearchPage({
   const hits: Hit[] = [];
 
   // A few faces for the search panel, and how many people it reaches.
-  const [{ data: faces }, { count: people }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, full_name, avatar_url")
-      .eq("status", "active")
-      .not("avatar_url", "is", null)
-      .limit(5),
-    supabase
-      .from("profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "active"),
-  ]);
+  const [{ data: faces }, { count: people }, { count: bizCount }, { count: eventCount }, { count: courseCount }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, full_name, avatar_url")
+        .eq("status", "active")
+        .not("avatar_url", "is", null)
+        .limit(5),
+      supabase
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "active"),
+      supabase.from("businesses").select("slug", { count: "exact", head: true }),
+      supabase
+        .from("events")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "published")
+        .gte("starts_at", new Date().toISOString()),
+      supabase
+        .from("courses")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "published"),
+    ]);
+  // What is in the network right now, shown beside the search box.
+  const SHELF: [string, number, string, string, Tone][] = [
+    ["/directory", people ?? 0, (people ?? 0) === 1 ? "member" : "members", "users", "blue"],
+    ["/businesses", bizCount ?? 0, (bizCount ?? 0) === 1 ? "business" : "businesses", "briefcase", "sun"],
+    ["/events", eventCount ?? 0, (eventCount ?? 0) === 1 ? "event coming up" : "events coming up", "cal", "pink"],
+    ["/learning", courseCount ?? 0, (courseCount ?? 0) === 1 ? "course" : "courses", "book", "mint"],
+  ];
 
   if (term.length >= 2) {
     const like = `%${term}%`;
@@ -215,6 +233,17 @@ export default async function SearchPage({
   return (
     <WorkspaceShell kind="member" nav="/search">
       <section className="sx-hero">
+        <div className="sx-shelf" aria-label="In the network now">
+          {SHELF.map(([href, n, label, icon, tone], i) => (
+            <Link key={href} href={href} className={`sx-chip sx-chip-${i}`}>
+              <KindMark icon={icon} tone={tone} />
+              <span>
+                <b>{n}</b>
+                <small>{label}</small>
+              </span>
+            </Link>
+          ))}
+        </div>
         <p className="sx-eyebrow">Search</p>
         <h1>Find anyone and anything in the network.</h1>
         <p className="sx-lead">Members, businesses, posts, events, courses and more, across every Village you can see.</p>
