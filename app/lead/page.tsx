@@ -80,13 +80,13 @@ export default async function LeadPage({
       groupIds.length
         ? supabase
             .from("industry_groups")
-            .select("id, name, description")
+            .select("id, slug, name, description")
             .in("id", groupIds)
         : Promise.resolve({ data: [] }),
       podIds.length
         ? supabase
             .from("pods")
-            .select("id, name, purpose, cadence")
+            .select("id, slug, name, purpose, cadence")
             .in("id", podIds)
         : Promise.resolve({ data: [] }),
       supabase
@@ -210,7 +210,7 @@ export default async function LeadPage({
                       meta="Industry Group"
                     >
                       <p className="muted small" style={{ margin: "0 0 12px" }}>
-                        <Link href={`/groups/${group.id}`}>See it as a member</Link>
+                        <Link href={`/groups/${group.slug}`}>See it as a member</Link>
                       </p>
                       <GroupForm group={group} />
                     </EditRow>
