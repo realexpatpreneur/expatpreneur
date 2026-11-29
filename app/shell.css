@@ -1550,3 +1550,6 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 
 /* Card footers wrap onto a second line instead of being cut mid-word. */
 .mapp.ws .tile-meta{flex-wrap:wrap;row-gap:2px;white-space:normal;line-height:1.45}
+.mapp.ws .m-chead ~ .m-vgrid .m-people{gap:10px;padding:0;border:0;background:none}
+.mapp.ws .m-chead ~ .m-vgrid .m-person{padding:12px 14px;border:1px solid var(--s-line);border-radius:12px;background:#FFFFFF}
+.mapp.ws .m-chead ~ .m-vgrid .m-person:hover{border-color:var(--s-line2)}
