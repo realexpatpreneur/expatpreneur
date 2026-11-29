@@ -293,7 +293,7 @@ export default async function LessonPage({
                   <ol>
                     {ls.map((l) => {
                       const open = Boolean(enrolment) || teacher || l.is_preview;
-                      const cls = `${l.id === lesson.id ? "here" : ""} ${doneIds.has(l.id) ? "done" : ""}`;
+                      const cls = `${l.id === lesson.id ? "is-here" : ""} ${doneIds.has(l.id) ? "is-done" : ""}`;
                       const inner = (
                         <>
                           <span className="lp-state">

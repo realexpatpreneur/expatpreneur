@@ -316,7 +316,7 @@
 .cl-mod li > span{color:var(--c-sub)}
 .cl-l-ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--c-line2);color:var(--c-sub)}
 .cl-l-ic svg{width:12px;height:12px}
-.cl-l-ic.done{border-color:var(--c-green);background:var(--c-green);color:#fff}
+.cl-l-ic.is-done{border-color:var(--c-green);background:var(--c-green);color:#fff}
 .cl-l-t{flex:1;min-width:0}
 .cl-l-k{font-size:12px;font-weight:600;color:var(--c-green)}
 .cl-l-m{font-size:12.5px;color:var(--c-faint);font-variant-numeric:tabular-nums}
@@ -411,11 +411,11 @@
 .lp-mod ol{list-style:none;margin:0;padding:0}
 .lp-mod li > a,.lp-mod li > .lp-closed{display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:10px;color:var(--c-text);text-decoration:none;font-size:13.5px;line-height:1.35}
 .lp-mod li > a:hover{background:var(--c-hover)}
-.lp-mod li.here > a{background:#EEF4FC;color:var(--c-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--c-blue)}
+.lp-mod li.is-here > a{background:#EEF4FC;color:var(--c-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--c-blue)}
 .lp-mod li > .lp-closed{color:var(--c-faint)}
 .lp-state{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--c-line2);color:var(--c-sub);margin-top:1px}
 .lp-state svg{width:11px;height:11px}
-.lp-mod li.done .lp-state{border-color:var(--c-green);background:var(--c-green);color:#fff}
+.lp-mod li.is-done .lp-state{border-color:var(--c-green);background:var(--c-green);color:#fff}
 .lp-l{display:flex;flex-direction:column;gap:2px;min-width:0}
 .lp-l small{font-size:12px;font-weight:400;color:var(--c-faint)}
 .lp-outline .btn{margin:0 !important}
@@ -528,3 +528,12 @@
 }
 .mapp.ws .le-top .spacer{flex:1}
 .cl-cta-card form + form .btn,.cl-cta-card a + form .btn{background:#fff;color:var(--c-ink);border:1px solid var(--c-line2)}
+
+.lp-top .spacer,.cert-do .spacer{flex:1}
+/* The workspace sets its own paragraph and heading spacing; the
+   certificate keeps its own. */
+.cert .cert-in .cert-kicker{margin:36px 0 0 !important}
+.cert .cert-in .cert-this{margin:22px 0 0 !important;max-width:none}
+.cert .cert-in .cert-name{margin:8px 0 0 !important}
+.cert .cert-in .cert-course{margin:8px 0 0 !important}
+.cert .cert-in .cert-foot{margin-top:48px !important}

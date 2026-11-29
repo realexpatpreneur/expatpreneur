@@ -384,7 +384,7 @@ export default async function CoursePage({
                           const can = open || l.is_preview;
                           const row = (
                             <>
-                              <span className={`cl-l-ic ${doneIds.has(l.id) ? "done" : ""}`}>
+                              <span className={`cl-l-ic ${doneIds.has(l.id) ? "is-done" : ""}`}>
                                 <Ic name={doneIds.has(l.id) ? "check" : l.kind === "quiz" ? "check" : l.has_video ? "play" : "book"} />
                               </span>
                               <span className="cl-l-t">{l.title}</span>
