@@ -19,7 +19,7 @@ import {
 } from "./actions";
 import { Uploader } from "@/components/uploader";
 import { Ic } from "@/components/icon";
-import { Prose } from "@/components/prose";
+import { RichEditor } from "@/components/rich-editor";
 import { videoEmbed, isPdf, type Attachment } from "@/lib/course";
 import { createClient } from "@/lib/supabase/client";
 
@@ -99,8 +99,6 @@ function Saved({ state }: { state: EducatorState }) {
 
 export function CourseDetailsForm({ course }: { course: CourseRow }) {
   const [state, action, pending] = useActionState<EducatorState, FormData>(saveCourseDetails, {});
-  const [about, setAbout] = useState(course.description ?? "");
-  const [show, setShow] = useState<"write" | "preview">("write");
   return (
     <form action={action} className="cb-form">
       <Saved state={state} />
@@ -168,25 +166,16 @@ export function CourseDetailsForm({ course }: { course: CourseRow }) {
       <div className="set-sec">
         <div className="set-label">
           <h3>About the course</h3>
-          <p>
-            Who it is for, why you teach it, what to bring. Use ## for a heading, - for a point, **bold** and [a link](https://).
-          </p>
+          <p>Who it is for, why you teach it, what to bring.</p>
         </div>
         <div className="set-body-col">
-          <div className="cb-write">
-            <div className="cb-write-tabs">
-              <button type="button" className={show === "write" ? "on" : ""} onClick={() => setShow("write")}>Write</button>
-              <button type="button" className={show === "preview" ? "on" : ""} onClick={() => setShow("preview")}>Preview</button>
-            </div>
-            <textarea
-              name="description"
-              rows={10}
-              value={about}
-              onChange={(e) => setAbout(e.target.value)}
-              hidden={show !== "write"}
-            />
-            {show === "preview" ? <div className="cb-preview"><Prose text={about || "Nothing written yet."} /></div> : null}
-          </div>
+          <RichEditor
+            name="description"
+            label="About the course"
+            defaultValue={course.description ?? ""}
+            placeholder="Who this course is for, and what they will leave with"
+            minHeight={240}
+          />
         </div>
       </div>
 
@@ -602,8 +591,6 @@ export function LessonEditor({
 }) {
   const [state, action, pending] = useActionState<EducatorState, FormData>(saveLesson, {});
   const [video, setVideo] = useState(lesson.video_url ?? "");
-  const [body, setBody] = useState(lesson.body ?? "");
-  const [show, setShow] = useState<"write" | "preview">("write");
   const [files, setFiles] = useState<Attachment[]>(lesson.attachments ?? []);
   const [live, setLive] = useState(lesson.status === "live");
   const embed = videoEmbed(video);
@@ -648,25 +635,15 @@ export function LessonEditor({
         )}
 
         <div className="le-block">
-          <div className="cb-write">
-            <div className="cb-write-tabs">
-              <span className="cb-write-label">{quiz ? "Before the questions" : "The lesson"}</span>
-              <button type="button" className={show === "write" ? "on" : ""} onClick={() => setShow("write")}>Write</button>
-              <button type="button" className={show === "preview" ? "on" : ""} onClick={() => setShow("preview")}>Preview</button>
-            </div>
-            <textarea
+          <div className="le-write">
+            <span className="le-write-label">{quiz ? "Before the questions" : "The lesson"}</span>
+            <RichEditor
               name="body"
-              rows={quiz ? 4 : 16}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              hidden={show !== "write"}
-              placeholder={
-                quiz
-                  ? "A line to set up the quiz. Optional."
-                  : "Write the lesson. ## makes a heading, - a point, 1. a step, **bold**, [a link](https://)."
-              }
+              label={quiz ? "Before the questions" : "The lesson"}
+              defaultValue={lesson.body ?? ""}
+              minHeight={quiz ? 110 : 380}
+              placeholder={quiz ? "A line to set up the quiz. Optional." : "Write the lesson"}
             />
-            {show === "preview" ? <div className="cb-preview"><Prose text={body || "Nothing written yet."} /></div> : null}
           </div>
         </div>
 

@@ -9,7 +9,7 @@ import {
   kidsOf,
   type Block,
 } from "@/lib/blocks";
-import { toHtml } from "@/components/rich-text";
+import { pageToHtml as toHtml } from "@/lib/markup";
 import { VillageCard, BusinessCard, CourseCard, ArticleCard, type BusinessRow } from "@/components/cards";
 import { EventRow } from "@/components/feed";
 import { Ic } from "@/components/icon";
