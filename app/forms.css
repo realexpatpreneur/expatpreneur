@@ -261,11 +261,23 @@
 .mapp .evform .field input[type=file]::file-selector-button{margin-right:12px;padding:7px 12px;border:1px solid #D4D8DE;border-radius:8px;background:#FFFFFF;font:inherit;font-weight:500;color:#0F1419;cursor:pointer}
 .mapp .evform .field input[type=file]:hover{border-color:#9AA5B1}
 
-.evf-foot{display:flex;align-items:center;gap:12px;padding-top:4px}
+.evform [hidden]{display:none !important}
+.evf-tabs{display:flex;gap:4px;padding:4px;border:1px solid #E5E7EB;border-radius:12px;background:#FFFFFF;overflow-x:auto;scrollbar-width:none}
+.evf-tabs::-webkit-scrollbar{display:none}
+.mapp .evform .evf-tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;margin:0;padding:0 14px;border:0;border-radius:8px;background:transparent;box-shadow:none;font:inherit;font-size:13.5px;font-weight:500;color:#5E6670;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
+.evf-tab i{display:inline-grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1px solid #D4D8DE;font-style:normal;font-size:11px;font-weight:600;line-height:1;color:#5E6670}
+.mapp .evform .evf-tab:hover{background:#F1F2F4;color:#0F1419}
+.mapp .evform .evf-tab.on{background:#0F1419;color:#FFFFFF}
+.evf-tab.on i{border-color:#FFFFFF;background:#FFFFFF;color:#0F1419}
+.evf-tab.past i{border-color:#0F1419;background:#0F1419;color:#FFFFFF}
+.evf-tab:focus-visible{outline:2px solid #0F1419;outline-offset:2px}
+.evf-foot{display:flex;align-items:center;gap:10px;padding-top:4px}
+.evf-count{margin-right:auto;font-size:12.5px;color:#5E6670}
 .mapp .evform .evf-foot .btn{margin:0}
 
 @media (max-width:640px){
   .evf-sec{padding:18px 16px}
+  .mapp .evform .evf-tab{flex:0 0 auto;padding:0 12px}
   .evf-row,.evf-opts,.evf-opts.three{grid-template-columns:minmax(0,1fr)}
   .evf-row.three{grid-template-columns:repeat(2,minmax(0,1fr))}
   .evf-row.three > :first-child{grid-column:1 / -1}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   saveEvent,
   decideRegistration,
@@ -81,12 +81,85 @@ export function EventForm({
 
   const [repeat, setRepeat] = useState("none");
 
+  // The form in steps. Every step stays in the page, only hidden, so what
+  // was typed in one is kept while another is open and all of it is saved.
+  const steps = [
+    ["event", "The event"],
+    ["where", "Where"],
+    ["who", "Who"],
+    ["tickets", "Tickets"],
+    ["reminders", "Reminders"],
+    ...(event ? [["status", "Status"]] : []),
+  ] as const;
+  const [step, setStep] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const last = step === steps.length - 1;
+  const at = (key: string) => steps.findIndex(([k]) => k === key);
+
+  const go = (i: number) => {
+    setStep(i);
+    const top = formRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) formRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+
+  // The first field that still needs something, in a step or in the form.
+  const firstGap = (root: ParentNode | null | undefined) =>
+    root?.querySelector<HTMLInputElement>("input:invalid, select:invalid, textarea:invalid") ?? null;
+
+  // Opens the step a field is on, then points at the field.
+  const showGap = (field: HTMLInputElement) => {
+    const key = field.closest<HTMLElement>("[data-step]")?.dataset.step ?? "";
+    const i = at(key);
+    if (i >= 0 && i !== step) setStep(i);
+    requestAnimationFrame(() => {
+      field.focus();
+      field.reportValidity();
+    });
+  };
+
+  const next = () => {
+    const here = formRef.current?.querySelector(`[data-step="${steps[step][0]}"]`);
+    const gap = firstGap(here);
+    if (gap) return showGap(gap);
+    go(step + 1);
+  };
+
   return (
-    <form action={action} className="evform">
+    <form
+      action={action}
+      className="evform"
+      ref={formRef}
+      noValidate
+      onSubmit={(e) => {
+        const gap = firstGap(e.currentTarget);
+        if (gap) {
+          e.preventDefault();
+          showGap(gap);
+        }
+      }}
+    >
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       {event ? <input type="hidden" name="id" value={event.id} /> : null}
 
-      <section className="evf-sec">
+      <div className="evf-tabs" role="tablist" aria-label="Event details">
+        {steps.map(([key, label], i) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`evf-tab-${key}`}
+            aria-selected={i === step}
+            aria-controls={`evf-step-${key}`}
+            className={`evf-tab${i === step ? " on" : ""}${i < step ? " past" : ""}`}
+            onClick={() => go(i)}
+          >
+            <i>{i + 1}</i>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <section className="evf-sec" {...stepProps("event", step !== at("event"))}>
         <h3 className="evf-title">The event</h3>
         <div className="evf-body">
           <label className="field">
@@ -133,13 +206,6 @@ export function EventForm({
               </p>
             </div>
           ) : null}
-          <AttendFields
-            initial={event ? (event.is_online ? (event.venue && event.venue.toLowerCase() !== "online" ? "hybrid" : "online") : "in_person") : "in_person"}
-            venue={event?.venue && event.venue.toLowerCase() !== "online" ? event.venue : ""}
-            address={event?.address ?? ""}
-            link={event?.online_url ?? ""}
-            releaseHours={event?.release_hours ?? 48}
-          />
           <Uploader
             name="cover_url"
             folder="events"
@@ -154,7 +220,20 @@ export function EventForm({
         </div>
       </section>
 
-      <section className="evf-sec">
+      <section className="evf-sec" {...stepProps("where", step !== at("where"))}>
+        <h3 className="evf-title">Where</h3>
+        <div className="evf-body">
+            <AttendFields
+              initial={event ? (event.is_online ? (event.venue && event.venue.toLowerCase() !== "online" ? "hybrid" : "online") : "in_person") : "in_person"}
+              venue={event?.venue && event.venue.toLowerCase() !== "online" ? event.venue : ""}
+              address={event?.address ?? ""}
+              link={event?.online_url ?? ""}
+              releaseHours={event?.release_hours ?? 48}
+            />
+        </div>
+      </section>
+
+      <section className="evf-sec" {...stepProps("who", step !== at("who"))}>
         <h3 className="evf-title">Who can see it and register</h3>
         <div className="evf-body">
           <div className="evf-opts">
@@ -227,7 +306,7 @@ export function EventForm({
         </div>
       </section>
 
-      <section className="evf-sec">
+      <section className="evf-sec" {...stepProps("tickets", step !== at("tickets"))}>
         <h3 className="evf-title">Places and tickets</h3>
         <div className="evf-body">
           <div className="evf-row">
@@ -285,7 +364,7 @@ export function EventForm({
         </div>
       </section>
 
-      <section className="evf-sec">
+      <section className="evf-sec" {...stepProps("reminders", step !== at("reminders"))}>
         <h3 className="evf-title">Reminders</h3>
         <p className="evf-sub">Sent by email and in the platform to everyone registered.</p>
         <div className="evf-list">
@@ -306,7 +385,7 @@ export function EventForm({
       </section>
 
       {event ? (
-        <section className="evf-sec">
+        <section className="evf-sec" {...stepProps("status", step !== at("status"))}>
           <h3 className="evf-title">Is it still on?</h3>
           <div className="evf-body">
             <label className="field">
@@ -326,12 +405,39 @@ export function EventForm({
       ) : null}
 
       <div className="evf-foot">
-        <button className="btn btn-primary" type="submit" disabled={pending}>
-          {pending ? "Saving" : event ? "Save changes" : "Publish event"}
-        </button>
+        {step > 0 ? (
+          <button className="btn btn-ghost" type="button" onClick={() => go(step - 1)}>
+            Back
+          </button>
+        ) : null}
+        <span className="evf-count">
+          Step {step + 1} of {steps.length}
+        </span>
+        {!last ? (
+          <button className={`btn ${event ? "btn-ghost" : "btn-primary"}`} type="button" onClick={next}>
+            Next
+          </button>
+        ) : null}
+        {last || event ? (
+          <button className="btn btn-primary" type="submit" disabled={pending}>
+            {pending ? "Saving" : event ? "Save changes" : "Publish event"}
+          </button>
+        ) : null}
       </div>
     </form>
   );
+}
+
+// What a step's section carries: its name, so a field can be traced back to
+// it, and whether it is hidden.
+function stepProps(key: string, hidden: boolean) {
+  return {
+    "data-step": key,
+    id: `evf-step-${key}`,
+    role: "tabpanel",
+    "aria-labelledby": `evf-tab-${key}`,
+    hidden,
+  };
 }
 
 // A choice shown as a card, with its own dot for the selected one.
