@@ -1060,3 +1060,26 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws .evx-join{display:inline-flex;align-items:center;gap:7px;width:max-content;margin-top:8px;padding:7px 12px;border-radius:9px;background:#0F1419;color:#fff !important;font-size:13px;font-weight:600;text-decoration:none}
 .mapp.ws .evx-join:hover{background:#2C3E50}
 .mapp.ws .evx-join .ic{width:15px;height:15px}
+
+/* ==== One look for every tab strip in the app ====
+   The look of the event form's steps: a white bar with a thin border,
+   and the selected tab filled in ink. It covers page tabs (.tabs, .set-tabs,
+   the Village tabs), the profile tabs, section switches and filters made
+   of chips (.tabs .chip, .filters, .m-seg) and the page builder's tabs.
+   The public website keeps its own (.d-tabs). */
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg,.pb-tabs){display:inline-flex;flex-wrap:nowrap;align-items:center;justify-self:start;align-self:flex-start;gap:4px;width:auto;max-width:100%;min-width:0;vertical-align:top;padding:4px;border:1px solid var(--s-line);border-radius:12px;background:#FFFFFF;box-shadow:none;backdrop-filter:none;overflow-x:auto;scrollbar-width:none;position:static}
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg,.pb-tabs)::-webkit-scrollbar{display:none}
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg,.pb-tabs) > :is(a,button,.chip,.fchip,.tabbtn){flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;min-width:0;margin:0;padding:0 14px;border:0;border-radius:8px;background:transparent;box-shadow:none;font:inherit;font-size:13.5px;font-weight:500;letter-spacing:0;line-height:1;color:var(--s-sub);white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s}
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg,.pb-tabs) > :is(a,button,.chip,.fchip,.tabbtn):hover{background:var(--s-hover);color:var(--s-ink)}
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg,.pb-tabs) > :is(a,button,.chip,.fchip,.tabbtn):is([aria-current],[aria-selected="true"],.chip-mint,.on),
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg,.pb-tabs) > :is(a,button,.chip,.fchip,.tabbtn):is([aria-current],[aria-selected="true"],.chip-mint,.on):hover{background:var(--s-ink);color:#FFFFFF;font-weight:500;box-shadow:none}
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg,.pb-tabs) > :is(a,button,.chip,.fchip,.tabbtn):focus-visible{outline:2px solid var(--s-ink);outline-offset:2px;box-shadow:none}
+.mapp.ws.ws :is(.tabs,.set-tabs,.sp-tabs,.filters,.m-seg) > :is(a,button,.chip,.fchip,.tabbtn)::before{display:none}
+.mapp.ws.ws :is(.tabs,.set-tabs) .count{background:var(--s-ink);color:#FFFFFF}
+.mapp.ws.ws :is(.tabs,.set-tabs) > [aria-current] .count{background:#FFFFFF;color:var(--s-ink)}
+/* The page builder's tabs share the width of their panel. */
+.mapp.ws.ws .pb-tabs{display:flex;width:100%;align-self:stretch;justify-self:stretch}
+.mapp.ws.ws .pb-tabs > button{flex:1 1 0}
+/* Anything else that sits in a filter strip (a count, a small form) keeps
+   its own look and stays out of the way. */
+.mapp.ws.ws .filters > :not(a,button,.chip,.fchip,.tabbtn){flex:0 0 auto;margin:0 6px}
