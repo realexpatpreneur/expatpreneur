@@ -11,8 +11,6 @@ import { currentUser } from "@/lib/member";
 
 export const metadata = { title: "Watch and Listen, ExpatPreneurs Global" };
 
-const covers = ["blue", "mint", "pink", "navy", "sun", "paper"] as const;
-
 // Photographs for pieces that have no cover of their own yet.
 const COVERS = [PHOTO.kristiane, PHOTO.ines, PHOTO.members, PHOTO.table, PHOTO.julien, PHOTO.reader];
 
@@ -234,6 +232,12 @@ export default async function WatchPage({
     );
   }
 
+  // The newest piece leads, larger; the rest follow as cards. A show with
+  // nothing published in it yet has nothing to open, so it waits.
+  const lead = (items ?? [])[0] ?? null;
+  const rest = (items ?? []).slice(1);
+  const liveShows = (shows ?? []).filter((x) => episodesIn(x.slug) > 0);
+
   return (
     <DualPage member={Boolean(user)} nav="/watch" active="/watch">
       <PageBlocks slug="watch">
@@ -266,32 +270,51 @@ export default async function WatchPage({
           </div>
 </section>
 
-        {(shows ?? []).length && show !== "video" && show !== "article" ? (
+        {lead ? (
+          <section className="sec">
+            <Link className="wl-feat" href={`/watch/${lead.slug}`}>
+              <Art item={lead} big />
+              <span className="wl-feat-text">
+                <span className="wl-kind">
+                  {kindLabel[lead.kind] ?? lead.kind}
+                  {lead.duration ? `, ${lead.duration}` : ""}
+                  {lead.member_only ? <i>Members only</i> : null}
+                </span>
+                <b>{lead.title}</b>
+                {lead.summary ? <span className="wl-sum">{lead.summary}</span> : null}
+                <span className="btn btn-primary wl-go">
+                  <Ic name={iconOf(lead.kind)} />
+                  {verbOf(lead.kind)}
+                </span>
+              </span>
+            </Link>
+          </section>
+        ) : null}
+
+        {liveShows.length && show !== "video" && show !== "article" ? (
           <section className="sec">
             <div className="sechead">
               <h2 style={{ fontSize: 20 }}>The shows</h2>
             </div>
-            <div className="pshows">
-              {(shows ?? []).map((item) => (
-                <Link
-                  className="pshow linkrow"
-                  key={item.slug}
-                  href={`/watch/show/${item.slug}`}
-                >
-                  {item.cover_url ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={item.cover_url} alt="" />
-                  ) : (
-                    <span className="cover navy">{item.name}</span>
-                  )}
-                  <div>
+            <div className="wl-shows">
+              {liveShows.map((item) => (
+                <Link className="wl-show" key={item.slug} href={`/watch/show/${item.slug}`}>
+                  <span className="wl-showart">
+                    {item.cover_url ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={item.cover_url} alt="" />
+                    ) : (
+                      <Ic name="mic" />
+                    )}
+                  </span>
+                  <span className="wl-showtext">
                     <b>{item.name}</b>
-                    <div className="muted small">{item.about}</div>
-                    <div className="muted small">
-                      {episodesIn(item.slug)}{" "}
-                      {episodesIn(item.slug) === 1 ? "episode" : "episodes"}
-                    </div>
-                  </div>
+                    {item.about ? <span>{item.about}</span> : null}
+                    <small>
+                      {episodesIn(item.slug)} {episodesIn(item.slug) === 1 ? "episode" : "episodes"}
+                    </small>
+                  </span>
+                  <Ic name="chev" className="ic wl-chev" />
                 </Link>
               ))}
             </div>
@@ -306,26 +329,20 @@ export default async function WatchPage({
           </div>
           {(items ?? []).length === 0 ? (
             <Empty line="Nothing published yet." />
-          ) : (
-            <div className="g3">
-              {(items ?? []).map((item, i) => (
-                <article className="card" key={item.id}>
-                  <Link href={`/watch/${item.slug}`}>
-                    <div className={`cover ${covers[i % covers.length]}`}>
-                      {item.title}
-                    </div>
-                    <div className="kind">
+          ) : rest.length === 0 ? null : (
+            <div className="wl-grid">
+              {rest.map((item) => (
+                <Link className="wl-card" key={item.id} href={`/watch/${item.slug}`}>
+                  <Art item={item} />
+                  <span className="wl-body">
+                    <span className="wl-kind">
                       {kindLabel[item.kind] ?? item.kind}
-                      {item.duration ? `, ${item.duration}` : ""}
-                    </div>
-                    <p>{item.summary}</p>
-                    {item.member_only ? (
-                      <div className="meta">
-                        <span className="chip">Members only</span>
-                      </div>
-                    ) : null}
-                  </Link>
-                </article>
+                      {item.member_only ? <i>Members only</i> : null}
+                    </span>
+                    <b>{item.title}</b>
+                    {item.summary ? <span className="wl-sum">{item.summary}</span> : null}
+                  </span>
+                </Link>
               ))}
             </div>
           )}
@@ -333,4 +350,32 @@ export default async function WatchPage({
             </PageBlocks>
 </DualPage>
         );
+}
+
+const iconOf = (kind: string) => (kind === "video" ? "play" : kind === "episode" ? "mic" : "book");
+const verbOf = (kind: string) => (kind === "video" ? "Watch" : kind === "episode" ? "Listen" : "Read");
+
+// The picture for a piece: its own cover, or one drawn in the brand
+// colours of its kind, with what it is and how long it runs.
+function Art({
+  item,
+  big = false,
+}: {
+  item: { kind: string; cover_url: string | null; duration: string | null };
+  big?: boolean;
+}) {
+  return (
+    <span className={`wl-art wl-${item.kind}${item.cover_url ? " wl-photo" : ""}${big ? " wl-big" : ""}`}>
+      {item.cover_url ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={item.cover_url} alt="" />
+      ) : (
+        <span className="wl-mark">EP</span>
+      )}
+      <span className="wl-badge">
+        <Ic name={iconOf(item.kind)} />
+      </span>
+      {item.duration ? <span className="wl-dur">{item.duration}</span> : null}
+    </span>
+  );
 }
