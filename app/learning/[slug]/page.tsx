@@ -209,6 +209,9 @@ export default async function CoursePage({
           <Link className="btn btn-primary cl-cta" href={`/educator/${slug}`}>
             Open the builder
           </Link>
+          {course.status === "published" ? (
+            <EnrolButton courseId={course.id} slug={slug} first={order[0]?.id ?? null} label="Take it as a learner" />
+          ) : null}
         </>
       ) : (
         <>

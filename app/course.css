@@ -526,3 +526,5 @@
   .cert-foot > div:first-child,.cert-foot > div:last-child{text-align:center}
   .cert-seal{margin:0 auto}
 }
+.mapp.ws .le-top .spacer{flex:1}
+.cl-cta-card form + form .btn,.cl-cta-card a + form .btn{background:#fff;color:var(--c-ink);border:1px solid var(--c-line2)}
