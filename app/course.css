@@ -652,3 +652,7 @@ label:has(> .rx){display:block;width:100%}
 .calmenu-copy{display:grid;gap:6px;margin-top:6px;padding:10px 8px 4px;border-top:1px solid #E3E6EA}
 .calmenu-copy .btn{width:100%;justify-content:center;margin:0 !important}
 .calmenu-copy small{font-size:11.5px;color:#8B929C}
+/* Inside a card the list opens in place, pushing what is below it down,
+   so the card's edge can never cut it off. Only the subscribe menu in a
+   page header floats. */
+.calmenu:not(.calmenu-sub) .calmenu-list{position:static;margin-top:8px;box-shadow:none}
