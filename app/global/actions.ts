@@ -9,7 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "@/lib/notify";
 import { sendEmail, url } from "@/lib/email";
 
-export type GlobalState = { error?: string };
+export type GlobalState = { error?: string; done?: string };
 
 export async function saveVillage(
   _prev: GlobalState,
@@ -92,7 +92,9 @@ export async function assignRole(
   });
 
   revalidatePath("/global/roles");
-  return {};
+  revalidatePath(`/global/members/${profileId}`);
+  revalidatePath(`/admin/members/${profileId}`);
+  return { done: "given" };
 }
 
 export async function endRole(
@@ -145,6 +147,10 @@ export async function endRole(
   });
 
   revalidatePath("/global/roles");
+  if (ended?.profile_id) {
+    revalidatePath(`/global/members/${ended.profile_id}`);
+    revalidatePath(`/admin/members/${ended.profile_id}`);
+  }
   return {};
 }
 

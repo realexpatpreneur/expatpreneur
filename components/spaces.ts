@@ -135,7 +135,7 @@ export const GLOBAL_SPACES: Space[] = [
       ["/global/villages", "pin", "Villages"],
       ["/global/events", "cal", "Events"],
       ["/global/cities", "plus", "City suggestions"],
-      ["/admin/members", "users", "Members and roles"],
+      ["/global/members", "users", "Members and roles"],
       ["/global/roles", "shield", "Permissions"],
       ["/global/plans", "card", "Plans and benefits"],
       ["/global/mix", "globe", "Nationality limits"],
@@ -240,7 +240,7 @@ export const TABS: Record<string, NavItem[]> = {
     ["/global", "grid", "Overview"],
     ["/admin/applications", "inbox", "Decisions"],
     ["/global/villages", "pin", "Villages"],
-    ["/admin/members", "users", "Members"],
+    ["/global/members", "users", "Members"],
     ["/global/more", "menu", "More"],
   ],
   lead: [

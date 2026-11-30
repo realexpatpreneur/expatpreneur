@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   saveVillage,
   assignRole,
@@ -162,13 +162,79 @@ export function RoleForm({
 }
 
 export function EndRole({ roleId }: { roleId: string }) {
-  const [, action, pending] = useActionState<GlobalState, FormData>(endRole, {});
+  const [state, action, pending] = useActionState<GlobalState, FormData>(endRole, {});
 
   return (
-    <form action={action}>
+    <form action={action} className="endrole">
       <input type="hidden" name="role_id" value={roleId} />
-      <button className="btn btn-ghost" type="submit" disabled={pending}>
-        {pending ? "Saving" : "End"}
+      <button className="btn btn-ghost btn-sm" type="submit" disabled={pending}>
+        {pending ? "Ending" : "End"}
+      </button>
+      {state.error ? <small className="endrole-err">{state.error}</small> : null}
+    </form>
+  );
+}
+
+const ROLE_CHOICES: [string, string, string][] = [
+  ["educator", "Educator", "Writes and sells courses, once each is approved."],
+  ["local_admin", "Local Admin", "Runs a Village: members, events, Circles."],
+  ["circle_host", "Circle Host", "Looks after one Circle."],
+  ["industry_lead", "Industry Lead", "Leads an Industry Group."],
+  ["pod_lead", "Pod Lead", "Leads a Pod."],
+  ["global_admin", "Global Admin", "Everything, in every Village."],
+];
+
+// Giving one member a role, from their own page.
+export function MemberRoleForm({
+  profileId,
+  villages,
+  homeVillageId,
+  held,
+}: {
+  profileId: string;
+  villages: { id: string; name: string }[];
+  homeVillageId: string | null;
+  held: string[];
+}) {
+  const [state, action, pending] = useActionState<GlobalState, FormData>(assignRole, {});
+  const first = ROLE_CHOICES.find(([r]) => !held.includes(r))?.[0] ?? "educator";
+  const [role, setRole] = useState(first);
+  const note = ROLE_CHOICES.find(([r]) => r === role)?.[2];
+
+  return (
+    <form action={action} className="am-give">
+      <b>Give a role</b>
+      {state.error ? <div className="flag hold">{state.error}</div> : null}
+      {state.done ? <div className="flag ok">Given. It shows above.</div> : null}
+      <input type="hidden" name="profile_id" value={profileId} />
+      <div className="am-give-row">
+        <label className="field">
+          <span>Role</span>
+          <select name="role" value={role} onChange={(e) => setRole(e.target.value)}>
+            {ROLE_CHOICES.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+                {held.includes(value) ? " (held)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        {role === "global_admin" ? null : (
+          <label className="field">
+            <span>Village</span>
+            <select name="scope_id" defaultValue={homeVillageId ?? villages[0]?.id}>
+              {villages.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {note ? <p className="am-give-note">{note}</p> : null}
+      <button className="btn btn-primary" type="submit" disabled={pending}>
+        {pending ? "Giving" : "Give the role"}
       </button>
     </form>
   );

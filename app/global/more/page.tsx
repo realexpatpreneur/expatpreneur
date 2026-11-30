@@ -20,7 +20,7 @@ export default async function GlobalMorePage() {
               ["/global/villages", "Villages"],
               ["/global/events", "Events"],
               ["/global/cities", "City suggestions"],
-              ["/admin/members", "Members and roles"],
+              ["/global/members", "Members and roles"],
               ["/global/roles", "Permissions"],
               ["/global/plans", "Plans and benefits"],
               ["/global/mix", "Nationality limits"],

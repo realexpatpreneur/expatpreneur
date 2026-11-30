@@ -127,8 +127,12 @@ export async function updateMember(
     );
   }
 
+  // Back to the workspace the save was made from. Only the two known
+  // places, so the field cannot send anybody anywhere else.
+  const base = formData.get("base") === "/global/members" ? "/global/members" : "/admin/members";
   revalidatePath("/admin/members");
-  redirect(`/admin/members/${id}?done=1`);
+  revalidatePath("/global/members");
+  redirect(`${base}/${id}?done=1`);
 }
 
 export async function saveCircle(

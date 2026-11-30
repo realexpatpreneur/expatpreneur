@@ -57,7 +57,7 @@ export default async function GlobalOverviewPage() {
     ).length;
 
   const stats: [string, number | string, string, string][] = [
-    ["Members", members ?? 0, "Active across the network", "/admin/members"],
+    ["Members", members ?? 0, "Active across the network", "/global/members"],
     ["Villages", (villages ?? []).length, "Open, launching and explored", "/global/villages"],
     ["Invitation requests", waitingApplications ?? 0, "You decide for now", "/admin/applications"],
     ["Escalations", openReports ?? 0, "From Local Admins", "/global/moderation"],

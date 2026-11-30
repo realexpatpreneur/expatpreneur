@@ -15,7 +15,7 @@ export default async function GlobalLayout({
     <WorkspaceShell
       kind="global"
       searchText="Search the whole network"
-      searchHref="/admin/members"
+      searchHref="/global/members"
     >
       {children}
     </WorkspaceShell>

@@ -11,6 +11,7 @@ import {
 } from "./actions";
 
 export function MemberForm({
+  base = "/admin/members",
   id,
   circles,
   circleId,
@@ -19,6 +20,7 @@ export function MemberForm({
   complimentary,
   complimentaryReason,
 }: {
+  base?: string;
   id: string;
   circles: { id: string; name: string; places_left: number }[];
   circleId: string | null;
@@ -37,6 +39,7 @@ export function MemberForm({
       <h3>Membership</h3>
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="base" value={base} />
 
       <label className="field" style={{ marginTop: 12 }}>
         <span>Circle</span>
