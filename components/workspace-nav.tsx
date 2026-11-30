@@ -144,7 +144,10 @@ export function WorkspaceNav({
             groups.length > 1 ? (
               <details key={sp.id} className="ws-group" open={i === 0 || sp === here}>
                 <summary>
-                  {sp.label}
+                  <span className="ws-group-l">{sp.label}</span>
+                  <span className="ws-group-n" aria-label={`${sp.items.length} pages`}>
+                    {sp.items.length}
+                  </span>
                   <Ic name="chevd" />
                 </summary>
                 <div className="side-nav">{sp.items.map(item)}</div>
