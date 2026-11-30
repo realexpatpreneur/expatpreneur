@@ -59,3 +59,4 @@ reconstructed-source/
 reconstructed-source.zip
 source-differences.txt
 live-check.md
+__pycache__/
