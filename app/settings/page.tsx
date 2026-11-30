@@ -1,3 +1,4 @@
+import { AlertsSwitch } from "@/components/message-alerts";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -385,7 +386,10 @@ export default async function SettingsPage({
             ) : null}
 
             {show === "notifications" ? (
-              <NotificationForm prefs={settings} />
+              <>
+                <AlertsSwitch />
+                <NotificationForm prefs={settings} />
+              </>
             ) : null}
 
             {show === "privacy" ? (

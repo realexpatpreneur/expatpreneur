@@ -8,6 +8,7 @@ import { TopSearch } from "@/components/top-search";
 import { WorkspaceNav } from "@/components/workspace-nav";
 import { Av } from "@/components/bits";
 import { WORKSPACE_START } from "@/components/spaces";
+import { MessageAlerts } from "@/components/message-alerts";
 
 // What the workspace calls itself on a phone, where the bar sits under
 // the site header and repeating the wordmark would say nothing.
@@ -125,6 +126,8 @@ export async function WorkspaceShell({
 
         <div className="mbody">{children}</div>
       </div>
+
+      {user ? <MessageAlerts memberId={user.id} /> : null}
 
       {kind === "member" ? (
         <Link className="m-fab" href="/village/new" aria-label="Post an Ask or Offer">

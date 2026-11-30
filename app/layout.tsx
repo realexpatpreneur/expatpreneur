@@ -20,6 +20,10 @@ export const metadata: Metadata = {
     template: `%s`,
   },
   description: siteDescription,
+  // Added to a phone's home screen, it opens like an app, which is also
+  // what an iPhone needs before it shows message alerts.
+  appleWebApp: { capable: true, title: "ExpatPreneurs", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
   // What a link looks like when somebody drops it into WhatsApp or
   // LinkedIn, which is how most people will first see this.
   openGraph: {

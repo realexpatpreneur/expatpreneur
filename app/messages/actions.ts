@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "@/lib/notify";
+import { pushTo } from "@/lib/push";
 import { sendEmailToMember, url } from "@/lib/email";
 
 export type MessageState = { error?: string; done?: string };
@@ -47,6 +48,14 @@ export async function sendMessage(
     body.slice(0, 120),
     `/messages/${user.id}`
   );
+
+  // The alert on their phone or computer, for when the app is closed.
+  await pushTo(recipientId, {
+    title: me?.full_name ?? "A member",
+    body: body.slice(0, 140),
+    url: `/messages/${user.id}`,
+    tag: `msg-${user.id}`,
+  });
 
   // Email addresses are not granted to the member's own connection, so
   // asking for one through it failed the whole query. They are read

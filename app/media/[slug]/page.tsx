@@ -3,6 +3,7 @@ import { Av } from "@/components/bits";
 import { PublicPage } from "@/components/public-page";
 import { Arrow } from "@/components/design/parts";
 import Link from "next/link";
+import { profileOf } from "@/lib/names";
 import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
@@ -143,7 +144,7 @@ export default async function ArticlePage({
                         href={`/members/${about.id}`}
                         style={{ marginTop: 20 }}
                       >
-                        Their profile
+                        {profileOf(about.full_name)}
                       </Link>
                     ) : null}
                   </div>
@@ -226,7 +227,7 @@ export default async function ArticlePage({
               </span>
               {about.public_profile || me ? (
                 <Link className="btn btn-ghost" href={`/members/${about.id}`}>
-                  Their profile
+                  {profileOf(about.full_name)}
                 </Link>
               ) : null}
             </div>

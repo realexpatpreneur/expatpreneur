@@ -2,9 +2,13 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requireMember, isPaid, timeAgo } from "@/lib/member";
-import { MessageForm } from "../forms";
+import { requireMember, isPaid } from "@/lib/member";
+import { loadInbox } from "@/lib/messages";
+import { firstName, profileOf } from "@/lib/names";
 import { Av } from "@/components/bits";
+import { Ic } from "@/components/icon";
+import { Inbox } from "../inbox";
+import { ChatLog, Composer } from "../chat";
 
 export default async function ThreadPage({
   params,
@@ -25,7 +29,7 @@ export default async function ThreadPage({
 
   const { data: messages } = await supabase
     .from("messages")
-    .select("id, sender_id, recipient_id, body, created_at")
+    .select("id, sender_id, recipient_id, body, read_at, created_at")
     .or(`sender_id.eq.${id},recipient_id.eq.${id}`)
     .order("created_at");
 
@@ -44,85 +48,101 @@ export default async function ThreadPage({
     .is("read_at", null);
 
   const sameVillage = person.village_id === member.village_id;
-  const { data: connection } = sameVillage
-    ? { data: null }
-    : await supabase
-        .from("connection_requests")
-        .select("status")
-        .or(
-          `and(requester_id.eq.${member.id},recipient_id.eq.${id}),and(requester_id.eq.${id},recipient_id.eq.${member.id})`
-        )
-        .maybeSingle();
+  const [{ data: connection }, { data: village }, inbox] = await Promise.all([
+    sameVillage
+      ? Promise.resolve({ data: null })
+      : supabase
+          .from("connection_requests")
+          .select("status")
+          .or(
+            `and(requester_id.eq.${member.id},recipient_id.eq.${id}),and(requester_id.eq.${id},recipient_id.eq.${member.id})`
+          )
+          .maybeSingle(),
+    person.village_id
+      ? supabase.from("villages").select("name").eq("id", person.village_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    loadInbox(supabase, member.id),
+  ]);
 
-  const canWrite =
-    sameVillage || (isPaid(member) && connection?.status === "accepted");
+  const canWrite = sameVillage || (isPaid(member) && connection?.status === "accepted");
+  const first = firstName(person.full_name);
+
+  // Opening a thread marks it read, so the list beside it should agree.
+  const threads = inbox.threads.map((t) => (t.id === id ? { ...t, unread: false } : t));
+  if (!threads.some((t) => t.id === id)) {
+    threads.unshift({
+      id,
+      name: person.full_name,
+      avatar: person.avatar_url ?? null,
+      body: "New conversation",
+      created_at: new Date().toISOString(),
+      unread: false,
+      mine: false,
+    });
+  }
 
   return (
     <WorkspaceShell kind="member" nav="/messages">
-      <nav className="m-crumb" aria-label="Breadcrumb">
-        <Link href="/messages">Messages</Link>
-        <span>/</span>
-        <span>{person.full_name}</span>
-      </nav>
+      <div className="cx-app cx-at-thread">
+        <Inbox threads={threads} requests={inbox.requests} active={id} />
 
-      <div className="m-vgrid" style={{ marginTop: 0 }}>
-        <div style={{ minWidth: 0 }}>
-          <Link className="m-row" href={`/members/${person.id}`} style={{ gridTemplateColumns: "64px minmax(0,1fr) auto", borderTop: 0, paddingTop: 0 }}>
-            <Av name={person.full_name} className="av-lg" src={person.avatar_url ?? null} />
-            <span>
-              <b style={{ display: "block", fontSize: 24, fontWeight: 800, letterSpacing: "-.025em" }}>{person.full_name}</b>
-              {person.headline ? <span className="m-muted" style={{ fontSize: 15 }}>{person.headline}</span> : null}
-            </span>
-            <span className="m-ulink" style={{ fontSize: 14 }}>Their profile</span>
-          </Link>
+        <section className="cx-pane">
+          <header className="cx-head">
+            <Link className="cx-back" href="/messages" aria-label="All messages">
+              <Ic name="back" />
+            </Link>
+            <Link className="cx-who" href={`/members/${person.id}`}>
+              <Av name={person.full_name} src={person.avatar_url ?? null} />
+              <span>
+                <b>{person.full_name}</b>
+                <small>
+                  {[person.headline, village?.name].filter(Boolean).join(" · ")}
+                </small>
+              </span>
+            </Link>
+            <Link className="btn btn-ghost btn-sm cx-profile" href={`/members/${person.id}`}>
+              {profileOf(person.full_name)}
+            </Link>
+          </header>
 
-          <div className="m-chat">
-            {thread.length === 0 ? (
-              <p className="m-muted" style={{ margin: 0, fontSize: 15 }}>
-                Nothing said yet.
-              </p>
-            ) : (
-              thread.map((message) => {
-                const mineMsg = message.sender_id === member.id;
-                return (
-                  <div className={`m-bubble ${mineMsg ? "me" : ""}`} key={message.id}>
-                    <div style={{ whiteSpace: "pre-wrap" }}>{message.body}</div>
-                    <small>{mineMsg ? "You" : person.full_name.split(" ")[0]}, {timeAgo(message.created_at)}</small>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          <div className="m-card" style={{ marginTop: 20 }}>
-            {canWrite ? (
-              <MessageForm recipientId={person.id} />
-            ) : (
-              <>
-                <h3>Not open yet</h3>
-                <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14 }}>
-                  {connection?.status === "pending"
-                    ? "Your request is with them. You can write once they accept."
-                    : "Members in other Villages are reached through a request, with Village Membership."}
+          <ChatLog
+            them={first}
+            messages={thread.map((m) => ({
+              id: m.id,
+              mine: m.sender_id === member.id,
+              body: m.body,
+              created_at: m.created_at,
+              read_at: m.read_at,
+            }))}
+            empty={
+              <div className="cx-hello">
+                <Av name={person.full_name} src={person.avatar_url ?? null} className="av-lg" />
+                <h2>Say hello to {first}</h2>
+                <p>
+                  {sameVillage
+                    ? `You are both in ${village?.name ?? "the same Village"}, so you can write straight away.`
+                    : "Nothing said yet."}
                 </p>
-                <Link className="btn btn-ghost btn-sm" href={`/members/${person.id}`} style={{ marginTop: 12 }}>
-                  Go to their profile
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
+              </div>
+            }
+          />
 
-        <aside>
-          <div className="m-card">
-            <h3>How messages work here</h3>
-            <p className="m-muted" style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.55 }}>
-              Inside a Village, members write to each other directly. Across
-              Villages, the person decides first, and Village Membership is what
-              allows the request. Nobody is pitched at without asking.
-            </p>
-          </div>
-        </aside>
+          {canWrite ? (
+            <Composer recipientId={person.id} them={first} />
+          ) : (
+            <div className="cx-closed">
+              <Ic name="lock" />
+              <p>
+                {connection?.status === "pending"
+                  ? `Your request is with ${first}. You can write once they accept.`
+                  : `${first} is in another Village. Members there are reached through a request, with Village Membership.`}
+              </p>
+              <Link className="btn btn-ghost btn-sm" href={`/members/${person.id}`}>
+                {profileOf(person.full_name)}
+              </Link>
+            </div>
+          )}
+        </section>
       </div>
     </WorkspaceShell>
   );
