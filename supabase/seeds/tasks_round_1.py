@@ -1,6 +1,6 @@
 # The round 1 test tasks, written so that somebody who has never seen the
 # platform can follow them. Run this file to print the SQL that loads them:
-#   python3 supabase/seeds/tasks_round_1.py > supabase/seeds/test_tasks_round_1_v2.sql
+#   python3 supabase/seeds/tasks_round_1.py > supabase/seeds/test_tasks_round_1_v3.sql
 #
 # Every task's instructions use the same sections, in this order, so the
 # pages can show them as headings and numbered steps:
@@ -63,14 +63,57 @@ WHO_GLOBAL = "A Global Admin. Your account must hold the Global Admin role."
 TEST_NAMES = "Wherever you type a name or a title, start it with TEST (for example \"TEST Amina Bello\"). This lets the team find and remove test data later."
 
 
+# What a tester sees at the top of a task is only the role. Anything else
+# about who they need to be, and the private window for visitors, goes into
+# "Before you start".
+ROLES = [
+    (WHO_VISITOR, "Visitor, not signed in"),
+    (WHO_MEMBER, "Member"),
+    (WHO_ADMIN, "Local Admin"),
+    (WHO_GLOBAL, "Global Admin"),
+]
+
+SIGN_IN = f"Go to {SITE}/login, type your email and password, and press \"Sign in\". You land on \"Feed\"; the left sidebar is your menu."
+
+# The long ways in, as written above, are shortened to these.
+WAYS_IN = [
+    (TO_ADMIN, [SIGN_IN, "Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Local Admin\". On a phone: tap \"More\", then \"Admin workspace\"."]),
+    (TO_GLOBAL, [SIGN_IN, "Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Global team\". On a phone: tap \"More\", then \"The Global team\"."]),
+    (LOGIN, [SIGN_IN]),
+]
+
+SEND_LINE = "Mark it \"Passed\", \"Failed\" or \"Blocked\", say what you did and saw, and paste a screenshot of anything wrong."
+
+
+def split_who(who):
+    for full, label in ROLES:
+        if who.startswith(full):
+            extra = who[len(full):].strip()
+            notes = [PRIVATE] if full == WHO_VISITOR else []
+            if extra:
+                notes.append(extra)
+            return label, notes
+    raise ValueError(who)
+
+
+def shorten(get):
+    for full, short in WAYS_IN:
+        if list(get[: len(full)]) == full:
+            return short + list(get[len(full):])
+    return list(get)
+
+
 def task(title, area, start, priority, who, get, do, look, send=(), before=None, expected=""):
-    parts = [("Who you need to be", who)]
+    label, notes = split_who(who)
     if before:
-        parts.append(("Before you start", before))
-    parts.append(("How to get there", get))
+        notes += [before] if isinstance(before, str) else list(before)
+    parts = [("Who you need to be", label)]
+    if notes:
+        parts.append(("Before you start", notes[0] if len(notes) == 1 else notes))
+    parts.append(("How to get there", shorten(get)))
     parts.append(("What to do", do))
     parts.append(("What to look at", look))
-    parts.append(("What to send back", list(send) + SEND))
+    parts.append(("What to send back", list(send) + [SEND_LINE] if send else SEND_LINE))
     lines = []
     for head, body in parts:
         lines.append(head)
@@ -178,7 +221,7 @@ T.append(task(
 
 T.append(task(
     "Landing page on a phone", V, "/", "high",
-    "Nobody. Use a phone, in a private tab, not signed in.",
+    WHO_VISITOR + " Use a phone for this one.",
     [f"On your phone, open a private tab and go to {SITE}."],
     [
         "Scroll the whole page from top to bottom.",
@@ -296,7 +339,7 @@ T.append(task(
 
 T.append(task(
     "Log in, wrong password and forgotten password", VF, "/login", "high",
-    "A member, starting signed out. You need a member account and access to its email inbox.",
+    WHO_MEMBER + " Start signed out, and have the email inbox of your member account open.",
     [f"Open a private window and go to {SITE}/login (or press \"Log in\" in the top bar)."],
     [
         "With \"With a password\" selected, type your email and a wrong password, and press \"Sign in\". Note the message.",
@@ -490,7 +533,7 @@ T.append(task(
 
 T.append(task(
     "First steps on Home: where you take part, and your introduction", MF, "/home", "high",
-    "A newly approved member who has not done these two steps yet. (A Local Admin tester can approve a TEST application for you, see \"Review invitation requests\".)",
+    WHO_MEMBER + " A newly approved member who has not done these two steps yet. (A Local Admin tester can approve a TEST application for you, see \"Review invitation requests\".)",
     LOGIN,
     [
         "On Feed, find the card \"Where do you take part?\". Choose one of the three: your city only, your city and Global, or Global only. Press \"Save\".",
@@ -529,7 +572,7 @@ T.append(task(
 
 T.append(task(
     "Reply to an Ask, put people in touch, and mark it sorted", MF, "/my-village", "normal",
-    "Two members in the same Village (two testers, or two accounts).",
+    WHO_MEMBER + " You need two members in the same Village (two testers, or two accounts).",
     LOGIN + ["In the sidebar under \"Your Village\", click \"Ask & Offer\"."],
     [
         "As the first member, open the other member's TEST Ask. Type \"Your reply\". Under \"Put them in touch with somebody\", tick up to three people. Send.",
@@ -542,7 +585,7 @@ T.append(task(
 
 T.append(task(
     "Send a message and get alerted", MF, "/messages", "high",
-    "Two members, ideally each on their own device (one on a computer, one on a phone).",
+    WHO_MEMBER + " You need two members, ideally each on their own device (one on a computer, one on a phone).",
     LOGIN + ["In the sidebar under \"Home\", click \"Messages\"."],
     [
         "Both of you: turn on alerts. In Messages, a green bar says \"Hear a tone and get a notification when someone writes\". Press \"Turn on\" and allow notifications when the browser asks. (Or Settings, \"Notifications\" tab, \"Message alerts on this device\", \"Turn on\".)",
@@ -831,7 +874,7 @@ T.append(task(
 
 T.append(task(
     "Approved applicant finishes joining", LF, "/admin/members", "high",
-    "Two people: the TEST applicant you approved (with access to their email), and you as Local Admin.",
+    WHO_ADMIN + " You need two people: the TEST applicant you approved (with access to their email), and you as Local Admin.",
     TO_ADMIN + ["In the sidebar under \"People\", click \"Members\"."],
     [
         "The applicant opens the invitation email and follows the link.",
@@ -1262,10 +1305,10 @@ for t in T:
     )
 
 joined = ",\n".join(rows)
-print(f"""-- Tester program, round 1, rewritten so a newcomer can follow every task:
--- who you need to be, how to get there click by click, what to do with the
--- names of the buttons and fields as they appear, what to look at, and what
--- to send back. Adds a Start here task for each level.
+print(f"""-- Tester program, round 1, third version: the top of each task names only
+-- the role (Visitor, Member, Local Admin, Global Admin); anything else to
+-- arrange first, such as the private window, is under Before you start. The
+-- way in is two short steps, and the reporting line is one sentence.
 --
 -- Existing tasks are updated in place (their reports are kept); tasks that
 -- are not there yet are added. Safe to run more than once.

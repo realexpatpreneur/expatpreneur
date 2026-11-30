@@ -88,13 +88,7 @@ export default async function TestTaskPage({ params }: { params: Promise<{ id: s
                 </Link>
               ) : null}
             </div>
-            <TaskText text={task.instructions} />
-            {task.expected ? (
-              <div className="tk-expect">
-                <h3>What should happen</h3>
-                <p>{task.expected}</p>
-              </div>
-            ) : null}
+            <TaskText text={task.instructions} expected={task.expected} />
           </section>
 
           {!run ? (

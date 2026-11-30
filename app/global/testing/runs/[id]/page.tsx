@@ -132,13 +132,7 @@ export default async function TestRunPage({ params }: { params: Promise<{ id: st
                 <h2>The task</h2>
                 <span>What the tester was asked to do</span>
               </summary>
-              <TaskText text={task.instructions} compact />
-              {task.expected ? (
-                <div className="tk-expect">
-                  <h3>What should happen</h3>
-                  <p>{task.expected}</p>
-                </div>
-              ) : null}
+              <TaskText text={task.instructions} expected={task.expected} compact />
               <Link className="btn btn-ghost tk-start" href={`/global/testing/tasks/${task.id}`}>
                 Edit the task
               </Link>

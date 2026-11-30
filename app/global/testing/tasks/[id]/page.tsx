@@ -55,13 +55,7 @@ export default async function TestTaskEditPage({
               <h2>How testers see it</h2>
               <span className="tt-area">{task.area ?? "No area"}</span>
             </div>
-            <TaskText text={task.instructions} />
-            {task.expected ? (
-              <div className="tk-expect">
-                <h3>What should happen</h3>
-                <p>{task.expected}</p>
-              </div>
-            ) : null}
+            <TaskText text={task.instructions} expected={task.expected} />
           </section>
 
           <details className="tk-card tk-edit">
