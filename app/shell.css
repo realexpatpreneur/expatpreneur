@@ -2097,18 +2097,23 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws .sc-form{display:grid;gap:12px;margin-top:12px}
 .mapp.ws .sc-form .flag{margin:0}
 
-.mapp.ws .in-post{padding:16px 18px;border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF}
-.mapp.ws .in-post:focus-within{border-color:var(--s-line2);box-shadow:0 0 0 3px rgba(15,20,25,.05)}
-.mapp.ws .in-who{display:flex;align-items:center;gap:10px}
-.mapp.ws .in-who .av{flex:none;width:38px;height:38px;border:0;overflow:hidden;font-size:13px}
-.mapp.ws .in-who .av img{width:100%;height:100%;object-fit:cover}
-.mapp.ws .in-who > span:not(.av){min-width:0;line-height:1.3}
-.mapp.ws .in-who b{display:block;font-size:14px;font-weight:600;color:var(--s-ink)}
-.mapp.ws .in-who small{display:block;font-size:12px;color:#2F5E92;font-weight:500}
-.mapp.ws .in-title,.mapp.ws .in-body{display:block;width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none;font:inherit;color:var(--s-ink)}
-.mapp.ws .in-title:focus,.mapp.ws .in-body:focus{outline:none;box-shadow:none;border:0}
-.mapp.ws .in-title{margin-top:14px;font-size:17px;font-weight:600;letter-spacing:-.01em}
-.mapp.ws .in-body{margin-top:8px;min-height:110px;font-size:14.5px;line-height:1.55;color:var(--s-text);resize:vertical}
+.mapp.ws .hi-card{background:#FFFFFF;border:1px solid var(--s-line);border-radius:16px;padding:16px 18px}
+.mapp.ws .hi-row{display:flex;align-items:center;gap:14px}
+.mapp.ws .hi-face{position:relative;flex:none}
+.mapp.ws .hi-face .av{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;overflow:hidden;font-size:14px;font-weight:600}
+.mapp.ws .hi-face .av img{width:100%;height:100%;object-fit:cover}
+.mapp.ws .hi-face i{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E3F4F0;border:2px solid #FFFFFF;color:#1F8A70}
+.mapp.ws .hi-face i .ic{width:12px;height:12px}
+.mapp.ws .hi-t{flex:1;min-width:0;line-height:1.35}
+.mapp.ws .hi-t b{display:block;font-size:15px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .hi-t small{display:block;margin-top:2px;font-size:13px;color:var(--s-sub)}
+.mapp.ws .hi-quote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .hi-act{flex:none;display:flex;gap:8px}
+.mapp.ws .hi-act .btn{margin:0}
+.mapp.ws .hi-flag{margin:12px 0 0}
+.mapp.ws .hi-edit{margin-top:16px;padding-top:4px;border-top:1px solid var(--s-line)}
+.mapp.ws .hi-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.mapp.ws .hi-foot .btn{margin:0}
 
 @container app (max-width: 860px){
   .mapp.ws .sc-opts{grid-template-columns:minmax(0,1fr)}
@@ -2119,4 +2124,9 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .ob-foot{flex-wrap:wrap;padding:14px 16px}
   .mapp.ws .ob-foot > span{flex-basis:100%}
   .mapp.ws .ob-foot .btn{flex:1;justify-content:center}
+  .mapp.ws .hi-row{flex-wrap:wrap}
+  .mapp.ws .hi-t{flex:1 1 calc(100% - 60px)}
+  .mapp.ws .hi-act{width:100%}
+  .mapp.ws .hi-act .btn{flex:1;justify-content:center}
+  .mapp.ws .hi-foot .btn{flex:1;justify-content:center}
 }

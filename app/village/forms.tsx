@@ -283,70 +283,92 @@ export function IntroduceForm({
     createPost,
     {}
   );
-
-  const body = [
+  const draft = [
     canHelpWith ? `What I can help with: ${canHelpWith}` : "",
     lookingFor ? `What I am looking for: ${lookingFor}` : "",
   ]
     .filter(Boolean)
     .join("\n\n");
 
+  const [editing, setEditing] = useState(!draft);
+  const [title, setTitle] = useState(`${name} has joined`);
+  const [body, setBody] = useState(draft);
+  const where = villageName ? `${villageName} Village` : "your Village";
+  const ready = title.trim().length > 0 && body.trim().length > 0;
+
+  // A slim row with the drafted introduction in one line, posted as it is
+  // or opened to edit first. Nothing large sits above the feed unless the
+  // member asks for it.
   return (
-    <form action={action} className="ob-card">
+    <form action={action} className={`hi-card ${editing ? "open" : ""}`}>
       <input type="hidden" name="kind" value="introduction" />
-      <div className="ob-head">
-        <span className="ob-ic">
-          <Ic name="hand" />
+      {editing ? null : (
+        <>
+          <input type="hidden" name="title" value={title} />
+          <input type="hidden" name="body" value={body} />
+        </>
+      )}
+
+      <div className="hi-row">
+        <span className="hi-face">
+          <Av name={fullName ?? name} src={avatar} />
+          <i aria-hidden>
+            <Ic name="hand" />
+          </i>
         </span>
-        <div>
-          <h2>Say hello first</h2>
-          <p>
-            Written from your answers. Post it so {villageName ? `${villageName} Village` : "your Village"} can meet you.
-          </p>
+        <div className="hi-t">
+          <b>Say hello to {where}</b>
+          {editing ? (
+            <small>Members read introductions first. Say what you do and what you need.</small>
+          ) : (
+            <small className="hi-quote">
+              {title}. {body.replace(/\s+/g, " ")}
+            </small>
+          )}
         </div>
-      </div>
-
-      <div className="ob-body">
-        {state.error ? <div className="flag hold">{state.error}</div> : null}
-        <div className="in-post">
-          <div className="in-who">
-            <Av name={fullName ?? name} src={avatar} />
-            <span>
-              <b>{fullName ?? name}</b>
-              <small>Introduction · to {villageName ? `${villageName} Village` : "your Village"}</small>
-            </span>
+        {editing ? null : (
+          <div className="hi-act">
+            <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)}>
+              Edit first
+            </button>
+            <button className="btn btn-primary" type="submit" disabled={pending || !ready}>
+              {pending ? "Posting" : "Post it"}
+            </button>
           </div>
-          <label className="sr-only" htmlFor="intro-title">
-            Your introduction
-          </label>
-          <input
-            id="intro-title"
-            className="in-title"
-            name="title"
-            required
-            defaultValue={`${name} has joined`}
-          />
-          <label className="sr-only" htmlFor="intro-body">
-            In your own words
-          </label>
-          <textarea
-            id="intro-body"
-            className="in-body"
-            name="body"
-            rows={5}
-            required
-            defaultValue={body}
-            placeholder="What you do, what you can help with, and what you are looking for."
-          />
-        </div>
+        )}
       </div>
 
-      <div className="ob-foot">
-        <span>Written from what you told us when you asked to join. Change anything before it goes up.</span>
-        <button className="btn btn-primary" type="submit" disabled={pending}>
-          {pending ? "Posting" : "Post your introduction"}
-        </button>
-      </div>
+      {state.error ? <div className="flag hold hi-flag">{state.error}</div> : null}
+
+      {editing ? (
+        <div className="hi-edit">
+          <label className="field">
+            <span>Title</span>
+            <input name="title" required value={title} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Your introduction</span>
+            <textarea
+              name="body"
+              rows={5}
+              required
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder="What you do, what you can help with, and what you are looking for."
+            />
+          </label>
+          <div className="hi-foot">
+            {draft ? (
+              <button type="button" className="btn btn-ghost" onClick={() => setEditing(false)}>
+                Cancel
+              </button>
+            ) : null}
+            <button className="btn btn-primary" type="submit" disabled={pending || !ready}>
+              {pending ? "Posting" : "Post your introduction"}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </form>
   );
 }
