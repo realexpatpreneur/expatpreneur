@@ -1916,7 +1916,7 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws .fy-hic.tone-mint{background:#E3F4F0;color:#1F8A70}
 .mapp.ws .fy-hic.tone-ink{background:#EEF0F3;color:var(--s-ink)}
 .mapp.ws .fy-none{margin:0 0 10px;padding:16px;border-radius:12px;background:#F7F8FA;font-size:13.5px;line-height:1.5;color:var(--s-sub)}
-.mapp.ws .fy-rows{display:grid;margin:0 -8px}
+.mapp.ws .fy-rows{display:grid;grid-template-columns:minmax(0,1fr);margin:0 -8px}
 .mapp.ws .fy-row{display:flex;align-items:center;gap:12px;padding:11px 8px;border-top:1px solid var(--s-line);color:inherit;text-decoration:none;border-radius:10px}
 .mapp.ws .fy-row:first-child{border-top:0}
 .mapp.ws .fy-row:hover{background:#F7F8FA}
