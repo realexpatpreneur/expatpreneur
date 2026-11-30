@@ -45,7 +45,6 @@ const MEMBER_ONLY = [
 // These are open to everybody, and several of them show a member more
 // than they show a visitor. None of them may ever be gated here.
 const ALWAYS_OPEN = [
-  "/ob-test",
   "/",
   "/discover",
   "/how-it-works",
