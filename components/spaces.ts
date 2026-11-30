@@ -69,6 +69,8 @@ export const MEMBER_SPACES: Space[] = [
       ["/me/edit", "edit", "Edit profile"],
       ["/settings", "gear", "Settings"],
       ["/membership", "star", "Membership"],
+      // Shown only to testers; the shell hides it from everybody else.
+      ["/testing", "check", "Testing"],
     ],
   },
 ];
@@ -143,6 +145,7 @@ export const GLOBAL_SPACES: Space[] = [
       ["/global/requests", "inbox", "Requests"],
       ["/global/moderation", "flag", "Moderation"],
       ["/global/suggestions", "sparkle", "Suggestions"],
+      ["/global/testing", "check", "Testing"],
     ],
   },
   {

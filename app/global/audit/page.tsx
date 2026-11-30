@@ -17,6 +17,10 @@ const plain: Record<string, string> = {
   "member.left": "left the community",
   "member.transferred": "moved a member to another Village",
   "role.given": "gave a role",
+  "test_task.created": "wrote a test task",
+  "test_task.changed": "changed a test task",
+  "test_run.accepted": "accepted a test report",
+  "test_run.needs_more": "asked for more on a test report",
   "role.ended": "ended a role",
   "report.handled": "handled a report",
   "event.cancelled": "called off an event",
@@ -137,6 +141,8 @@ export default async function AuditPage({
 // What each kind of record is called, in the words the rest of the app uses.
 const ENTITY: Record<string, string> = {
   profile: "Members",
+  test_task: "Testing",
+  test_run: "Testing",
   event: "Events",
   report: "Reports",
   live_session: "Live rooms",

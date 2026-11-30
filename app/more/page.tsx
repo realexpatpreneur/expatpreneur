@@ -68,6 +68,7 @@ export default async function MemberMorePage() {
         [`/members/${member.id}`, "My profile", "user"],
         ["/settings", "Settings", "gear"],
         ["/notifications", "Notifications", "bell"],
+        ...(has("tester") ? ([["/testing", "Testing", "check"]] as Item[]) : []),
       ],
     ],
     [

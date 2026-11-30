@@ -36,6 +36,7 @@ export default async function GlobalRolesPage() {
     pod_lead: "Pod Lead",
     educator: "Educator",
     media: "Media",
+    tester: "Tester",
   };
 
   return (

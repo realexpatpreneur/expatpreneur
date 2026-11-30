@@ -43,6 +43,7 @@ export const roleLabel: Record<string, string> = {
   pod_lead: "Pod Lead",
   educator: "Educator",
   media: "Media",
+  tester: "Tester",
 };
 
 // Falls back to the stored value rather than to nothing, so a value

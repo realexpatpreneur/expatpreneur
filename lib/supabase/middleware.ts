@@ -14,6 +14,7 @@ const MEMBER_ONLY = [
   "/village", // Ask & Offer. Not /villages, which is public.
   "/my-village",
   "/my-circle",
+  "/testing",
   "/circles",
   "/directory",
   "/me",

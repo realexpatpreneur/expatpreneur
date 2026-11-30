@@ -2130,3 +2130,183 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .hi-act .btn{flex:1;justify-content:center}
   .mapp.ws .hi-foot .btn{flex:1;justify-content:center}
 }
+
+/* ------------------------------------------------------------ the tester program */
+.mapp.ws .tt-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding:26px 28px;border:1px solid var(--s-line);border-radius:20px;background:radial-gradient(110% 150% at 0% 0%,#E8EEF9 0,rgba(232,238,249,0) 55%),radial-gradient(110% 150% at 100% 100%,#E3F4F0 0,rgba(227,244,240,0) 55%),#FFFFFF}
+.mapp.ws .tt-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#2F5E92}
+.mapp.ws .tt-kicker .ic{width:14px;height:14px}
+.mapp.ws .tt-hero h1{margin:8px 0 0;font-size:28px!important;font-weight:650;letter-spacing:-.03em;color:var(--s-ink)}
+.mapp.ws .tt-hero p{max-width:56ch;margin:8px 0 0;font-size:14.5px;line-height:1.55;color:var(--s-text)}
+.mapp.ws .tt-stats{display:grid;grid-template-columns:repeat(4,minmax(84px,1fr));gap:8px}
+.mapp.ws .tt-stats span{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--s-line);border-radius:14px;background:rgba(255,255,255,.9);font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .tt-stats b{font-size:24px;font-weight:650;letter-spacing:-.03em;line-height:1.1;color:var(--s-ink)}
+.mapp.ws .tt-sec{margin-top:28px}
+.mapp.ws .tt-sec h2{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mapp.ws .tt-card{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid var(--s-line);border-radius:16px;background:#FFFFFF;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.mapp.ws .tt-card:hover{border-color:var(--s-line2);box-shadow:0 12px 28px -22px rgba(15,20,25,.35)}
+.mapp.ws .tt-card-top{display:flex;flex-wrap:wrap;gap:6px}
+.mapp.ws .tt-card > b{font-size:15px;font-weight:600;line-height:1.35;color:var(--s-ink)}
+.mapp.ws .tt-card > small{font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .tt-go{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px;font-size:13px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tt-go .ic{width:14px;height:14px}
+.mapp.ws :is(.tt-area,.tt-pri,.tt-stage,.tg-res,.tg-count,.tg-shots){display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;white-space:nowrap}
+.mapp.ws .tt-area{background:#F1F2F4;color:var(--s-text)}
+.mapp.ws .tt-pri.high{background:#FBEAE5;color:#B5442E}
+.mapp.ws .tt-pri.normal{background:#F1F2F4;color:var(--s-sub)}
+.mapp.ws .tt-pri.low{background:#F1F2F4;color:var(--s-sub)}
+.mapp.ws .tt-stage.open{background:#E8EEF9;color:#2F5E92}
+.mapp.ws .tt-stage.doing{background:#FFF3DC;color:#8A5A10}
+.mapp.ws .tt-stage.waiting{background:#EEF0F3;color:var(--s-ink)}
+.mapp.ws .tt-stage.more{background:#FBEAE5;color:#B5442E}
+.mapp.ws .tt-stage.accepted{background:#E3F4F0;color:#1F8A70}
+.mapp.ws .tg-res.passed{background:#E3F4F0;color:#1F8A70}
+.mapp.ws .tg-res.failed{background:#FBEAE5;color:#B5442E}
+.mapp.ws .tg-res.blocked{background:#FFF3DC;color:#8A5A10}
+.mapp.ws .tg-count{background:#F1F2F4;color:var(--s-sub);font-weight:500}
+.mapp.ws .tg-shots{background:#F1F2F4;color:var(--s-sub)}
+.mapp.ws .tg-shots .ic{width:12px;height:12px}
+.mapp.ws .tt-none{margin:0;padding:16px;border-radius:12px;background:#FFFFFF;border:1px dashed var(--s-line2);font-size:13.5px;color:var(--s-sub)}
+.mapp.ws .tt-empty{display:grid;justify-items:center;gap:10px;max-width:520px;margin:48px auto;padding:36px 24px;border:1px solid var(--s-line);border-radius:18px;background:#FFFFFF;text-align:center}
+.mapp.ws .tt-empty h1{margin:6px 0 0;font-size:21px!important;font-weight:600}
+.mapp.ws .tt-empty p{margin:0;font-size:14px;line-height:1.55;color:var(--s-sub)}
+.mapp.ws .tt-empty .btn{margin:6px 0 0}
+.mapp.ws .tt-empty-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#E8EEF9;color:#2F5E92}
+.mapp.ws .tt-empty-ic .ic{width:22px;height:22px}
+
+.mapp.ws .tk-head{margin:6px 0 18px}
+.mapp.ws .tk-tags{display:flex;flex-wrap:wrap;gap:6px}
+.mapp.ws .tk-head h1{margin:10px 0 0;font-size:26px!important;font-weight:650;letter-spacing:-.025em;color:var(--s-ink)}
+.mapp.ws .tk-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.mapp.ws .tk-main,.mapp.ws .tk-side{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.mapp.ws .tk-side{position:sticky;top:80px}
+.mapp.ws .tk-card{padding:20px;border:1px solid var(--s-line);border-radius:16px;background:#FFFFFF}
+.mapp.ws .tk-card h2{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tk-card h3{margin:16px 0 6px;font-size:13.5px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tk-text{margin:0;font-size:14px;line-height:1.6;color:var(--s-text);white-space:pre-wrap}
+.mapp.ws .tk-start{margin:16px 0 0;gap:6px}
+.mapp.ws .tk-start .ic{width:14px;height:14px}
+.mapp.ws .tk-take{display:flex;align-items:center;gap:16px;padding:20px;border:1px solid #D5EBE4;border-radius:16px;background:#F2F8F6}
+.mapp.ws .tk-take > div{flex:1;min-width:0}
+.mapp.ws .tk-take b{font-size:15px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tk-take p{margin:4px 0 0;font-size:13.5px;color:var(--s-text)}
+.mapp.ws .tk-take .btn{margin:0}
+.mapp.ws .tk-review{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid}
+.mapp.ws .tk-review > .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.mapp.ws .tk-review b{font-size:14px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tk-review p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--s-text);white-space:pre-wrap}
+.mapp.ws .tk-review.ok{background:#F2F8F6;border-color:#D5EBE4}
+.mapp.ws .tk-review.ok > .ic{color:#1F8A70}
+.mapp.ws .tk-review.more{background:#FDF4F1;border-color:#F3D9D0}
+.mapp.ws .tk-review.more > .ic{color:#B5442E}
+.mapp.ws .tk-card .tk-review{margin-bottom:14px}
+.mapp.ws .tk-dl{margin:0;display:grid}
+.mapp.ws .tk-dl > div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--s-line)}
+.mapp.ws .tk-dl > div:first-child{border-top:0;padding-top:0}
+.mapp.ws .tk-dl dt{font-size:13px;color:var(--s-sub)}
+.mapp.ws .tk-dl dd{margin:0;font-size:14px;line-height:1.55;color:var(--s-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.mapp.ws .tk-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.mapp.ws .tk-shots a{display:block;aspect-ratio:4/3;border:1px solid var(--s-line);border-radius:10px;overflow:hidden;background:#F5F6F8}
+.mapp.ws .tk-shots img{width:100%;height:100%;object-fit:cover;object-position:top}
+.mapp.ws .tk-giveback{margin-top:14px;padding-top:14px;border-top:1px solid var(--s-line)}
+.mapp.ws .tk-giveback .btn{margin:0}
+
+.mapp.ws .tr-form{display:grid;gap:0}
+.mapp.ws .tr-form > .flag{margin:0 0 14px}
+.mapp.ws .tr-sec{padding:16px 0;border-top:1px solid var(--s-line)}
+.mapp.ws .tr-sec:first-of-type{border-top:0;padding-top:0}
+.mapp.ws .tr-sec > .field:first-child{margin-top:0}
+.mapp.ws .tr-lab{display:block;margin-bottom:10px;font-size:13.5px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tr-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mapp.ws .tr-result{position:relative;display:grid;gap:2px;margin:0;padding:14px;border:1px solid var(--s-line);border-radius:12px;background:#FFFFFF;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.mapp.ws .tr-result:hover{border-color:var(--s-line2)}
+.mapp.ws .tr-result input{position:absolute;opacity:0;pointer-events:none}
+.mapp.ws .tr-result:has(input:focus-visible){box-shadow:0 0 0 3px rgba(15,20,25,.12)}
+.mapp.ws .tr-result-ic{display:grid;place-items:center;width:30px;height:30px;margin-bottom:6px;border-radius:9px;background:#F1F2F4;color:var(--s-sub)}
+.mapp.ws .tr-result-ic .ic{width:15px;height:15px}
+.mapp.ws .tr-result b{font-size:14px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tr-result small{font-size:12px;line-height:1.4;color:var(--s-sub)}
+.mapp.ws .tr-passed:has(input:checked){border-color:#1F8A70;background:#F2F8F6;box-shadow:0 0 0 1px #1F8A70}
+.mapp.ws .tr-passed:has(input:checked) .tr-result-ic{background:#1F8A70;color:#FFFFFF}
+.mapp.ws .tr-failed:has(input:checked){border-color:#B5442E;background:#FDF4F1;box-shadow:0 0 0 1px #B5442E}
+.mapp.ws .tr-failed:has(input:checked) .tr-result-ic{background:#B5442E;color:#FFFFFF}
+.mapp.ws .tr-blocked:has(input:checked){border-color:#A86A12;background:#FFF8EC;box-shadow:0 0 0 1px #A86A12}
+.mapp.ws .tr-blocked:has(input:checked) .tr-result-ic{background:#A86A12;color:#FFFFFF}
+.mapp.ws .tr-foot{display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid var(--s-line)}
+.mapp.ws .tr-foot > span{flex:1;min-width:0;font-size:12.5px;color:var(--s-sub)}
+.mapp.ws .tr-foot .btn{flex:none;margin:0}
+
+.mapp.ws .shots-zone{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:10px;border:1.5px dashed var(--s-line2);border-radius:12px;background:#FAFBFC;transition:border-color .15s,background-color .15s}
+.mapp.ws .shots-zone.over{border-color:#2F5E92;background:#F3F6FC}
+.mapp.ws .shot{position:relative;margin:0;aspect-ratio:4/3;border-radius:9px;overflow:hidden;border:1px solid var(--s-line);background:#FFFFFF}
+.mapp.ws .shot a,.mapp.ws .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.mapp.ws .shot-busy{display:grid;place-items:center;font-size:12px;color:var(--s-sub)}
+.mapp.ws .shot-x{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(15,20,25,.72);color:#FFFFFF;cursor:pointer}
+.mapp.ws .shot-x .ic{width:12px;height:12px}
+.mapp.ws .shot-add{display:grid;place-items:center;align-content:center;gap:2px;aspect-ratio:4/3;margin:0;border-radius:9px;background:#FFFFFF;border:1px solid var(--s-line);text-align:center;cursor:pointer}
+.mapp.ws .shot-add:hover{border-color:var(--s-line2)}
+.mapp.ws .shot-add .ic{width:20px;height:20px;color:var(--s-sub)}
+.mapp.ws .shot-add b{font-size:13px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .shot-add small{font-size:11.5px;color:var(--s-sub)}
+.mapp.ws .shots-err{color:#B5442E}
+
+.mapp.ws .tg-hero{margin-bottom:4px}
+.mapp.ws.ws .tg-tabs{margin:18px 0 16px}
+.mapp.ws .tg-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.mapp.ws .tg-rows{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF;overflow:hidden}
+.mapp.ws .tg-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--s-line);color:inherit;text-decoration:none;min-width:0}
+.mapp.ws .tg-row:first-child{border-top:0}
+.mapp.ws a.tg-row:hover{background:#FAFBFC}
+.mapp.ws .tg-row > .av{flex:none;width:36px;height:36px;border:0;overflow:hidden;font-size:12px}
+.mapp.ws .tg-row > .av img{width:100%;height:100%;object-fit:cover}
+.mapp.ws .tg-row-t{flex:1;min-width:0;line-height:1.3}
+.mapp.ws .tg-row-t a{color:inherit;text-decoration:none}
+.mapp.ws .tg-row-t b{display:block;font-size:14px;font-weight:600;color:var(--s-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .tg-row-t small{display:block;margin-top:2px;font-size:12.5px;color:var(--s-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapp.ws .tg-row .endrole{flex:none}
+.mapp.ws .tg-rows-tight .tg-row{padding:10px 12px}
+.mapp.ws .tk-card .tg-rows{border:0;border-radius:0;margin:0 -8px}
+.mapp.ws .tg-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#A9B0B8}
+.mapp.ws .tg-dot.open{background:#1F8A70}
+.mapp.ws .tg-dot.draft{background:#D4A23A}
+.mapp.ws .tg-form{display:grid;gap:0}
+.mapp.ws .tg-aud{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--s-line);border-radius:12px;background:#FFFFFF}
+.mapp.ws .tg-aud label{display:inline-flex;align-items:center;height:34px;margin:0;padding:0 14px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--s-sub);cursor:pointer}
+.mapp.ws .tg-aud label.on{background:#0F1419;color:#FFFFFF}
+.mapp.ws .tg-aud input{position:absolute;opacity:0;pointer-events:none}
+.mapp.ws .tg-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.mapp.ws .tg-people .check{margin:0}
+.mapp.ws .tg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.mapp.ws .tg-foot .btn{margin:0}
+.mapp.ws .tg-review .field{margin-top:0}
+.mapp.ws .tg-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.mapp.ws .tg-add .field{flex:1 1 240px;margin:0}
+.mapp.ws .tg-add .btn{margin:0}
+.mapp.ws .tg-add .flag{flex-basis:100%;margin:0}
+.mapp.ws .tg-who{display:inline-flex;align-items:center;gap:10px;margin-top:12px;color:inherit;text-decoration:none}
+.mapp.ws .tg-who .av{width:34px;height:34px;border:0;overflow:hidden;font-size:12px}
+.mapp.ws .tg-who .av img{width:100%;height:100%;object-fit:cover}
+.mapp.ws .tg-who b{display:block;font-size:14px;font-weight:600;color:var(--s-ink)}
+.mapp.ws .tg-who small{display:block;font-size:12.5px;color:var(--s-sub)}
+
+@container app (max-width: 1100px){
+  .mapp.ws .tt-hero{grid-template-columns:minmax(0,1fr)}
+  .mapp.ws .tt-stats{justify-self:start}
+  .mapp.ws .tk-grid{grid-template-columns:minmax(0,1fr)}
+  .mapp.ws .tk-side{position:static;order:-1}
+}
+@container app (max-width: 860px){
+  .mapp.ws .tt-hero{padding:20px 18px}
+  .mapp.ws .tt-hero h1{font-size:24px!important}
+  .mapp.ws .tt-stats{grid-template-columns:repeat(4,minmax(0,1fr));justify-self:stretch}
+  .mapp.ws .tt-stats span{padding:10px}
+  .mapp.ws .tt-stats b{font-size:19px}
+  .mapp.ws .tr-results{grid-template-columns:minmax(0,1fr)}
+  .mapp.ws .tr-foot{flex-wrap:wrap}
+  .mapp.ws .tr-foot > span{flex-basis:100%}
+  .mapp.ws .tr-foot .btn{flex:1;justify-content:center}
+  .mapp.ws .tk-dl > div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .mapp.ws .tk-take{flex-wrap:wrap}
+  .mapp.ws .tg-row{flex-wrap:wrap}
+  .mapp.ws .tg-row-t{flex-basis:calc(100% - 48px)}
+}

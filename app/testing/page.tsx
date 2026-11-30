@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { WorkspaceShell } from "@/components/workspace-shell";
+import { Ic } from "@/components/icon";
+import { createClient } from "@/lib/supabase/server";
+import { requireMember, currentRoles, timeAgo } from "@/lib/member";
+import { readableDate } from "@/lib/labels";
+import {
+  TASK_COLUMNS,
+  RUN_COLUMNS,
+  RESULT_WORD,
+  PRIORITY_WORD,
+  stage,
+  type TestTask,
+  type TestRun,
+} from "@/lib/testing";
+
+export const metadata = { title: "Testing, ExpatPreneurs Global" };
+
+// A tester's own page: what there is to take, what they are working on,
+// and how each report they sent was judged. The access rules mean a
+// tester only ever sees their own reports here.
+export default async function TestingPage() {
+  const member = await requireMember("/testing");
+  const roles = await currentRoles();
+  const supabase = await createClient();
+
+  if (!roles.includes("tester")) {
+    return (
+      <WorkspaceShell kind="member" nav="/testing">
+        <div className="tt-empty">
+          <span className="tt-empty-ic">
+            <Ic name="check" />
+          </span>
+          <h1>Testing is for testers</h1>
+          <p>
+            This page opens once the Global team makes you a tester. Ask them if
+            you would like to help test the platform.
+          </p>
+          {roles.includes("global_admin") ? (
+            <Link className="btn btn-primary" href="/global/testing">
+              Open Testing in the Global workspace
+            </Link>
+          ) : null}
+        </div>
+      </WorkspaceShell>
+    );
+  }
+
+  const [{ data: tasks }, { data: runs }] = await Promise.all([
+    supabase.from("test_tasks").select(TASK_COLUMNS).order("created_at", { ascending: false }),
+    supabase.from("test_runs").select(RUN_COLUMNS).eq("tester_id", member.id),
+  ]);
+
+  const all = (tasks ?? []) as TestTask[];
+  const mine = (runs ?? []) as TestRun[];
+  const runFor = (taskId: string) => mine.find((r) => r.task_id === taskId) ?? null;
+  const rank = { high: 0, normal: 1, low: 2 } as const;
+
+  const toTake = all
+    .filter((t) => t.status === "open" && !runFor(t.id))
+    .sort((a, b) => rank[a.priority] - rank[b.priority] || (a.due_on ?? "9").localeCompare(b.due_on ?? "9"));
+  const needsMore = mine.filter((r) => stage(r).key === "more");
+  const doing = mine.filter((r) => stage(r).key === "doing");
+  const sent = mine
+    .filter((r) => ["waiting", "accepted"].includes(stage(r).key))
+    .sort((a, b) => (b.submitted_at ?? "").localeCompare(a.submitted_at ?? ""));
+  const accepted = mine.filter((r) => r.review === "accepted").length;
+  const taskOf = (id: string) => all.find((t) => t.id === id);
+
+  const card = (task: TestTask, run: TestRun | null) => {
+    const s = stage(run);
+    return (
+      <Link className="tt-card" href={`/testing/${task.id}`} key={task.id}>
+        <span className="tt-card-top">
+          {task.area ? <i className="tt-area">{task.area}</i> : null}
+          {task.priority !== "normal" ? <i className={`tt-pri ${task.priority}`}>{PRIORITY_WORD[task.priority]}</i> : null}
+          <i className={`tt-stage ${s.key}`}>{s.word}</i>
+        </span>
+        <b>{task.title}</b>
+        <small>
+          {run?.submitted_at
+            ? `${run.result ? `${RESULT_WORD[run.result]}. ` : ""}Sent ${timeAgo(run.submitted_at)}`
+            : run
+              ? `Taken ${timeAgo(run.taken_at)}`
+              : task.due_on
+                ? `By ${readableDate(task.due_on)}`
+                : "No date set"}
+        </small>
+        <span className="tt-go">
+          {run ? (s.key === "doing" || s.key === "more" ? "Carry on" : "See your report") : "Read the task"}
+          <Ic name="arrowr" />
+        </span>
+      </Link>
+    );
+  };
+
+  return (
+    <WorkspaceShell kind="member" nav="/testing">
+      <section className="tt-hero">
+        <div>
+          <span className="tt-kicker">
+            <Ic name="check" />
+            Tester
+          </span>
+          <h1>Testing</h1>
+          <p>
+            Take a task, try it as a member would, and report what happened in
+            words and screenshots. Only you and the Global team see your reports.
+          </p>
+        </div>
+        <div className="tt-stats">
+          <span>
+            <b>{toTake.length}</b>
+            to take
+          </span>
+          <span>
+            <b>{doing.length + needsMore.length}</b>
+            in progress
+          </span>
+          <span>
+            <b>{sent.length - accepted}</b>
+            waiting
+          </span>
+          <span>
+            <b>{accepted}</b>
+            accepted
+          </span>
+        </div>
+      </section>
+
+      {needsMore.length ? (
+        <section className="tt-sec">
+          <h2>Asked for more</h2>
+          <div className="tt-grid">
+            {needsMore.map((r) => {
+              const t = taskOf(r.task_id);
+              return t ? card(t, r) : null;
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {doing.length ? (
+        <section className="tt-sec">
+          <h2>In progress</h2>
+          <div className="tt-grid">
+            {doing.map((r) => {
+              const t = taskOf(r.task_id);
+              return t ? card(t, r) : null;
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="tt-sec">
+        <h2>To take</h2>
+        {toTake.length ? (
+          <div className="tt-grid">{toTake.map((t) => card(t, null))}</div>
+        ) : (
+          <p className="tt-none">Nothing new to take. New tasks show up here, and you get a notification.</p>
+        )}
+      </section>
+
+      {sent.length ? (
+        <section className="tt-sec">
+          <h2>Sent</h2>
+          <div className="tt-grid">
+            {sent.map((r) => {
+              const t = taskOf(r.task_id);
+              return t ? card(t, r) : null;
+            })}
+          </div>
+        </section>
+      ) : null}
+    </WorkspaceShell>
+  );
+}

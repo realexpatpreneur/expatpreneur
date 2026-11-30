@@ -75,7 +75,10 @@ export async function WorkspaceShell({
         dark={dark}
         avatar={face}
         workspaces={workspacesFor(roles)}
-        hidden={(await membershipHidden()) ? [MEMBERSHIP_PATH] : []}
+        hidden={[
+          ...((await membershipHidden()) ? [MEMBERSHIP_PATH] : []),
+          ...(roles.includes("tester") ? [] : ["/testing"]),
+        ]}
         sub={kind === "member" && member?.villageName ? `${member.villageName} Village` : undefined}
       />
 

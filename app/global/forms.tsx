@@ -138,6 +138,7 @@ export function RoleForm({
           <option value="industry_lead">Industry Lead</option>
           <option value="pod_lead">Pod Lead</option>
           <option value="educator">Educator</option>
+          <option value="tester">Tester</option>
           <option value="global_admin">Global Admin</option>
         </select>
       </label>
@@ -177,6 +178,7 @@ export function EndRole({ roleId }: { roleId: string }) {
 
 const ROLE_CHOICES: [string, string, string][] = [
   ["educator", "Educator", "Writes and sells courses, once each is approved."],
+  ["tester", "Tester", "Takes test tasks at /testing and reports what they find."],
   ["local_admin", "Local Admin", "Runs a Village: members, events, Circles."],
   ["circle_host", "Circle Host", "Looks after one Circle."],
   ["industry_lead", "Industry Lead", "Leads an Industry Group."],
@@ -219,7 +221,7 @@ export function MemberRoleForm({
             ))}
           </select>
         </label>
-        {role === "global_admin" ? null : (
+        {role === "global_admin" || role === "tester" ? null : (
           <label className="field">
             <span>Village</span>
             <select name="scope_id" defaultValue={homeVillageId ?? villages[0]?.id}>

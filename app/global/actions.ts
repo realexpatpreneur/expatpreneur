@@ -71,7 +71,8 @@ export async function assignRole(
   const profileId = String(formData.get("profile_id"));
   const role = String(formData.get("role"));
   const scopeId = String(formData.get("scope_id") ?? "") || null;
-  const scope = role === "global_admin" ? "global" : scopeId ? "village" : "global";
+  // A Global Admin and a Tester hold their role across the whole network.
+  const scope = role === "global_admin" || role === "tester" ? "global" : scopeId ? "village" : "global";
 
   const { error } = await supabase.from("member_roles").insert({
     profile_id: profileId,
@@ -92,6 +93,7 @@ export async function assignRole(
   });
 
   revalidatePath("/global/roles");
+  revalidatePath("/global/testing");
   revalidatePath(`/global/members/${profileId}`);
   revalidatePath(`/admin/members/${profileId}`);
   return { done: "given" };
