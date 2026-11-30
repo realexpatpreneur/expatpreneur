@@ -2033,3 +2033,5 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .am-dl > div{grid-template-columns:minmax(0,1fr);gap:4px}
   .mapp.ws .am-act .btn{flex:1;justify-content:center}
 }
+
+.mapp.ws:has(.ao-grid) .m-fab{display:none}
