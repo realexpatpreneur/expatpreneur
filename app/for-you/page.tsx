@@ -206,7 +206,7 @@ export default async function ForYouPage({
             you told us about your work and the places you know.
           </p>
           <div className="fy-signals">
-            {signals.flatMap((s) => s.values.slice(0, 3)).slice(0, 6).map((v) => (
+            {[...new Set(signals.flatMap((s) => s.values.slice(0, 3)))].slice(0, 6).map((v) => (
               <i key={v}>{v}</i>
             ))}
             <Link href="/settings">{missing.length ? "Add more" : "Change"}</Link>
