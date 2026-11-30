@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import Link from "next/link";
 import { PageBlocks } from "@/components/page-blocks";
 import { createClient } from "@/lib/supabase/server";
@@ -6,11 +8,17 @@ import { PublicPage } from "@/components/public-page";
 import { villagePhoto, villageStatus } from "@/components/cards";
 import { Arrow } from "@/components/design/parts";
 
-export const metadata = {
+const META: Metadata = {
   title: "Villages, ExpatPreneurs Global",
   description:
     "Each Village is a local community of expat entrepreneurs in one city, connected to every other Village in the network.",
 };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("villages", META);
+}
 
 const FILTERS: [string, string][] = [
   ["all", "All"],

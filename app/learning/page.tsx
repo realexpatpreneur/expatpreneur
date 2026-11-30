@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import { DualPage } from "@/components/dual-page";
 import { Empty } from "@/components/empty";
 import { PublicPage } from "@/components/public-page";
@@ -8,7 +10,13 @@ import { createClient } from "@/lib/supabase/server";
 import { whoIsHere, isPaid } from "@/lib/member";
 import { Arrow, Faces, PHOTO } from "@/components/design/parts";
 
-export const metadata = { title: "Learning, ExpatPreneurs Global" };
+const META: Metadata = { title: "Learning, ExpatPreneurs Global" };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("learning", META);
+}
 
 const covers = ["blue", "mint", "pink", "navy", "sun", "paper"] as const;
 
@@ -281,7 +289,7 @@ export default async function LearningPage({
 
   return (
     <DualPage member={Boolean(member)} nav="/learning" active="/learning">
-      <PageBlocks data={{ courses: courses ?? [] }} slug="learning">
+      <PageBlocks builder={false} data={{ courses: courses ?? [] }} slug="learning">
         <section className={member ? "sec" : "pubsec hero-center"}>
           <h1>Learning</h1>
           <p className="lead">Short courses from members who have done it.</p>

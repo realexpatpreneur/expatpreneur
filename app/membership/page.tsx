@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { pageMeta, builtPage } from "@/lib/pb/pages";
+import { BuiltDoc } from "@/components/pb/built";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { membershipHidden } from "@/lib/payments";
@@ -11,11 +14,17 @@ import { MembershipPlans } from "@/components/design/membership-plans";
 import { Faces, Pm, Tick, PHOTO } from "@/components/design/parts";
 import { type Pricing } from "@/lib/pricing";
 
-export const metadata = {
+const META: Metadata = {
   title: "Membership, ExpatPreneurs Global",
   description:
     "Membership is by invitation. Village Membership is priced in the currency of your own Village.",
 };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("membership", META);
+}
 
 const QUESTIONS: [string, string][] = [
   ["Why is membership by invitation?", "So every Village stays trusted and useful. Every request is read personally."],
@@ -73,6 +82,15 @@ export default async function MembershipPage() {
   const rates = (pricing ?? []) as (Pricing & { founding_seats?: number })[];
 
   // A published page replaces what is written below.
+  // Built in the page builder and published: that is the page.
+  const built = await builtPage("membership");
+  if (built)
+    return (
+      <PublicPage active="/membership">
+        <BuiltDoc doc={built.doc} />
+      </PublicPage>
+    );
+
   const page = await livePage("membership");
 
   if (page) {

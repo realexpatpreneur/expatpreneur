@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const supabase = await createClient();
-    const [{ data: villages }, { data: articles }] = await Promise.all([
+    const [{ data: villages }, { data: articles }, { data: built }] = await Promise.all([
       // Not every Village. /villages/[slug] answers not found for a
       // paused or an archived one, so publishing them here hands a search
       // engine a page that 404s.
@@ -52,10 +52,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .select("slug, published_at")
         .eq("status", "published")
         .eq("member_only", false),
+      // Pages made in the page builder at addresses of their own.
+      supabase
+        .from("pages")
+        .select("path, updated_at, noindex")
+        .eq("kind", "page")
+        .eq("builtin", false)
+        .eq("status", "live"),
     ]);
 
     return [
       ...fixed,
+      ...(built ?? [])
+        .filter((p) => !p.noindex)
+        .map((p) => ({
+          url: `${siteUrl}${p.path}`,
+          lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
+          changeFrequency: "monthly" as const,
+          priority: 0.6,
+        })),
       ...(villages ?? []).map((v) => ({
         url: `${siteUrl}/villages/${v.slug}`,
         lastModified: v.updated_at ? new Date(v.updated_at) : new Date(),

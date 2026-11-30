@@ -1,12 +1,30 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import { paymentsOn } from "@/lib/payments";
 import { livePage } from "@/lib/pages";
 import { Blocks } from "@/components/blocks";
 import { createClient } from "@/lib/supabase/server";
 import { PublicPage } from "@/components/public-page";
 import { HomeDesign } from "@/components/home-design";
+import { builtPage } from "@/lib/pb/pages";
+import { BuiltDoc } from "@/components/pb/built";
+
+// The search details the home page was published with, if it has been.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("home", {});
+}
 
 // The home page, block for block as the prototype lays it out.
 export default async function HomePage() {
+  // Built in the page builder and published: that is the home page.
+  const built = await builtPage("home");
+  if (built)
+    return (
+      <PublicPage>
+        <BuiltDoc doc={built.doc} />
+      </PublicPage>
+    );
+
   const supabase = await createClient();
 
   const [

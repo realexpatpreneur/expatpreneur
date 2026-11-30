@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import Link from "next/link";
 import { PageBlocks } from "@/components/page-blocks";
 import { createClient } from "@/lib/supabase/server";
 import { PublicPage } from "@/components/public-page";
 import { ContactForm } from "./form";
 
-export const metadata = { title: "Contact, ExpatPreneurs Global" };
+const META: Metadata = { title: "Contact, ExpatPreneurs Global" };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("contact", META);
+}
 
 const TABS: [string, string][] = [
   ["general", "General"],
@@ -60,7 +68,7 @@ export default async function ContactPage({
 
   return (
     <PublicPage active="/contact">
-      <PageBlocks slug="contact">
+      <PageBlocks slug="contact" query={{ kind, village }}>
       <div className="d-page">
         <section style={{ padding: "56px 0 44px" }}>
           <div className="d-wrap">

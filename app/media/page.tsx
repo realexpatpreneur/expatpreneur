@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import { DualPage } from "@/components/dual-page";
 import { Ic } from "@/components/icon";
 import { myRoles } from "@/lib/roles";
@@ -10,11 +12,17 @@ import { createClient } from "@/lib/supabase/server";
 import { whoIsHere } from "@/lib/member";
 import { SubscribeForm } from "./subscribe-form";
 
-export const metadata = {
+const META: Metadata = {
   title: "Media, ExpatPreneurs Global",
   description:
     "Stories about members building a business away from home, and what they learned doing it.",
 };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("media", META);
+}
 
 // Photographs for pieces that have no cover of their own yet.
 const COVERS = [PHOTO.table, PHOTO.ines, PHOTO.members, PHOTO.julien, PHOTO.kristiane, PHOTO.reader];
@@ -184,7 +192,7 @@ export default async function MediaPage({
 
   return (
     <DualPage member={Boolean(me)} nav="/media" active="/media">
-      <PageBlocks data={{ articles: articles ?? [] }} slug="media">
+      <PageBlocks builder={false} data={{ articles: articles ?? [] }} slug="media">
         <section className={me ? "sec" : "pubsec hero-center"}>
           <h1>Media</h1>
           <p className="lead">Stories of members building away from home.</p>

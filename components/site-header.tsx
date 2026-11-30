@@ -5,6 +5,8 @@ import { Ic } from "@/components/icon";
 import { Logo } from "@/components/brand";
 import { Av } from "@/components/bits";
 import { menu, forWho } from "@/lib/menus";
+import { builtPage } from "@/lib/pb/pages";
+import { BuiltDoc } from "@/components/pb/built";
 
 const PUBNAV: [string, string][] = [
   ["/discover", "Discover"],
@@ -18,6 +20,15 @@ const PUBNAV: [string, string][] = [
 // in; signed in it offers the way to your own pages. The links across
 // the middle never change, so the site is always navigable from the top.
 export async function SiteHeader() {
+  // A header built in the page builder and published takes over.
+  const built = await builtPage("site-header");
+  if (built)
+    return (
+      <header className={`pb-sitehead${built.doc.settings?.sticky === false ? " pb-static" : ""}`}>
+        <BuiltDoc doc={built.doc} />
+      </header>
+    );
+
   const member = await currentMember();
 
   // The menu the Global team keeps, or the one written below if they

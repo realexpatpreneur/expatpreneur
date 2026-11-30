@@ -1,9 +1,18 @@
+import type { Metadata } from "next";
+import { pageMeta, builtPage } from "@/lib/pb/pages";
+import { BuiltDoc } from "@/components/pb/built";
 import Link from "next/link";
 import { PublicPage } from "@/components/public-page";
 import { livePage } from "@/lib/pages";
 import { Blocks } from "@/components/blocks";
 
-export const metadata = { title: "Terms of service, ExpatPreneurs Global" };
+const META: Metadata = { title: "Terms of service, ExpatPreneurs Global" };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("terms", META);
+}
 
 // The three legal pages sit together, as the prototype has them, so
 // somebody reading one can find the other two.
@@ -28,6 +37,15 @@ const PROSE = { marginTop: 10, fontSize: 16, lineHeight: 1.75, maxWidth: "68ch" 
 // currency and the membership page is where the current price is shown.
 export default async function TermsPage() {
   // A published page replaces what is written below.
+  // Built in the page builder and published: that is the page.
+  const built = await builtPage("terms");
+  if (built)
+    return (
+      <PublicPage>
+        <BuiltDoc doc={built.doc} />
+      </PublicPage>
+    );
+
   const page = await livePage("terms");
 
   if (page) {

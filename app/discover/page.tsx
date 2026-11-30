@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import Link from "next/link";
 import { PageBlocks } from "@/components/page-blocks";
 import { createClient } from "@/lib/supabase/server";
@@ -5,11 +7,17 @@ import { PublicPage } from "@/components/public-page";
 import { Arrow, Faces, GoArrow, PlayIcon, PHOTO, tintFor, initialsOf } from "@/components/design/parts";
 import { whenText, placeText } from "@/lib/events";
 
-export const metadata = {
+const META: Metadata = {
   title: "Discover, ExpatPreneurs Global",
   description:
     "The Villages, Circles, people and events of a network of people building a business away from home.",
 };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("discover", META);
+}
 
 const TABS: [string, string][] = [
   ["featured", "Featured"],

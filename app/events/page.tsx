@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import Link from "next/link";
 import { Ic } from "@/components/icon";
 import { myRoles } from "@/lib/roles";
@@ -21,7 +23,13 @@ import {
 import { SubscribeMenu } from "@/components/subscribe-menu";
 import { url } from "@/lib/email";
 
-export const metadata = { title: "Events, ExpatPreneurs Global" };
+const META: Metadata = { title: "Events, ExpatPreneurs Global" };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("events", META);
+}
 
 // Open to everyone. A visitor sees the events that are open to the
 // public; a member sees theirs, other Villages' and everything online.
@@ -265,7 +273,7 @@ export default async function EventsPage({
 
   return (
     <DualPage member={Boolean(member)} nav="/events" active="/events">
-      <PageBlocks data={{ events: events ?? [] }} slug="events">
+      <PageBlocks builder={false} data={{ events: events ?? [] }} slug="events">
       {member ? (
         <PageHead
           title="Events"

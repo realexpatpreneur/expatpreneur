@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import { paymentsOn } from "@/lib/payments";
 import Link from "next/link";
 import { PageBlocks } from "@/components/page-blocks";
@@ -7,7 +9,13 @@ import { ApplyForm } from "./form";
 import { WhyJoin } from "@/components/why-join";
 import { Faces, Pm, PHOTO } from "@/components/design/parts";
 
-export const metadata = { title: "Request an invitation, ExpatPreneurs Global" };
+const META: Metadata = { title: "Request an invitation, ExpatPreneurs Global" };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("apply", META);
+}
 
 const FREE_STEP: [string, string] = [
   "You are in",

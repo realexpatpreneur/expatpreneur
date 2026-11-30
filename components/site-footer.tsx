@@ -6,6 +6,8 @@ import { currentMember } from "@/lib/member";
 import { Ic } from "@/components/icon";
 import { LogoPlain } from "@/components/brand";
 import { SubscribeForm } from "@/app/media/subscribe-form";
+import { builtPage } from "@/lib/pb/pages";
+import { BuiltDoc } from "@/components/pb/built";
 
 // pubFoot, as the prototype writes it: brand and newsletter across the
 // top, five columns of links, then the small print.
@@ -26,6 +28,15 @@ function Col({ title, items }: { title: string; items: React.ReactNode[] }) {
 const SOCIAL: [string, string, string][] = [];
 
 export async function SiteFooter() {
+  // A footer built in the page builder and published takes over.
+  const built = await builtPage("site-footer");
+  if (built)
+    return (
+      <div className="pb-sitefoot">
+        <BuiltDoc doc={built.doc} />
+      </div>
+    );
+
   // Each column shows the menu the Global team keeps, or the links
   // written below if they have not made one.
   const saved: Record<string, MenuItem[]> = Object.fromEntries(

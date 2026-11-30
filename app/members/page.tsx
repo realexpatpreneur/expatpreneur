@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import { DualPage } from "@/components/dual-page";
 import { SearchField } from "@/components/search-field";
 import { PageBlocks } from "@/components/page-blocks";
@@ -10,11 +12,17 @@ import { SubscribeForm } from "@/app/media/subscribe-form";
 import { PublicPage } from "@/components/public-page";
 import { Arrow, Faces, PHOTO, tintFor, initialsOf } from "@/components/design/parts";
 
-export const metadata = {
+const META: Metadata = {
   title: "Members, ExpatPreneurs Global",
   description:
     "Members who chose to be listed publicly, across every Village.",
 };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("members", META);
+}
 
 export default async function PublicMembersPage({
   searchParams,
@@ -286,7 +294,7 @@ export default async function PublicMembersPage({
 
   return (
     <DualPage member={Boolean(me)} nav="/directory" active="/members">
-      <PageBlocks data={{ people: people ?? [] }} slug="members">
+      <PageBlocks builder={false} data={{ people: people ?? [] }} slug="members">
         <section className={me ? "sec" : "pubsec hero-center"}>
           <h1>Members</h1>
           <p className="lead">

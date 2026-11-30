@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pb/pages";
 import { DualPage } from "@/components/dual-page";
 import { Ic } from "@/components/icon";
 import { Art, iconOf, verbOf } from "@/components/media-art";
@@ -10,7 +12,13 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser } from "@/lib/member";
 
-export const metadata = { title: "Watch and Listen, ExpatPreneurs Global" };
+const META: Metadata = { title: "Watch and Listen, ExpatPreneurs Global" };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("watch", META);
+}
 
 // Photographs for pieces that have no cover of their own yet.
 const COVERS = [PHOTO.kristiane, PHOTO.ines, PHOTO.members, PHOTO.table, PHOTO.julien, PHOTO.reader];
@@ -250,7 +258,7 @@ export default async function WatchPage({
 
   return (
     <DualPage member={Boolean(user)} nav="/watch" active="/watch">
-      <PageBlocks slug="watch">
+      <PageBlocks builder={false} slug="watch">
         <section className={user ? "sec" : "pubsec hero-center"}>
           <h1>Watch and Listen</h1>
           <p className="lead">Members on building away from home.</p>

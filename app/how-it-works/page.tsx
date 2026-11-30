@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { pageMeta, builtPage } from "@/lib/pb/pages";
+import { BuiltDoc } from "@/components/pb/built";
 import { paymentsOn } from "@/lib/payments";
 import Link from "next/link";
 import { MembershipLink } from "@/components/membership-link";
@@ -7,7 +10,13 @@ import { PublicPage } from "@/components/public-page";
 import { createClient } from "@/lib/supabase/server";
 import { Arrow, Faces, PHOTO } from "@/components/design/parts";
 
-export const metadata = { title: "How it works, ExpatPreneurs Global" };
+const META: Metadata = { title: "How it works, ExpatPreneurs Global" };
+
+// What the code says, unless the page has been published from the page
+// builder with its own search details.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta("how", META);
+}
 
 const FREE_STEP: [string, string] = [
   "You are in",
@@ -34,6 +43,15 @@ const said: Record<string, [string, string]> = {
 export default async function HowItWorksPage() {
   const free = !(await paymentsOn());
   // A published page replaces what is written below.
+  // Built in the page builder and published: that is the page.
+  const built = await builtPage("how");
+  if (built)
+    return (
+      <PublicPage active="/how-it-works">
+        <BuiltDoc doc={built.doc} />
+      </PublicPage>
+    );
+
   const page = await livePage("how");
 
   if (page) {

@@ -41,6 +41,7 @@ const MEMBER_ONLY = [
   "/lead",
   "/admin",
   "/global",
+  "/builder",
 ];
 
 // These are open to everybody, and several of them show a member more
