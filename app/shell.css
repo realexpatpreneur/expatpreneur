@@ -2310,3 +2310,37 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .tg-row{flex-wrap:wrap}
   .mapp.ws .tg-row-t{flex-basis:calc(100% - 48px)}
 }
+
+/* ------------------------------------------------------------ a test task, set out to read */
+.mapp.ws .tk-flow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:860px}
+.mapp.ws .tk-flow .tk-main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.mapp.ws .tk-task-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.mapp.ws .tk-task-head h2{margin:0}
+.mapp.ws .tk-task-head .tk-start{margin:0}
+.mapp.ws .tx{font-size:14.5px;line-height:1.6;color:var(--s-text)}
+.mapp.ws .tx h3{display:flex;align-items:center;gap:8px;margin:22px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--s-sub)}
+.mapp.ws .tx h3::after{content:"";flex:1;height:1px;background:var(--s-line)}
+.mapp.ws .tx > h3:first-child{margin-top:8px}
+.mapp.ws .tx p{margin:0 0 8px}
+.mapp.ws .tx ol{margin:0;padding:0;list-style:none;counter-reset:tx;display:grid;gap:8px}
+.mapp.ws .tx ol li{position:relative;padding-left:34px;counter-increment:tx}
+.mapp.ws .tx ol li::before{content:counter(tx);position:absolute;left:0;top:1px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F1F2F4;font-size:11.5px;font-weight:700;color:var(--s-ink)}
+.mapp.ws .tx ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.mapp.ws .tx ul li{position:relative;padding-left:20px}
+.mapp.ws .tx ul li::before{content:"";position:absolute;left:6px;top:10px;width:6px;height:6px;border-radius:50%;background:#A9B0B8}
+.mapp.ws .tx .tx-ui{font-weight:600;color:var(--s-ink);background:#F3F6FC;border:1px solid #DCE4F3;border-radius:6px;padding:0 5px;white-space:nowrap}
+.mapp.ws .tx-compact{font-size:13.5px}
+.mapp.ws .tk-expect{margin-top:18px;padding:14px 16px;border-radius:12px;background:#F2F8F6;border:1px solid #D5EBE4}
+.mapp.ws .tk-expect h3{margin:0 0 4px;font-size:13px;font-weight:600;color:#1F8A70}
+.mapp.ws .tk-expect p{margin:0;font-size:14px;line-height:1.55;color:var(--s-ink)}
+.mapp.ws .tk-edit > summary{list-style:none;cursor:pointer;display:grid;gap:2px}
+.mapp.ws .tk-edit > summary::-webkit-details-marker{display:none}
+.mapp.ws .tk-edit > summary h2{display:flex;align-items:center;gap:8px;margin:0}
+.mapp.ws .tk-edit > summary h2::after{content:"";width:8px;height:8px;border-right:2px solid var(--s-sub);border-bottom:2px solid var(--s-sub);transform:rotate(-45deg);margin-left:4px;transition:transform .15s}
+.mapp.ws .tk-edit[open] > summary h2::after{transform:rotate(45deg)}
+.mapp.ws .tk-edit > summary span{font-size:13px;color:var(--s-sub)}
+.mapp.ws .tk-edit[open] > summary{margin-bottom:12px}
+@container app (max-width: 860px){
+  .mapp.ws .tx .tx-ui{white-space:normal}
+  .mapp.ws .tk-task-head{flex-wrap:wrap}
+}

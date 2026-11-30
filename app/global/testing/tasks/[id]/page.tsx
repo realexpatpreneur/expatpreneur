@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { timeAgo } from "@/lib/member";
 import { TASK_COLUMNS, RUN_COLUMNS, RESULT_WORD, stage, testerIds, type TestTask, type TestRun } from "@/lib/testing";
 import { TaskForm } from "../../forms";
+import { TaskText } from "@/components/task-text";
 
 export const metadata = { title: "A test task, the Global team" };
 
@@ -49,14 +50,31 @@ export default async function TestTaskEditPage({
 
       <div className="tk-grid">
         <div className="tk-main">
-          <section className="tk-card">
-            <h2>The task</h2>
+          <section className="tk-card tk-task">
+            <div className="tk-task-head">
+              <h2>How testers see it</h2>
+              <span className="tt-area">{task.area ?? "No area"}</span>
+            </div>
+            <TaskText text={task.instructions} />
+            {task.expected ? (
+              <div className="tk-expect">
+                <h3>What should happen</h3>
+                <p>{task.expected}</p>
+              </div>
+            ) : null}
+          </section>
+
+          <details className="tk-card tk-edit">
+            <summary>
+              <h2>Edit the task</h2>
+              <span>Title, steps, start page, priority, status and who it is for</span>
+            </summary>
             <TaskForm
               task={task}
               testers={(people ?? []).filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, full_name: p.full_name }))}
               chosen={(chosen ?? []).map((c) => c.profile_id as string)}
             />
-          </section>
+          </details>
         </div>
         <aside className="tk-side">
           <section className="tk-card">

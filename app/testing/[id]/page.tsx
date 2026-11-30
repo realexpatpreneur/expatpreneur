@@ -18,6 +18,7 @@ import {
 } from "@/lib/testing";
 import { takeTask, giveBack } from "../actions";
 import { ReportForm } from "../forms";
+import { TaskText } from "@/components/task-text";
 
 export const metadata = { title: "A test task, ExpatPreneurs Global" };
 
@@ -56,7 +57,7 @@ export default async function TestTaskPage({ params }: { params: Promise<{ id: s
         <h1>{task.title}</h1>
       </section>
 
-      <div className="tk-grid">
+      <div className="tk-flow">
         <div className="tk-main">
           {run?.review === "needs_more" ? (
             <div className="tk-review more">
@@ -76,6 +77,25 @@ export default async function TestTaskPage({ params }: { params: Promise<{ id: s
               </div>
             </div>
           ) : null}
+
+          <section className="tk-card tk-task">
+            <div className="tk-task-head">
+              <h2>The task</h2>
+              {task.start_path ? (
+                <Link className="btn btn-ghost btn-sm tk-start" href={task.start_path} target="_blank">
+                  Open the start page
+                  <Ic name="external" />
+                </Link>
+              ) : null}
+            </div>
+            <TaskText text={task.instructions} />
+            {task.expected ? (
+              <div className="tk-expect">
+                <h3>What should happen</h3>
+                <p>{task.expected}</p>
+              </div>
+            ) : null}
+          </section>
 
           {!run ? (
             task.status === "open" ? (
@@ -155,24 +175,6 @@ export default async function TestTaskPage({ params }: { params: Promise<{ id: s
           )}
         </div>
 
-        <aside className="tk-side">
-          <section className="tk-card">
-            <h2>What to do</h2>
-            <p className="tk-text">{task.instructions}</p>
-            {task.expected ? (
-              <>
-                <h3>What should happen</h3>
-                <p className="tk-text">{task.expected}</p>
-              </>
-            ) : null}
-            {task.start_path ? (
-              <Link className="btn btn-ghost tk-start" href={task.start_path} target="_blank">
-                Start here
-                <Ic name="external" />
-              </Link>
-            ) : null}
-          </section>
-        </aside>
       </div>
     </WorkspaceShell>
   );

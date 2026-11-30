@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { timeAgo } from "@/lib/member";
 import { TASK_COLUMNS, RUN_COLUMNS, RESULT_WORD, stage, shotLinks, type TestTask, type TestRun } from "@/lib/testing";
 import { ReviewForm } from "../../forms";
+import { TaskText } from "@/components/task-text";
 
 export const metadata = { title: "A test report, the Global team" };
 
@@ -126,19 +127,22 @@ export default async function TestRunPage({ params }: { params: Promise<{ id: st
           </section>
 
           {task ? (
-            <section className="tk-card">
-              <h2>The task</h2>
-              <p className="tk-text">{task.instructions}</p>
+            <details className="tk-card tk-edit">
+              <summary>
+                <h2>The task</h2>
+                <span>What the tester was asked to do</span>
+              </summary>
+              <TaskText text={task.instructions} compact />
               {task.expected ? (
-                <>
+                <div className="tk-expect">
                   <h3>What should happen</h3>
-                  <p className="tk-text">{task.expected}</p>
-                </>
+                  <p>{task.expected}</p>
+                </div>
               ) : null}
               <Link className="btn btn-ghost tk-start" href={`/global/testing/tasks/${task.id}`}>
                 Edit the task
               </Link>
-            </section>
+            </details>
           ) : null}
         </aside>
       </div>

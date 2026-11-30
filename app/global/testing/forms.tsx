@@ -54,7 +54,7 @@ export function TaskForm({
         <span>What to do</span>
         <textarea
           name="instructions"
-          rows={5}
+          rows={18}
           required
           defaultValue={task?.instructions ?? ""}
           placeholder={"1. Sign out\n2. Open the Paris event\n3. Register as a guest and pay"}
