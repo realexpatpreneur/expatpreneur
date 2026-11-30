@@ -268,10 +268,16 @@ export function IntroduceForm({
   lookingFor,
   canHelpWith,
   name,
+  fullName,
+  avatar = null,
+  villageName = null,
 }: {
   lookingFor: string;
   canHelpWith: string;
   name: string;
+  fullName?: string;
+  avatar?: string | null;
+  villageName?: string | null;
 }) {
   const [state, action, pending] = useActionState<PostState, FormData>(
     createPost,
@@ -286,27 +292,61 @@ export function IntroduceForm({
     .join("\n\n");
 
   return (
-    <form action={action} className="panel">
-      {state.error ? <div className="flag hold">{state.error}</div> : null}
+    <form action={action} className="ob-card">
       <input type="hidden" name="kind" value="introduction" />
-
-      <label className="field">
-        <span>Your introduction</span>
-        <input name="title" required defaultValue={`${name} has joined`} />
-      </label>
-
-      <label className="field">
-        <span>In your own words</span>
-        <textarea name="body" rows={6} required defaultValue={body} />
-        <span className="hint">
-          Written from what you told us when you asked to join. Change
-          anything you like before it goes up.
+      <div className="ob-head">
+        <span className="ob-ic">
+          <Ic name="hand" />
         </span>
-      </label>
+        <div>
+          <h2>Say hello first</h2>
+          <p>
+            Written from your answers. Post it so {villageName ? `${villageName} Village` : "your Village"} can meet you.
+          </p>
+        </div>
+      </div>
 
-      <button className="btn btn-primary" type="submit" disabled={pending}>
-        {pending ? "Posting" : "Post your introduction"}
-      </button>
+      <div className="ob-body">
+        {state.error ? <div className="flag hold">{state.error}</div> : null}
+        <div className="in-post">
+          <div className="in-who">
+            <Av name={fullName ?? name} src={avatar} />
+            <span>
+              <b>{fullName ?? name}</b>
+              <small>Introduction · to {villageName ? `${villageName} Village` : "your Village"}</small>
+            </span>
+          </div>
+          <label className="sr-only" htmlFor="intro-title">
+            Your introduction
+          </label>
+          <input
+            id="intro-title"
+            className="in-title"
+            name="title"
+            required
+            defaultValue={`${name} has joined`}
+          />
+          <label className="sr-only" htmlFor="intro-body">
+            In your own words
+          </label>
+          <textarea
+            id="intro-body"
+            className="in-body"
+            name="body"
+            rows={5}
+            required
+            defaultValue={body}
+            placeholder="What you do, what you can help with, and what you are looking for."
+          />
+        </div>
+      </div>
+
+      <div className="ob-foot">
+        <span>Written from what you told us when you asked to join. Change anything before it goes up.</span>
+        <button className="btn btn-primary" type="submit" disabled={pending}>
+          {pending ? "Posting" : "Post your introduction"}
+        </button>
+      </div>
     </form>
   );
 }

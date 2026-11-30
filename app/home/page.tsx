@@ -283,33 +283,20 @@ export default async function MemberHomePage() {
         </div>
       </div>
 
-      {askScope ? (
-        <section className="m-ask-scope">
-          <span className="m-ask-ic" aria-hidden="true">
-            <Ic name="globe" />
-          </span>
-          <div>
-            <h2 className="m-h2">Where do you take part?</h2>
-            <p className="m-muted">
-              Choose once. You can change it any time in Settings.
-            </p>
-            <ScopeForm scope={null} villageName={villageName} />
-          </div>
-        </section>
-      ) : null}
-
-      {toIntroduce ? (
-        <section style={{ marginTop: 32 }}>
-          <h2 className="m-h2">Say hello first</h2>
-          <p className="m-muted" style={{ margin: "6px 0 14px", fontSize: 15 }}>
-            Written from your answers. Post it so your Village can meet you.
-          </p>
-          <IntroduceForm
-            name={firstName}
-            lookingFor={(profile.looking_for ?? "").trim()}
-            canHelpWith={(profile.can_help_with ?? "").trim()}
-          />
-        </section>
+      {askScope || toIntroduce ? (
+        <div className="ob-stack">
+          {askScope ? <ScopeForm scope={null} villageName={villageName} framed /> : null}
+          {toIntroduce ? (
+            <IntroduceForm
+              name={firstName}
+              fullName={profile.full_name}
+              avatar={profile.avatar_url ?? null}
+              villageName={villageName}
+              lookingFor={(profile.looking_for ?? "").trim()}
+              canHelpWith={(profile.can_help_with ?? "").trim()}
+            />
+          ) : null}
+        </div>
       ) : null}
 
       <div className="m-feedgrid">

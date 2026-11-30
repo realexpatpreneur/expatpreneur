@@ -298,8 +298,8 @@ export async function saveScope(
   if (!user) redirect("/login?next=/settings");
 
   const choice = String(formData.get("scope") ?? "");
-  if (choice !== "local" && choice !== "both") {
-    return { error: "Choose one of the two." };
+  if (choice !== "local" && choice !== "both" && choice !== "global") {
+    return { error: "Choose one of the three." };
   }
 
   const { data: me } = await supabase

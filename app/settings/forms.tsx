@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   saveAccount,
   saveProfile,
@@ -13,6 +13,7 @@ import {
   type SettingsState,
 } from "./actions";
 import { Uploader } from "@/components/uploader";
+import { Ic } from "@/components/icon";
 import { Combo } from "@/components/combo";
 import { TIMEZONES } from "@/lib/lists/timezones";
 import { COUNTRIES } from "@/lib/lists/countries";
@@ -419,32 +420,86 @@ export function LeaveForm() {
 export function ScopeForm({
   scope,
   villageName,
+  framed = false,
 }: {
   scope: string | null;
   villageName: string | null;
+  // On the home page the choice is its own card, with a heading and the
+  // button in a bar along the bottom. In Settings it sits in a panel.
+  framed?: boolean;
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveScope, {});
-  const here = villageName ? `${villageName} Village` : "My Village";
-  return (
-    <form action={action} className="stack" style={{ gap: 10, marginTop: 12 }}>
-      <label className="check">
-        <input type="radio" name="scope" value="local" defaultChecked={scope === "local"} />
-        <span>
-          <b>{here} only</b>
-          <small>My city, its Circles and its events.</small>
-        </span>
-      </label>
-      <label className="check">
-        <input type="radio" name="scope" value="both" defaultChecked={scope === "both"} />
-        <span>
-          <b>{here} and the Global Village</b>
-          <small>My city, plus global events, an online Circle and members in every Village.</small>
-        </span>
-      </label>
+  const [picked, setPicked] = useState(scope ?? "");
+  const city = villageName ?? "Your city";
+  const choices: [string, string, string, string][] = [
+    ["local", "pin", `${city} only`, "Your city, its Circles and its events."],
+    ["both", "rings", `${city} and Global`, "Your city, plus global events, an online Circle and members in every Village."],
+    ["global", "globe", "Global only", "Online: global events, an online Circle and members in every Village, without the city side."],
+  ];
+
+  const options = (
+    <div className="sc-opts" role="radiogroup" aria-label="Where you take part">
+      {choices.map(([value, icon, title, line]) => (
+        <label className="sc-opt" key={value}>
+          <input
+            type="radio"
+            name="scope"
+            value={value}
+            checked={picked === value}
+            onChange={() => setPicked(value)}
+          />
+          <span className="sc-ic">
+            <Ic name={icon} />
+          </span>
+          <b>{title}</b>
+          <small>{line}</small>
+          <span className="sc-tick" aria-hidden>
+            <Ic name="check" />
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+
+  const flags = (
+    <>
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       {state.done ? <div className="flag ok">Saved.</div> : null}
+    </>
+  );
+
+  if (framed) {
+    return (
+      <form action={action} className="ob-card">
+        <div className="ob-head">
+          <span className="ob-ic">
+            <Ic name="globe" />
+          </span>
+          <div>
+            <h2>Where do you take part?</h2>
+            <p>Choose once. You can change it any time in Settings.</p>
+          </div>
+        </div>
+        <div className="ob-body">
+          {options}
+          {flags}
+        </div>
+        <div className="ob-foot">
+          <span>{picked ? "You can change this later." : "Pick one to carry on."}</span>
+          <button className="btn btn-primary" type="submit" disabled={pending || !picked}>
+            {pending ? "Saving" : "Save"}
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form action={action} className="sc-form">
+      {options}
+      {flags}
       <div>
-        <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>
+        <button className="btn btn-primary btn-sm" type="submit" disabled={pending || !picked}>
           {pending ? "Saving" : "Save"}
         </button>
       </div>
