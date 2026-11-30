@@ -2396,3 +2396,33 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .pg-acts{width:100%}
   .mapp.ws .pg-acts .btn{flex:1;justify-content:center}
 }
+
+/* Test tasks in groups: who the tester needs to be, then the kind of test. */
+.mapp.ws .tq-jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:24px 0 8px}
+.mapp.ws .tq-jump a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--s-line);border-radius:12px;background:#FFFFFF;color:var(--s-ink);text-decoration:none}
+.mapp.ws .tq-jump a:hover{border-color:var(--s-ink)}
+.mapp.ws .tq-jump b{font-size:14px}
+.mapp.ws .tq-jump small{font-size:12.5px;color:#667085}
+.mapp.ws .tq-group{margin-top:18px;border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF;scroll-margin-top:72px}
+.mapp.ws .tq-group > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px}
+.mapp.ws .tq-group > summary::-webkit-details-marker{display:none}
+.mapp.ws .tq-group > summary::before{content:"";width:8px;height:8px;border-right:2px solid #98A2B3;border-bottom:2px solid #98A2B3;transform:rotate(-45deg);flex:none;transition:transform .15s}
+.mapp.ws .tq-group[open] > summary::before{transform:rotate(45deg)}
+.mapp.ws .tq-group[open] > summary{border-bottom:1px solid var(--s-line)}
+.mapp.ws .tq-head{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.mapp.ws .tq-head b{font-size:16px}
+.mapp.ws .tq-head small{font-size:13px;color:#667085}
+.mapp.ws .tq-prog{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.mapp.ws .tq-prog small{font-size:12.5px;color:#475467;white-space:nowrap}
+.mapp.ws .tq-bar{display:block;width:140px;height:6px;border-radius:99px;background:#EEF0F3;overflow:hidden}
+.mapp.ws .tq-bar i{display:block;height:100%;background:#2F8F77;border-radius:inherit}
+.mapp.ws .tq-kind{padding:14px 18px 18px}
+.mapp.ws .tq-kind + .tq-kind{border-top:1px dashed var(--s-line)}
+.mapp.ws .tq-kind h3{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#667085}
+.mapp.ws .tq-kind .tg-rows{border-radius:10px}
+@container app (max-width: 860px){
+  .mapp.ws .tq-group > summary{flex-wrap:wrap}
+  .mapp.ws .tq-prog{align-items:flex-start;width:100%;padding-left:24px}
+  .mapp.ws .tq-bar{width:100%}
+  .mapp.ws .tq-kind{padding:12px 12px 14px}
+}

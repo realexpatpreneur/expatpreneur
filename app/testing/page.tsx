@@ -10,6 +10,8 @@ import {
   RESULT_WORD,
   PRIORITY_WORD,
   stage,
+  groupTasks,
+  LEVEL_ABOUT,
   type TestTask,
   type TestRun,
 } from "@/lib/testing";
@@ -66,13 +68,17 @@ export default async function TestingPage() {
     .sort((a, b) => (b.submitted_at ?? "").localeCompare(a.submitted_at ?? ""));
   const accepted = mine.filter((r) => r.review === "accepted").length;
   const taskOf = (id: string) => all.find((t) => t.id === id);
+  // Every task the tester can see or has worked on, in groups. Tasks the
+  // team has asked more on sit at the top as well.
+  const shown = all.filter((t) => t.status === "open" || runFor(t.id));
+  const groups = groupTasks(shown, (t) => t);
 
-  const card = (task: TestTask, run: TestRun | null) => {
+  const card = (task: TestTask, run: TestRun | null, withArea = true) => {
     const s = stage(run);
     return (
       <Link className="tt-card" href={`/testing/${task.id}`} key={task.id}>
         <span className="tt-card-top">
-          {task.area ? <i className="tt-area">{task.area}</i> : null}
+          {withArea && task.area ? <i className="tt-area">{task.area}</i> : null}
           {task.priority !== "normal" ? <i className={`tt-pri ${task.priority}`}>{PRIORITY_WORD[task.priority]}</i> : null}
           <i className={`tt-stage ${s.key}`}>{s.word}</i>
         </span>
@@ -140,38 +146,53 @@ export default async function TestingPage() {
         </section>
       ) : null}
 
-      {doing.length ? (
-        <section className="tt-sec">
-          <h2>In progress</h2>
-          <div className="tt-grid">
-            {doing.map((r) => {
-              const t = taskOf(r.task_id);
-              return t ? card(t, r) : null;
-            })}
-          </div>
-        </section>
-      ) : null}
+      {groups.length ? (
+        <nav className="tq-jump" aria-label="Jump to a group">
+          {groups.map((g) => {
+            const done = g.tasks.filter((t) => runFor(t.id)?.submitted_at).length;
+            return (
+              <a key={g.level} href={`#level-${g.level.replace(/\s+/g, "-").toLowerCase()}`}>
+                <b>{g.level}</b>
+                <small>
+                  {done} of {g.tasks.length} sent
+                </small>
+              </a>
+            );
+          })}
+        </nav>
+      ) : (
+        <p className="tt-none">Nothing to take yet. New tasks show up here, and you get a notification.</p>
+      )}
 
-      <section className="tt-sec">
-        <h2>To take</h2>
-        {toTake.length ? (
-          <div className="tt-grid">{toTake.map((t) => card(t, null))}</div>
-        ) : (
-          <p className="tt-none">Nothing new to take. New tasks show up here, and you get a notification.</p>
-        )}
-      </section>
-
-      {sent.length ? (
-        <section className="tt-sec">
-          <h2>Sent</h2>
-          <div className="tt-grid">
-            {sent.map((r) => {
-              const t = taskOf(r.task_id);
-              return t ? card(t, r) : null;
-            })}
-          </div>
-        </section>
-      ) : null}
+      {groups.map((g) => {
+        const done = g.tasks.filter((t) => runFor(t.id)?.submitted_at).length;
+        const left = g.tasks.filter((t) => !runFor(t.id)).length;
+        return (
+          <details className="tq-group" key={g.level} id={`level-${g.level.replace(/\s+/g, "-").toLowerCase()}`} open={left > 0}>
+            <summary>
+              <span className="tq-head">
+                <b>{g.level}</b>
+                <small>{LEVEL_ABOUT[g.level] ?? ""}</small>
+              </span>
+              <span className="tq-prog">
+                <small>
+                  {left ? `${left} to take, ` : ""}
+                  {done} of {g.tasks.length} sent
+                </small>
+                <span className="tq-bar" aria-hidden="true">
+                  <i style={{ width: `${Math.round((done / g.tasks.length) * 100)}%` }} />
+                </span>
+              </span>
+            </summary>
+            {g.kinds.map((k) => (
+              <section className="tq-kind" key={k.kind}>
+                <h3>{k.kind}</h3>
+                <div className="tt-grid">{k.tasks.map((t) => card(t, runFor(t.id), false))}</div>
+              </section>
+            ))}
+          </details>
+        );
+      })}
     </WorkspaceShell>
   );
 }

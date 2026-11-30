@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { timeAgo } from "@/lib/member";
 import { readableDate } from "@/lib/labels";
-import { TASK_COLUMNS, RUN_COLUMNS, RESULT_WORD, stage, type TestTask, type TestRun } from "@/lib/testing";
+import { TASK_COLUMNS, RUN_COLUMNS, RESULT_WORD, stage, groupTasks, LEVEL_ABOUT, type TestTask, type TestRun } from "@/lib/testing";
 import { TaskForm, AddTesterForm } from "./forms";
 import { EndRole } from "../forms";
 
@@ -45,6 +45,7 @@ export default async function GlobalTestingPage({
     .filter((t) => t.person);
   const testerIds = new Set(testers.map((t) => t.person!.id));
   const taskOf = (id: string) => all.find((t) => t.id === id);
+  const groups = groupTasks(all, (t) => t);
 
   const counts = {
     waiting: reports.filter((r) => stage(r).key === "waiting").length,
@@ -166,34 +167,65 @@ export default async function GlobalTestingPage({
           {all.length === 0 ? (
             <p className="tt-none">No tasks yet. Write the first one with New task.</p>
           ) : (
-            <div className="tg-rows">
-              {all.map((t) => {
-                const mine = reports.filter((r) => r.task_id === t.id);
-                const passed = mine.filter((r) => r.result === "passed" && r.submitted_at).length;
-                const failed = mine.filter((r) => r.result && r.result !== "passed" && r.submitted_at).length;
-                return (
-                  <Link className="tg-row" key={t.id} href={`/global/testing/tasks/${t.id}`}>
-                    <span className={`tg-dot ${t.status}`} aria-hidden />
-                    <span className="tg-row-t">
-                      <b>{t.title}</b>
+            <>
+              <nav className="tq-jump" aria-label="Jump to a group">
+                {groups.map((g) => (
+                  <a key={g.level} href={`#level-${g.level.replace(/\s+/g, "-").toLowerCase()}`}>
+                    <b>{g.level}</b>
+                    <small>
+                      {g.tasks.length} {g.tasks.length === 1 ? "task" : "tasks"}, {g.tasks.filter((t) => reports.some((r) => r.task_id === t.id && r.submitted_at)).length} with reports
+                    </small>
+                  </a>
+                ))}
+              </nav>
+              {groups.map((g) => (
+                <details className="tq-group" key={g.level} id={`level-${g.level.replace(/\s+/g, "-").toLowerCase()}`} open>
+                  <summary>
+                    <span className="tq-head">
+                      <b>{g.level}</b>
+                      <small>{LEVEL_ABOUT[g.level] ?? ""}</small>
+                    </span>
+                    <span className="tq-prog">
                       <small>
-                        {[
-                          t.area,
-                          t.status === "open" ? "Open" : t.status === "draft" ? "Draft" : "Closed",
-                          t.for_everyone ? "every tester" : "chosen testers",
-                          t.due_on ? `by ${readableDate(t.due_on)}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {g.tasks.length} {g.tasks.length === 1 ? "task" : "tasks"}
                       </small>
                     </span>
-                    <i className="tg-count">{mine.length} taken</i>
-                    {passed ? <i className="tg-res passed">{passed} passed</i> : null}
-                    {failed ? <i className="tg-res failed">{failed} not passed</i> : null}
-                  </Link>
-                );
-              })}
-            </div>
+                  </summary>
+                  {g.kinds.map((k) => (
+                    <section className="tq-kind" key={k.kind}>
+                      <h3>{k.kind}</h3>
+                      <div className="tg-rows">
+                        {k.tasks.map((t) => {
+                          const mine = reports.filter((r) => r.task_id === t.id);
+                          const passed = mine.filter((r) => r.result === "passed" && r.submitted_at).length;
+                          const failed = mine.filter((r) => r.result && r.result !== "passed" && r.submitted_at).length;
+                          return (
+                            <Link className="tg-row" key={t.id} href={`/global/testing/tasks/${t.id}`}>
+                              <span className={`tg-dot ${t.status}`} aria-hidden />
+                              <span className="tg-row-t">
+                                <b>{t.title}</b>
+                                <small>
+                                  {[
+                                    t.status === "open" ? "Open" : t.status === "draft" ? "Draft" : "Closed",
+                                    t.for_everyone ? "every tester" : "chosen testers",
+                                    t.due_on ? `by ${readableDate(t.due_on)}` : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </small>
+                              </span>
+                              <i className="tg-count">{mine.length} taken</i>
+                              {passed ? <i className="tg-res passed">{passed} passed</i> : null}
+                              {failed ? <i className="tg-res failed">{failed} not passed</i> : null}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ))}
+                </details>
+              ))}
+            </>
           )}
         </section>
       ) : null}

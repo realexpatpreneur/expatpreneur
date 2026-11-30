@@ -127,3 +127,51 @@ export async function tellTheTeam(runId: string, who: string, title: string, res
     // As above.
   }
 }
+
+// ------------------------------------------------------------------ groups
+// Tasks are grouped by who the tester needs to be, then by the kind of
+// test. A task's area reads "Member · Visual flow"; the "Start here"
+// tasks come first in each group.
+
+export const LEVELS = ["Visitor", "Member", "Local Admin", "Global Admin"] as const;
+const KINDS = ["Start here", "Visual flow", "Functionality"];
+
+export const LEVEL_ABOUT: Record<string, string> = {
+  Visitor: "The public website, not signed in",
+  Member: "The member workspace",
+  "Local Admin": "Running a Village",
+  "Global Admin": "Running the whole network",
+  Other: "Tasks without a level",
+};
+
+export type TaskGroup<T> = { level: string; kinds: { kind: string; tasks: T[] }[]; tasks: T[] };
+
+export function levelOf(task: Pick<TestTask, "area">) {
+  const level = (task.area ?? "").split("·")[0].trim();
+  return (LEVELS as readonly string[]).includes(level) ? level : "Other";
+}
+
+export function kindOf(task: Pick<TestTask, "area" | "title">) {
+  if (/^start here/i.test(task.title)) return "Start here";
+  const kind = (task.area ?? "").split("·")[1]?.trim();
+  return kind || "Other";
+}
+
+export function groupTasks<T>(items: T[], taskOf: (item: T) => Pick<TestTask, "area" | "title" | "priority">): TaskGroup<T>[] {
+  const rank: Record<string, number> = { high: 0, normal: 1, low: 2 };
+  const groups: TaskGroup<T>[] = [];
+  for (const level of [...LEVELS, "Other"]) {
+    const here = items.filter((i) => levelOf(taskOf(i)) === level);
+    if (!here.length) continue;
+    const kinds = [...KINDS, "Other"]
+      .map((kind) => ({
+        kind,
+        tasks: here
+          .filter((i) => kindOf(taskOf(i)) === kind || (kind === "Other" && !KINDS.includes(kindOf(taskOf(i)))))
+          .sort((a, b) => (rank[taskOf(a).priority] ?? 1) - (rank[taskOf(b).priority] ?? 1) || taskOf(a).title.localeCompare(taskOf(b).title)),
+      }))
+      .filter((k) => k.tasks.length);
+    groups.push({ level, kinds, tasks: here });
+  }
+  return groups;
+}
