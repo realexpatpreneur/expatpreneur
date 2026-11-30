@@ -27,12 +27,10 @@ export default async function NewPostPage({
         <span>/</span>
         <span>Post something</span>
       </nav>
-      <h1 style={{ margin: 0, fontSize: 32, fontWeight: 800, letterSpacing: "-.03em", lineHeight: 1.1 }}>
-        What do you need, or what can you give?
-      </h1>
-      <p style={{ margin: "10px 0 0", fontSize: 16, color: "#3B4650", maxWidth: "60ch" }}>
-        Ask for what you need, or offer what you know. No pitching.
-      </p>
+      <section className="sec">
+        <h1>What do you need, or what can you give?</h1>
+        <p className="lead">Ask for what you need, or offer what you know. No pitching.</p>
+      </section>
       <PostForm
         villageName={member.villageName}
         name={member.full_name}

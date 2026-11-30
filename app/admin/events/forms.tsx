@@ -15,6 +15,7 @@ import { Combo } from "@/components/combo";
 import { utcToZoned } from "@/lib/events";
 import { TIMEZONES } from "@/lib/lists/timezones";
 import { platformOf } from "@/lib/meeting";
+import { Choice, Toggle, stepProps } from "@/components/staged-form";
 
 type Option = { value: string; label: string };
 
@@ -425,73 +426,6 @@ export function EventForm({
         ) : null}
       </div>
     </form>
-  );
-}
-
-// What a step's section carries: its name, so a field can be traced back to
-// it, and whether it is hidden.
-function stepProps(key: string, hidden: boolean) {
-  return {
-    "data-step": key,
-    id: `evf-step-${key}`,
-    role: "tabpanel",
-    "aria-labelledby": `evf-tab-${key}`,
-    hidden,
-  };
-}
-
-// A choice shown as a card, with its own dot for the selected one.
-function Choice({
-  name,
-  value,
-  label,
-  note,
-  defaultChecked,
-  checked,
-  onChange,
-}: {
-  name: string;
-  value: string;
-  label: string;
-  note?: string;
-  defaultChecked?: boolean;
-  checked?: boolean;
-  onChange?: () => void;
-}) {
-  return (
-    <label className="evf-opt">
-      <input
-        type="radio"
-        name={name}
-        value={value}
-        {...(checked === undefined ? { defaultChecked } : { checked, onChange })}
-      />
-      <b>{label}</b>
-      {note ? <small>{note}</small> : null}
-    </label>
-  );
-}
-
-// A yes or no setting, as a switch on a row of a list.
-function Toggle({
-  name,
-  label,
-  note,
-  defaultChecked,
-}: {
-  name: string;
-  label: string;
-  note?: string;
-  defaultChecked?: boolean;
-}) {
-  return (
-    <label className="evf-toggle">
-      <span>
-        <b>{label}</b>
-        {note ? <small>{note}</small> : null}
-      </span>
-      <input type="checkbox" role="switch" name={name} defaultChecked={defaultChecked} />
-    </label>
   );
 }
 

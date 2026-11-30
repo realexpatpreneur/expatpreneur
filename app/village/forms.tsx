@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Av } from "@/components/bits";
+import { Ic } from "@/components/icon";
 import { createPost, replyToPost, closePost, type PostState } from "./actions";
 
 const TOPICS = ["Suppliers", "Hiring", "Licensing", "Banking", "Expertise", "Introductions"];
@@ -37,36 +38,40 @@ export function PostForm({
   const ready = title.trim().length > 0 && body.trim().length > 0;
 
   return (
-    <div className="m-postgrid">
-      <form action={action}>
-        {state.error ? <div className="m-flag">{state.error}</div> : null}
+    <div className="ao-grid">
+      <form action={action} className="ao-card">
+        {state.error ? <div className="flag hold">{state.error}</div> : null}
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="reach" value={reach} />
 
-        <div className="m-two" role="radiogroup" aria-label="Are you asking or offering?">
-          <button type="button" role="radio" aria-checked={ask} className="m-choice" onClick={() => setKind("ask")}>
-            <span className="m-radio" />
-            <span>
-              <b>Ask</b>
-              <span className="d">You need a supplier, an introduction or an answer.</span>
-            </span>
-          </button>
-          <button type="button" role="radio" aria-checked={!ask} className="m-choice" onClick={() => setKind("offer")}>
-            <span className="m-radio" />
-            <span>
-              <b>Offer</b>
-              <span className="d">You have time, a resource, a space or know how to share.</span>
-            </span>
-          </button>
+        <div className="ao-sec">
+          <div className="ao-seg" role="radiogroup" aria-label="Are you asking or offering?">
+            <button type="button" role="radio" aria-checked={ask} onClick={() => setKind("ask")}>
+              <Ic name="hand" />
+              Ask
+            </button>
+            <button type="button" role="radio" aria-checked={!ask} onClick={() => setKind("offer")}>
+              <Ic name="heart" />
+              Offer
+            </button>
+          </div>
+          <p className="ao-seg-note">
+            {ask
+              ? "You need a supplier, an introduction or an answer."
+              : "You have time, a resource, a space or know how to share."}
+          </p>
         </div>
 
-        <div className="m-fld">
-          <label className="m-lab" htmlFor="post-title">
-            Title<small>One line that says it</small>
+        <div className="ao-sec">
+          <label className="ao-lab" htmlFor="post-title">
+            Title
+            <small>
+              {title.length} / 120
+            </small>
           </label>
           <input
             id="post-title"
-            className="m-inp"
+            className="ao-inp ao-title"
             name="title"
             required
             maxLength={120}
@@ -74,140 +79,120 @@ export function PostForm({
             onChange={(e) => setTitle(e.target.value)}
             placeholder={ask ? "Looking for a customs broker who knows food imports" : "A free hour on pricing for anyone launching a service"}
           />
-          <div className="m-count">
-            <span>Members see this first</span>
-            <span>{title.length} / 120</span>
-          </div>
-        </div>
-
-        <div className="m-fld">
-          <label className="m-lab" htmlFor="post-body">
+          <label className="ao-lab" htmlFor="post-body" style={{ marginTop: 18 }}>
             The detail
           </label>
           <textarea
             id="post-body"
-            className="m-inp"
+            className="ao-inp"
             name="body"
             required
+            rows={6}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder={ask ? "What you have tried, by when, and what a good answer looks like" : "What you are offering, to whom, and how to take you up on it"}
           />
         </div>
 
-        <div className="m-fld">
-          <span className="m-lab">What is it about?</span>
-          <div className="m-cats">
+        <div className="ao-sec">
+          <span className="ao-lab">What is it about?</span>
+          <div className="ao-chips">
             {TOPICS.map((t) => (
               <button
                 key={t}
                 type="button"
-                className="m-cat"
+                className="ao-chip"
                 aria-pressed={topic === t}
                 onClick={() => setTopic(topic === t ? "" : t)}
               >
                 {t}
               </button>
             ))}
+            <input
+              className="ao-inp ao-own"
+              name={TOPICS.includes(topic) ? undefined : "category"}
+              value={TOPICS.includes(topic) ? "" : topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Or name it yourself"
+              aria-label="Topic"
+            />
+            {TOPICS.includes(topic) ? <input type="hidden" name="category" value={topic} /> : null}
           </div>
-          <input
-            className="m-inp"
-            name="category"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="Or name it yourself"
-            aria-label="Topic"
-          />
         </div>
 
-        <div className="m-fld">
-          <span className="m-lab">Who should see it?</span>
-          <div className="m-two" role="radiogroup" aria-label="Who should see it?">
-            <button type="button" role="radio" aria-checked={reach === "village"} className="m-choice" onClick={() => setReach("village")}>
-              <span className="m-radio" />
+        <div className="ao-sec">
+          <span className="ao-lab">Who should see it?</span>
+          <div className="ao-reach" role="radiogroup" aria-label="Who should see it?">
+            <button type="button" role="radio" aria-checked={reach === "village"} onClick={() => setReach("village")}>
+              <span className="ao-dot" />
               <span>
-                <b style={{ fontSize: 15 }}>{villageName ? `${villageName} Village only` : "My Village only"}</b>
-                <span className="d">The people you see at events</span>
+                <b>{villageName ? `${villageName} Village only` : "My Village only"}</b>
+                <small>The people you see at events</small>
               </span>
             </button>
-            <button type="button" role="radio" aria-checked={reach === "all_villages"} className="m-choice" onClick={() => setReach("all_villages")}>
-              <span className="m-radio" />
+            <button type="button" role="radio" aria-checked={reach === "all_villages"} onClick={() => setReach("all_villages")}>
+              <span className="ao-dot" />
               <span>
-                <b style={{ fontSize: 15 }}>Every Village</b>
-                <span className="d">Best for markets you are entering</span>
+                <b>Every Village</b>
+                <small>Best for markets you are entering</small>
               </span>
             </button>
           </div>
-          <p className="m-hint">
-            Members in other Villages can read either way. Replying across
-            Villages is part of Village Membership.
+          <p className="ao-hint">
+            Members in other Villages can read either way. Replying across Villages is part of Village Membership.
           </p>
         </div>
 
-        <div className="m-foot">
-          <button className="btn btn-primary" type="submit" disabled={pending || !ready} style={{ height: 44, padding: "0 20px", fontSize: 14, opacity: ready ? 1 : 0.45 }}>
-            {pending ? "Posting" : ask ? "Post your Ask" : "Post your Offer"}
-          </button>
-          <Link className="btn btn-ghost" href="/my-village" style={{ height: 44, padding: "0 18px", fontSize: 14 }}>
+        <div className="ao-foot">
+          <span>No pitching. You can mark it sorted later.</span>
+          <Link className="btn btn-ghost" href="/my-village">
             Cancel
           </Link>
-          <span className="m-muted" style={{ fontSize: 13, marginLeft: "auto" }}>
-            No pitching. You can mark it sorted later.
-          </span>
+          <button className="btn btn-primary" type="submit" disabled={pending || !ready}>
+            {pending ? "Posting" : ask ? "Post your Ask" : "Post your Offer"}
+          </button>
         </div>
       </form>
 
-      <aside className="m-preview">
-        <span className="m-kind m-muted">How it will look in the feed</span>
-        <div className="m-pv" style={{ marginTop: 12 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "44px minmax(0,1fr)", gap: 14 }}>
-            <Av name={name} src={avatar} className="av-lg" />
-            <div style={{ minWidth: 0 }}>
-              <div className="m-meta">
+      <aside className="ao-side">
+        <div className="ao-pv">
+          <small className="ao-pv-label">Preview</small>
+          <div className="ao-pv-post">
+            <div className="ao-pv-who">
+              <Av name={name} src={avatar} />
+              <span>
                 <b>{name}</b>
-                {headline ? <span className="m-muted">{headline}</span> : null}
-                <span className="m-muted">just now</span>
-              </div>
-              <span className={`m-kind ${ask ? "m-ask" : "m-offer"}`} style={{ display: "inline-block", marginTop: 6 }}>
-                {ask ? "Ask" : "Offer"}
-                {topic.trim() ? <span className="m-muted" style={{ letterSpacing: ".06em" }}>, {topic.trim()}</span> : null}
+                <small>{[headline, "just now"].filter(Boolean).join(" · ")}</small>
               </span>
-              <h3 className={title.trim() ? "" : "m-ghost"}>
-                {title.trim() || (ask ? "Your Ask appears here" : "Your Offer appears here")}
-              </h3>
-              {body.trim() ? <p>{body}</p> : null}
-              <div className="m-muted" style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid #E3E6EA", fontSize: 13 }}>
-                {reach === "village" ? `Seen by ${here}` : "Seen in every Village"}
-              </div>
+            </div>
+            <span className={`ao-kind ${ask ? "ask" : "offer"}`}>
+              {ask ? "Ask" : "Offer"}
+              {topic.trim() ? ` · ${topic.trim()}` : ""}
+            </span>
+            <h3 className={title.trim() ? "" : "ao-ghost"}>
+              {title.trim() || (ask ? "Your Ask appears here" : "Your Offer appears here")}
+            </h3>
+            {body.trim() ? <p>{body}</p> : <p className="ao-ghost">The detail shows here.</p>}
+            <div className="ao-pv-foot">
+              <Ic name={reach === "village" ? "pin" : "globe"} />
+              {reach === "village" ? `Seen by ${here}` : "Seen in every Village"}
             </div>
           </div>
         </div>
 
-        <div style={{ marginTop: 28 }}>
-          <b style={{ fontSize: 15 }}>Posts that get answered</b>
-          <div className="m-steps">
-            <div>
-              <span>1</span>
-              <span>
-                <b style={{ color: "#0F1419" }}>Name the thing.</b> A photographer
-                who has shot hotel rooms beats any creatives.
-              </span>
-            </div>
-            <div>
-              <span>2</span>
-              <span>
-                <b style={{ color: "#0F1419" }}>Give a date.</b> People reply
-                faster when they know it is this week.
-              </span>
-            </div>
-            <div>
-              <span>3</span>
-              <span>
-                <b style={{ color: "#0F1419" }}>Close the loop.</b> Mark it sorted
-                and say who helped. It is how trust builds here.
-              </span>
-            </div>
-          </div>
+        <div className="ao-tips">
+          <b>Posts that get answered</b>
+          <ol>
+            <li>
+              <b>Name the thing.</b> A photographer who has shot hotel rooms beats any creatives.
+            </li>
+            <li>
+              <b>Give a date.</b> People reply faster when they know it is this week.
+            </li>
+            <li>
+              <b>Close the loop.</b> Mark it sorted and say who helped. It is how trust builds here.
+            </li>
+          </ol>
         </div>
       </aside>
     </div>

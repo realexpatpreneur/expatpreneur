@@ -8,6 +8,8 @@ import { MemberForm } from "../forms";
 import { Crumbs } from "@/components/crumbs";
 import { Av } from "@/components/bits";
 import { Ic } from "@/components/icon";
+import { say, roleLabel, memberStatusLabel, readableDate } from "@/lib/labels";
+import { profileOf } from "@/lib/names";
 
 export default async function AdminMemberPage({
   params,
@@ -100,7 +102,7 @@ export default async function AdminMemberPage({
       : "Complimentary, given by hand, with no reason on file.";
   } else if (carrying.length) {
     openness = "Open";
-    because = `The ${carrying.join(" and ")} role carries membership on its own. The Complimentary box below does not decide this, and unticking it changes nothing. End the role on the Leadership page to take the access away.`;
+    because = `The ${carrying.map((r) => say(roleLabel, r)).join(" and ")} role carries membership on its own. The Complimentary box below does not decide this, and unticking it changes nothing. End the role on the Leadership page to take the access away.`;
   } else {
     openness = "Closed";
     because =
@@ -144,73 +146,168 @@ export default async function AdminMemberPage({
       places_left: c.places_left as number,
     }));
 
+  const circleName = (circles ?? []).find((c) => c.circle_id === member.circle_id)?.name as string | undefined;
+  const planWord = member.plan === "paid" ? "Paid" : member.complimentary ? "Complimentary" : "Member";
+  const roleWords = held.map((r) => say(roleLabel, r));
+
+  // Only what they filled in, then one line naming what is still empty,
+  // rather than a column of "Not given".
+  const about: [string, string][] = (
+    [
+      ["Business", member.business_name],
+      ["Industry", member.industry],
+      ["Can help with", member.can_help_with],
+      ["Looking for", member.looking_for],
+    ] as [string, string | null][]
+  ).filter((row): row is [string, string] => Boolean(row[1]));
+  const lists: [string, string[]][] = (
+    [
+      ["Nationalities", member.nationalities ?? []],
+      ["Languages", member.languages ?? []],
+    ] as [string, string[]][]
+  ).filter(([, v]) => v.length > 0);
+  const empty = [
+    !member.phone && "phone",
+    !member.business_name && "business",
+    !member.industry && "industry",
+    !(member.nationalities ?? []).length && "nationalities",
+    !(member.languages ?? []).length && "languages",
+    !member.can_help_with && "what they can help with",
+    !member.looking_for && "what they are looking for",
+  ].filter(Boolean) as string[];
+  const phoneDigits = (member.phone ?? "").replace(/[^0-9]/g, "");
+
   return (
     <main className="wrap">
       <Crumbs trail={[["Members", "/admin/members"], [member.full_name]]} />
-      <section className="biz-hero person-hero">
+
+      <section className="am-hero">
         <Av name={member.full_name} src={member.avatar_url ?? null} />
-        <div className="biz-hero-t">
-          <span className="tile-kicker">
-            {[village?.name ? `${village.name} Village` : null, member.status].filter(Boolean).join(" · ")}
-          </span>
+        <div className="am-hero-t">
           <h1>{member.full_name}</h1>
           <p>{member.headline || member.business_name || "Member"}</p>
+          <div className="am-pills">
+            <span className={`am-pill ${inPlace ? "ok" : "off"}`}>
+              <i />
+              {say(memberStatusLabel, member.status)}
+            </span>
+            {village?.name ? (
+              <span className="am-pill">
+                <Ic name="pin" />
+                {village.name} Village
+              </span>
+            ) : null}
+            <span className={`am-pill ${member.circle_id ? "" : "warn"}`}>
+              <Ic name="rings" />
+              {circleName ?? (member.circle_id ? "In a Circle" : "Not in a Circle")}
+            </span>
+            <span className="am-pill">
+              <Ic name="card" />
+              {planWord}
+            </span>
+            {roleWords.map((r) => (
+              <span className="am-pill role" key={r}>
+                <Ic name="shield" />
+                {r}
+              </span>
+            ))}
+          </div>
         </div>
-        <div className="ws-head-act">
+        <div className="am-act">
           <Link className="btn btn-ghost" href={`/messages/${id}`}>
+            <Ic name="chat" />
             Message
           </Link>
           <Link className="btn btn-ghost" href={`/members/${id}`}>
-            Their profile
+            {profileOf(member.full_name)}
             <Ic name="arrowr" />
           </Link>
         </div>
       </section>
+
+      <div className={`am-verdict ${openness === "Open" ? "open" : "closed"}`}>
+        <span className="am-verdict-ic">
+          <Ic name={openness === "Open" ? "check" : "lock"} />
+        </span>
+        <div>
+          <b>Member side {openness.toLowerCase()}</b>
+          <p>{because}</p>
+        </div>
+      </div>
+
       {done ? <div className="flag ok" style={{ marginBottom: 16 }}>Saved.</div> : null}
 
-      <section className="sec">
-        <div className="gside">
-          <div className="panel">
-            <h3>What they told us</h3>
-            <dl className="kv">
-              <dt>Email</dt>
-              <dd>{member.email}</dd>
-              <dt>Phone</dt>
-              <dd>{member.phone || "Not given"}</dd>
-              <dt>Business</dt>
-              <dd>{member.business_name || "Not given"}</dd>
-              <dt>Industry</dt>
-              <dd>{member.industry || "Not given"}</dd>
-              <dt>Nationalities</dt>
-              <dd>{(member.nationalities ?? []).join(", ") || "Not given"}</dd>
-              <dt>Languages</dt>
-              <dd>{(member.languages ?? []).join(", ") || "Not given"}</dd>
-              <dt>Can help with</dt>
-              <dd>{member.can_help_with || "Not given"}</dd>
-              <dt>Looking for</dt>
-              <dd>{member.looking_for || "Not given"}</dd>
-              <dt>Joined</dt>
-              <dd>{member.joined_on || "Not recorded"}</dd>
-              <dt>Roles</dt>
-              <dd>
-                {(roles ?? []).map((r) => r.role).join(", ") || "Member"}
-              </dd>
-            </dl>
-          </div>
+      <div className="am-grid">
+        <div className="am-col">
+          <section className="am-card">
+            <h3>Contact</h3>
+            <div className="am-contact">
+              <a href={`mailto:${member.email}`}>
+                <span className="am-ic">
+                  <Ic name="mail" />
+                </span>
+                <span>
+                  <small>Email</small>
+                  <b>{member.email}</b>
+                </span>
+              </a>
+              {member.phone ? (
+                <a href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noreferrer">
+                  <span className="am-ic">
+                    <Ic name="phone" />
+                  </span>
+                  <span>
+                    <small>Phone and WhatsApp</small>
+                    <b>{member.phone}</b>
+                  </span>
+                </a>
+              ) : null}
+            </div>
+          </section>
 
-          {/* The right column is one grid child holding both, so the
-              verdict sits above the controls instead of being auto
-              placed into the next free cell under the left panel. */}
-          <div className="stack">
-          <div className="panel">
-            <h3>Where this stands</h3>
-            <dl className="kv">
-              <dt>Member side</dt>
-              <dd>
-                <b>{openness}.</b> {because}
-              </dd>
-              {isGlobal ? (
-                <>
+          <section className="am-card">
+            <h3>About them</h3>
+            {about.length || lists.length ? (
+              <dl className="am-dl">
+                {about.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+                {lists.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd className="am-chips">
+                      {v.map((x) => (
+                        <i key={x}>{x}</i>
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>Joined</dt>
+                  <dd>{member.joined_on ? readableDate(member.joined_on) : "Not recorded"}</dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="am-none">They have not filled in their profile yet.</p>
+            )}
+            {empty.length && (about.length || lists.length) ? (
+              <p className="am-missing">
+                <Ic name="info" />
+                Not filled in yet: {empty.join(", ")}.
+              </p>
+            ) : null}
+          </section>
+        </div>
+
+        <div className="am-col">
+          {isGlobal ? (
+            <section className="am-card">
+              <h3>Billing</h3>
+              <dl className="am-dl">
+                <div>
                   <dt>Subscription</dt>
                   <dd>
                     {sub
@@ -219,20 +316,22 @@ export default async function AdminMemberPage({
                             ? `, next payment ${asDate(sub.current_period_end)}`
                             : ", no renewal date recorded"
                         }${sub.cancel_at ? `, cancelling on ${asDate(sub.cancel_at)}` : ""}`
-                      : "Never subscribed."}
+                      : "Never subscribed"}
                   </dd>
-                  <dt>Last membership payment</dt>
+                </div>
+                <div>
+                  <dt>Last payment</dt>
                   <dd>
                     {lastPayment
                       ? `${money(lastPayment.amount_cents, lastPayment.currency)} on ${asDate(
                           lastPayment.created_at
                         )}, ${lastPayment.status}`
-                      : "None on record."}
+                      : "None on record"}
                   </dd>
-                </>
-              ) : null}
-            </dl>
-          </div>
+                </div>
+              </dl>
+            </section>
+          ) : null}
 
           <MemberForm
             id={id}
@@ -243,9 +342,8 @@ export default async function AdminMemberPage({
             complimentary={Boolean(member.complimentary)}
             complimentaryReason={member.complimentary_reason ?? null}
           />
-          </div>
         </div>
-      </section>
+      </div>
     </main>
   );
 }
