@@ -2426,3 +2426,7 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
   .mapp.ws .tq-bar{width:100%}
   .mapp.ws .tq-kind{padding:12px 12px 14px}
 }
+
+/* The workspace name when there is nothing to switch to. */
+.mapp.ws .ws-brand{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;text-decoration:none;color:inherit}
+.mapp.ws .ws-brand:hover{background:var(--s-hover)}

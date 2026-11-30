@@ -109,8 +109,40 @@ export function WorkspaceNav({
   return (
     <>
       <aside className="mside ws-side">
-        <details className="ws-switch" ref={switcher}>
-          <summary>
+        {/* Only people with more than one workspace get a switcher; for
+            everyone else the name is simply the way home. */}
+        {others.length ? (
+          <details className="ws-switch" ref={switcher}>
+            <summary>
+              <span className={`mark${dark ? " alt" : ""}`} aria-hidden="true">
+                EP
+              </span>
+              <span className="ws-switch-t">
+                <b>ExpatPreneurs</b>
+                <small>{sub ?? thisName}</small>
+              </span>
+              <Ic name="chevd" />
+            </summary>
+            <div className="ws-menu">
+              <span className="ws-menu-l">Workspaces</span>
+              <Link className="ws-menu-i on" href={WORKSPACE_START[kind] ?? "/home"}>
+                {thisName}
+                <Ic name="check" />
+              </Link>
+              {others.map(([k, , label]) => (
+                <Link key={k} className="ws-menu-i" href={WORKSPACE_START[k]}>
+                  {label}
+                </Link>
+              ))}
+              <i />
+              <Link className="ws-menu-i" href="/">
+                The website
+                <Ic name="external" />
+              </Link>
+            </div>
+          </details>
+        ) : (
+          <Link className="ws-switch ws-brand" href={WORKSPACE_START[kind] ?? "/home"}>
             <span className={`mark${dark ? " alt" : ""}`} aria-hidden="true">
               EP
             </span>
@@ -118,26 +150,8 @@ export function WorkspaceNav({
               <b>ExpatPreneurs</b>
               <small>{sub ?? thisName}</small>
             </span>
-            <Ic name="chevd" />
-          </summary>
-          <div className="ws-menu">
-            <span className="ws-menu-l">Workspaces</span>
-            <Link className="ws-menu-i on" href={WORKSPACE_START[kind] ?? "/home"}>
-              {thisName}
-              <Ic name="check" />
-            </Link>
-            {others.map(([k, , label]) => (
-              <Link key={k} className="ws-menu-i" href={WORKSPACE_START[k]}>
-                {label}
-              </Link>
-            ))}
-            <i />
-            <Link className="ws-menu-i" href="/">
-              The website
-              <Ic name="external" />
-            </Link>
-          </div>
-        </details>
+          </Link>
+        )}
 
         <nav className="ws-groups" aria-label="Pages">
           {groups.map((sp, i) =>
