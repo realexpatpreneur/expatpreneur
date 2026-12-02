@@ -687,6 +687,8 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws .biz-facts dt{font-size:13px;color:var(--s-sub)}
 .mapp.ws .biz-facts dd{margin:0;font-size:13.5px;color:var(--s-ink);overflow-wrap:anywhere}
 .mapp.ws .sf + :is(.filters,.tabs){margin-top:14px}
+/* Beside the search box, not under it: centred on the same line. */
+.mapp.ws .ws-tools > .sf + :is(.filters,.tabs){margin-top:0;min-height:46px;box-sizing:border-box;align-items:center}
 .mapp.ws .biz-hero-t{flex:1;min-width:0}
 .mapp.ws .biz-hero-t h1{margin:2px 0 0;font-size:26px;font-weight:600;letter-spacing:-.028em;color:var(--s-ink)}
 .mapp.ws .biz-hero-t p{margin:4px 0 0;font-size:14.5px;color:var(--s-sub)}

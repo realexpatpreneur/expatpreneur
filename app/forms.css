@@ -23,7 +23,7 @@
 
 /* Room between stacked fields, and between a field and whatever comes
    after it. Grids keep their own gap, so they are left alone. */
-.app *:not(.formgrid):not(.g2):not(.g3):not(.g4):not(.choicegrid):not(.stackform) > .field + .field,
+.app :where(:not(.formgrid, .g2, .g3, .g4, .choicegrid, .stackform)) > .field + .field,
 .app .field + .btn,
 .app .field + button,
 .app .field + .row,
@@ -204,7 +204,7 @@
    rather than the one above. A Save button sat 14px under the last
    field, close enough to look attached to it. */
 .app .field > span.hint{ margin-top:7px; line-height:1.45; }
-.app *:not(.formgrid):not(.g2):not(.g3):not(.g4):not(.choicegrid):not(.stackform) > .field + .field{ margin-top:18px; }
+.app :where(:not(.formgrid, .g2, .g3, .g4, .choicegrid, .stackform)) > .field + .field{ margin-top:18px; }
 .app form > .btn,
 .app form > button,
 .app .field + .btn,
@@ -214,6 +214,11 @@
 .app .formgrid + .row,
 .app .stackform + .btn,
 .app .stackform + .row{ margin-top:22px; }
+/* Fields side by side in a row line up along the top. The spacing
+   between stacked fields above used to outrank every row's own rules,
+   so the second field in a row sat 18px lower than the first. It is
+   kept light now, and rows say so directly. */
+.app :is(.row, [class$="-row"], [class*="-row "]) > .field{ margin-top:0; }
 /* ==== EP RHYTHM FORMS END ==== */
 
 /* The event form (app/admin/events/forms.tsx). One rhythm for every
