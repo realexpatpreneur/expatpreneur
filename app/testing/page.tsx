@@ -12,6 +12,7 @@ import {
   stage,
   groupTasks,
   LEVEL_ABOUT,
+  levelsFor,
   type TestTask,
   type TestRun,
 } from "@/lib/testing";
@@ -72,6 +73,9 @@ export default async function TestingPage() {
   // team has asked more on sit at the top as well.
   const shown = all.filter((t) => t.status === "open" || runFor(t.id));
   const groups = groupTasks(shown, (t) => t);
+  // The levels this tester tests, from their other roles (0109).
+  const levels = levelsFor(roles);
+  const levelWords = levels.length > 1 ? `${levels.slice(0, -1).join(", ")} and ${levels[levels.length - 1]}` : levels[0];
 
   const card = (task: TestTask, run: TestRun | null, withArea = true) => {
     const s = stage(run);
@@ -112,6 +116,9 @@ export default async function TestingPage() {
           <p>
             Take a task, try it as a member would, and report what happened in
             words and screenshots. Only you and the Global team see your reports.
+            {roles.includes("global_admin")
+              ? " You see the tasks for every part of the platform."
+              : ` You see the tasks for ${levelWords}, and any the Global team gives you.`}
           </p>
         </div>
         <div className="tt-stats">

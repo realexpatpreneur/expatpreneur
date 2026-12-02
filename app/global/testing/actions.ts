@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireGlobal } from "@/lib/access";
 import { record } from "@/lib/audit";
 import { notify } from "@/lib/notify";
-import { tellTestersAbout } from "@/lib/testing";
+import { tellTestersAbout, LEVELS, KINDS } from "@/lib/testing";
 
 export type TaskState = { error?: string; done?: string };
 
@@ -41,9 +41,17 @@ export async function saveTask(_prev: TaskState, formData: FormData): Promise<Ta
   const chosen = formData.getAll("testers").map(String).filter((v) => /^[0-9a-f-]{36}$/.test(v));
   if (!forEveryone && chosen.length === 0) return { error: "Choose at least one tester, or give it to every tester." };
 
+  // The area reads "Level · Kind", which decides which testers see it.
+  const level = String(formData.get("level") ?? "");
+  const kind = String(formData.get("kind") ?? "");
+  const area =
+    [(LEVELS as readonly string[]).includes(level) ? level : "", KINDS.includes(kind) ? kind : ""].filter(Boolean).join(" · ") ||
+    String(formData.get("area_keep") ?? "").trim() ||
+    null;
+
   const values = {
     title,
-    area: String(formData.get("area") ?? "").trim() || null,
+    area,
     instructions,
     expected: String(formData.get("expected") ?? "").trim() || null,
     start_path: cleanPath(String(formData.get("start_path") ?? "")),
@@ -87,12 +95,12 @@ export async function saveTask(_prev: TaskState, formData: FormData): Promise<Ta
   if (status === "open") {
     const opened = !before || before.status !== "open";
     if (opened) {
-      await tellTestersAbout({ id: taskId!, title, for_everyone: forEveryone });
+      await tellTestersAbout({ id: taskId!, title, for_everyone: forEveryone, area });
     } else if (!forEveryone) {
       const added = chosen.filter((p) => !previous.includes(p));
       await Promise.all(added.map((p) => notify(p, "test_task", "A new test task for you", title, `/testing/${taskId}`)));
     } else if (before && !before.for_everyone) {
-      await tellTestersAbout({ id: taskId!, title, for_everyone: true });
+      await tellTestersAbout({ id: taskId!, title, for_everyone: true, area });
     }
   }
 

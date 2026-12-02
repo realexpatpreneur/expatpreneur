@@ -5,7 +5,7 @@ import { Av } from "@/components/bits";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { timeAgo } from "@/lib/member";
-import { TASK_COLUMNS, RUN_COLUMNS, RESULT_WORD, stage, testerIds, type TestTask, type TestRun } from "@/lib/testing";
+import { TASK_COLUMNS, RUN_COLUMNS, RESULT_WORD, stage, testerIds, rolesOf, levelsFor, type TestTask, type TestRun } from "@/lib/testing";
 import { TaskForm } from "../../forms";
 import { TaskText } from "@/components/task-text";
 
@@ -39,6 +39,7 @@ export default async function TestTaskEditPage({
     ? await createAdminClient().from("profiles").select("id, full_name, avatar_url").in("id", everyone).order("full_name")
     : { data: [] as { id: string; full_name: string; avatar_url: string | null }[] };
   const who = (pid: string) => (people ?? []).find((p) => p.id === pid);
+  const roles = await rolesOf(ids);
 
   return (
     <main className="wrap">
@@ -65,7 +66,7 @@ export default async function TestTaskEditPage({
             </summary>
             <TaskForm
               task={task}
-              testers={(people ?? []).filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, full_name: p.full_name }))}
+              testers={(people ?? []).filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, full_name: p.full_name, tests: levelsFor(roles.get(p.id) ?? []) }))}
               chosen={(chosen ?? []).map((c) => c.profile_id as string)}
             />
           </details>

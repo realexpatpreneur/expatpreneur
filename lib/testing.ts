@@ -1,6 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notify } from "@/lib/notify";
+import { LEVELS, KINDS, levelsFor } from "@/lib/testing-levels";
+
+export { LEVELS, KINDS, LEVEL_ABOUT, levelsFor } from "@/lib/testing-levels";
 
 // Shared pieces of the tester program (0105).
 
@@ -87,12 +90,37 @@ async function holders(role: string) {
 
 export const testerIds = () => holders("tester");
 
-// A new task reaches the testers it is for.
-export async function tellTestersAbout(task: { id: string; title: string; for_everyone: boolean }) {
+// The roles each of these people holds right now.
+export async function rolesOf(ids: string[]) {
+  const out = new Map<string, string[]>();
+  if (!ids.length) return out;
+  const { data } = await createAdminClient()
+    .from("member_roles")
+    .select("profile_id, role")
+    .in("profile_id", ids)
+    .is("ended_at", null);
+  for (const r of data ?? []) {
+    const id = r.profile_id as string;
+    out.set(id, [...(out.get(id) ?? []), String(r.role)]);
+  }
+  return out;
+}
+
+// A new task reaches the testers it is for: the ones chosen for it, or,
+// for a task open to every tester, the testers whose roles cover its
+// level (the same rule the database keeps in 0109).
+export async function tellTestersAbout(task: { id: string; title: string; for_everyone: boolean; area?: string | null }) {
   try {
     let people: string[];
     if (task.for_everyone) {
-      people = await testerIds();
+      const all = await testerIds();
+      const level = levelOf({ area: task.area ?? null });
+      if (level === "Other" || !all.length) {
+        people = all;
+      } else {
+        const roles = await rolesOf(all);
+        people = all.filter((id) => levelsFor(roles.get(id) ?? []).includes(level));
+      }
     } else {
       const { data } = await createAdminClient()
         .from("test_task_testers")
@@ -132,17 +160,6 @@ export async function tellTheTeam(runId: string, who: string, title: string, res
 // Tasks are grouped by who the tester needs to be, then by the kind of
 // test. A task's area reads "Member · Visual flow"; the "Start here"
 // tasks come first in each group.
-
-export const LEVELS = ["Visitor", "Member", "Local Admin", "Global Admin"] as const;
-const KINDS = ["Start here", "Visual flow", "Functionality"];
-
-export const LEVEL_ABOUT: Record<string, string> = {
-  Visitor: "The public website, not signed in",
-  Member: "The member workspace",
-  "Local Admin": "Running a Village",
-  "Global Admin": "Running the whole network",
-  Other: "Tasks without a level",
-};
 
 export type TaskGroup<T> = { level: string; kinds: { kind: string; tasks: T[] }[]; tasks: T[] };
 

@@ -3,8 +3,18 @@
 import { useActionState, useState } from "react";
 import { saveTask, reviewRun, type TaskState } from "./actions";
 import { assignRole, type GlobalState } from "../actions";
+import { LEVELS, KINDS } from "@/lib/testing-levels";
 
-type Person = { id: string; full_name: string };
+type Person = { id: string; full_name: string; tests?: string[] };
+
+// A task's area reads "Level · Kind". An older area that does not is
+// kept as it was unless a level or kind is chosen.
+function readArea(area: string | null | undefined) {
+  const [a = "", b = ""] = (area ?? "").split("·").map((v) => v.trim());
+  const level = (LEVELS as readonly string[]).includes(a) ? a : "";
+  const kind = KINDS.includes(b) ? b : "";
+  return { level, kind, other: !level && !kind && area ? area : "" };
+}
 
 export function TaskForm({
   task,
@@ -28,6 +38,9 @@ export function TaskForm({
 }) {
   const [state, action, pending] = useActionState<TaskState, FormData>(saveTask, {});
   const [audience, setAudience] = useState(task && !task.for_everyone ? "chosen" : "everyone");
+  const was = readArea(task?.area);
+  const [level, setLevel] = useState(was.level);
+  const reach = testers.filter((p) => !level || (p.tests ?? []).includes(level)).length;
 
   return (
     <form action={action} className="tg-form">
@@ -39,10 +52,36 @@ export function TaskForm({
         <span>Title</span>
         <input name="title" required defaultValue={task?.title ?? ""} placeholder="Register for a paid event as a visitor" />
       </label>
-      <div className="g2">
+      {was.other ? <input type="hidden" name="area_keep" value={was.other} /> : null}
+      <div className="g3">
         <label className="field">
-          <span>Part of the platform</span>
-          <input name="area" defaultValue={task?.area ?? ""} placeholder="Events, Messages, Apply" />
+          <span>Who tests it</span>
+          <select name="level" value={level} onChange={(e) => setLevel(e.target.value)}>
+            <option value="">No level, every tester</option>
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <span className="hint">
+            {level
+              ? `Only testers who test ${level} see it, unless you choose testers below.`
+              : was.other
+                ? `Now filed under "${was.other}".`
+                : "Every tester sees it."}
+          </span>
+        </label>
+        <label className="field">
+          <span>Kind of test</span>
+          <select name="kind" defaultValue={was.kind}>
+            <option value="">Not set</option>
+            {KINDS.map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="field">
           <span>Start page</span>
@@ -97,7 +136,7 @@ export function TaskForm({
         <div className="tg-aud" role="radiogroup" aria-label="Who it is for">
           <label className={audience === "everyone" ? "on" : ""}>
             <input type="radio" name="audience" value="everyone" checked={audience === "everyone"} onChange={() => setAudience("everyone")} />
-            Every tester
+            {level ? `Every tester who tests ${level} (${reach})` : "Every tester"}
           </label>
           <label className={audience === "chosen" ? "on" : ""}>
             <input type="radio" name="audience" value="chosen" checked={audience === "chosen"} onChange={() => setAudience("chosen")} />
@@ -113,6 +152,7 @@ export function TaskForm({
                 <input type="checkbox" name="testers" value={p.id} defaultChecked={chosen.includes(p.id)} />
                 <span>
                   <b>{p.full_name}</b>
+                  {p.tests?.length ? <small>Tests {p.tests.join(", ")}</small> : null}
                 </span>
               </label>
             ))}

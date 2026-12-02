@@ -40,6 +40,18 @@ TO_GLOBAL = LOGIN + [
     "On a phone: tap \"More\" in the bottom bar, then under \"Your workspaces\" tap \"The Global team\".",
 ]
 
+TO_EDU = LOGIN + [
+    "At the very top of the left sidebar, click the box that says \"ExpatPreneurs\" with a small arrow. A list called \"Workspaces\" opens.",
+    "Choose \"Educator\". The page is called \"Your teaching\".",
+    "On a phone: tap \"More\" in the bottom bar, then tap \"Your teaching\".",
+]
+
+TO_PG = LOGIN + [
+    "At the very top of the left sidebar, click the box that says \"ExpatPreneurs\" with a small arrow. A list called \"Workspaces\" opens.",
+    "Choose \"Pods and Groups\". The page is called \"What you lead\".",
+    "On a phone: tap \"More\" in the bottom bar, then tap \"Pods and Groups you lead\".",
+]
+
 SEND = [
     "On your Testing page, open this task and choose \"Passed\", \"Failed\" or \"Blocked\".",
     "In \"What happened\", say what you did and what you saw, in order.",
@@ -59,6 +71,8 @@ WHO_VISITOR = "Nobody. You must not be signed in. " + PRIVATE
 WHO_MEMBER = "A member. You need a member account (an email and password) on the platform."
 WHO_ADMIN = "A Local Admin. Your account must hold the Local Admin role for a Village (the Global team gives it)."
 WHO_GLOBAL = "A Global Admin. Your account must hold the Global Admin role."
+WHO_EDU = "An Educator. Your account must hold the Educator role (the Global team gives it under Members and roles). A Local Admin tester asks the Global team for it before starting."
+WHO_PG = "A Pod or Group lead. You must lead a TEST Pod or Industry Group: the Global team names you under Groups and Pods, or approves a Pod you proposed."
 
 TEST_NAMES = "Wherever you type a name or a title, start it with TEST (for example \"TEST Amina Bello\"). This lets the team find and remove test data later."
 
@@ -71,6 +85,8 @@ ROLES = [
     (WHO_MEMBER, "Member"),
     (WHO_ADMIN, "Local Admin"),
     (WHO_GLOBAL, "Global Admin"),
+    (WHO_EDU, "Educator"),
+    (WHO_PG, "Pod or Group lead"),
 ]
 
 SIGN_IN = f"Go to {SITE}/login, type your email and password, and press \"Sign in\". You land on \"Feed\"; the left sidebar is your menu."
@@ -79,6 +95,8 @@ SIGN_IN = f"Go to {SITE}/login, type your email and password, and press \"Sign i
 WAYS_IN = [
     (TO_ADMIN, [SIGN_IN, "Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Local Admin\". On a phone: tap \"More\", then \"Admin workspace\"."]),
     (TO_GLOBAL, [SIGN_IN, "Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Global team\". On a phone: tap \"More\", then \"The Global team\"."]),
+    (TO_EDU, [SIGN_IN, "Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Educator\". On a phone: tap \"More\", then \"Your teaching\"."]),
+    (TO_PG, [SIGN_IN, "Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Pods and Groups\". On a phone: tap \"More\", then \"Pods and Groups you lead\"."]),
     (LOGIN, [SIGN_IN]),
 ]
 
@@ -90,6 +108,10 @@ def split_who(who):
         if who.startswith(full):
             extra = who[len(full):].strip()
             notes = [PRIVATE] if full == WHO_VISITOR else []
+            # For the Educator and the Pod or Group lead, what the account
+            # needs is not obvious, so it goes under Before you start.
+            if full in (WHO_EDU, WHO_PG):
+                notes.append(full.split(". ", 1)[1])
             if extra:
                 notes.append(extra)
             return label, notes
@@ -132,6 +154,8 @@ V, VF = "Visitor · Visual flow", "Visitor · Functionality"
 M, MF = "Member · Visual flow", "Member · Functionality"
 L, LF = "Local Admin · Visual flow", "Local Admin · Functionality"
 G, GF = "Global Admin · Visual flow", "Global Admin · Functionality"
+E, EF = "Educator · Visual flow", "Educator · Functionality"
+P, PF = "Pods and Groups · Visual flow", "Pods and Groups · Functionality"
 
 # ================================================================== START HERE
 
@@ -698,21 +722,6 @@ T.append(task(
     ],
     ["Whether your proposal is received.", "Whether the Pod page then says you asked, and the Pods list shows \"You asked to join\".", "Whether a full Pod says \"This Pod is full\" instead of offering to ask."],
     expected="The proposal waits for the Global team, and asking to join a Pod leaves a request for its lead rather than putting you straight in.",
-))
-
-T.append(task(
-    "Lead a Pod: accept, decline and look after members", MF, "/pods-and-groups", "high", WHO_MEMBER + " You must be the lead of a TEST Pod: the Global team names you under Groups and Pods, or approves a Pod you proposed. A second tester asks to join it.",
-    LOGIN + ["Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Pods and Groups\". On a phone: tap \"More\", then \"Pods and Groups you lead\"."],
-    [
-        "On \"What you lead\", find your TEST Pod and its request under \"Waiting for you\".",
-        "Press \"Add a line\", write a short welcome, then press \"Accept\".",
-        "Ask the second tester to withdraw and ask again, or ask a third to ask. This time press \"Decline\".",
-        "Open your Pod with \"Manage\". Under \"In it\", press \"Remove\" next to one person, then \"Take out\".",
-        "Under \"Settings\", change \"Places\", \"How often it meets\" and \"Ends on\", and press \"Save\".",
-        "Press \"Schedule a meeting\" and schedule one for next week.",
-    ],
-    ["Whether people from other Villages show their Village beside their name.", "Whether accepting fills a place and declining tells the person, with your line.", "Whether a full Pod refuses another accept.", "Whether the meeting appears under \"Coming up\"."],
-    expected="Requests arrive with the person's Village, accepting and declining work and each person is told, removing works, settings save, and the meeting is scheduled for the people in the Pod.",
 ))
 
 T.append(task(
@@ -1289,6 +1298,134 @@ T.append(task(
     expected="Only chosen testers see the task, the tester is told each decision, and ending the role removes their access.",
 ))
 
+# ------------------------------------------------------------------ Educator
+
+T.append(task(
+    "Start here: how the Educator workspace is laid out", E, "/educator", "high", WHO_EDU,
+    TO_EDU,
+    [
+        "Read the sidebar. Under \"Educator\": Overview, Learners, Sales, Payouts and Educator profile.",
+        "Open \"Overview\". It is called \"Your teaching\" and shows your courses, with \"New course\" at the top right.",
+        "Open each of the other pages in turn.",
+        "To go back to the member side, use the same \"ExpatPreneurs\" box and choose \"Member space\".",
+        "On a phone, the bottom bar shows \"Overview\", \"Learners\", \"Sales\" and \"More\".",
+    ],
+    [
+        "That every page opens and says what it is for.",
+        "That switching between \"Educator\" and \"Member space\" works both ways.",
+        "Whether \"New course\" is there. If you see a yellow note saying courses are written by Educators, your account does not hold the role yet: send the task back as \"Blocked\".",
+    ],
+    expected="You can switch into the Educator workspace and open every page in it.",
+))
+
+T.append(task(
+    "Educator pages on a computer and a phone", E, "/educator", "normal", WHO_EDU,
+    TO_EDU,
+    [
+        "On a computer, open Overview, Learners, Sales, Payouts and Educator profile.",
+        "Open one of your TEST courses and click through its tabs: Overview, Curriculum, Details, Price and access, and Learners.",
+        "Do the same on a phone.",
+    ],
+    VISUAL_LOOK,
+    expected="Every Educator page and every course tab looks tidy on a computer and on a phone.",
+))
+
+T.append(task(
+    "Build a recorded course: modules, lessons and a quiz", EF, "/educator/new", "high", WHO_EDU, TO_EDU,
+    [
+        "Press \"New course\". Choose \"Recorded\", fill in \"Title\" (start with TEST) and \"One line about it\", and press \"Start building\".",
+        "On \"Curriculum\", name your first module and press \"Add module\". Add a second one.",
+        "Under the first module, press \"Lesson\". Click the new lesson to open it.",
+        "Fill in \"Lesson title\", paste a YouTube or Vimeo link under \"Video\", write a few lines under \"Write the lesson\", and set \"Minutes\". Tick \"Free preview\" and \"Live for learners\". Add a small file under \"Files to download\". Press \"Save lesson\".",
+        "Back on Curriculum, move the lesson down and up with the arrows.",
+        "Under the second module, press \"Quiz\". Open it, set \"Pass mark, percent\", write two questions with their answers, and press \"Save questions\".",
+        "Press \"Preview\" at the top to see the course as a learner would.",
+    ],
+    [
+        "Whether the video shows inside the lesson.",
+        "Whether the length on Overview adds up from the lessons' minutes.",
+        "Whether the file can be downloaded in the preview.",
+        "Whether the free preview lesson is marked as such.",
+    ],
+    expected="The course is started, both modules and the lesson and quiz save, moving lessons works, and the preview shows the video, the file and the quiz.",
+))
+
+T.append(task(
+    "Price a course, publish it, and answer the Global team", EF, "/educator", "high",
+    WHO_EDU + " Use the TEST course from \"Build a recorded course: modules, lessons and a quiz\". A Global Admin tester reads it (see \"Approve a course from an educator\"); agree a time with them.",
+    TO_EDU + ["Open your TEST course."],
+    [
+        "On \"Details\", fill in what learners will get and who it is for, and press \"Save details\".",
+        "On \"Price and access\", set \"Price for everybody\" and \"Price for members\" (members should pay less), and press \"Save price and access\".",
+        "On \"Overview\", read the \"Ready to publish\" list. Use \"Add\" beside anything not ticked, until \"Publish\" can be pressed.",
+        "Press \"Publish\". The course now says \"Waiting for the Global team\".",
+        "When the Global team sends it back, read their note at the top of Overview, change the course, and press \"Publish\" again.",
+        "Once it says \"Published\", find it under Learning as a member. Then press \"Unpublish\" and check it leaves Learning.",
+    ],
+    [
+        "Whether \"Publish\" stays greyed out until the essentials are done.",
+        "Whether the course stays out of Learning until the Global team approves it.",
+        "Whether you are told when the Global team answers.",
+        "Whether the member and non-member prices show correctly on the course page.",
+    ],
+    expected="Publishing needs the essentials, the course waits for the Global team, their note reaches you, it goes live only once approved, and unpublishing takes it out of Learning.",
+))
+
+# ------------------------------------------------------------------ Pods and Groups
+
+T.append(task(
+    "Start here: the Pods and Groups workspace", P, "/pods-and-groups", "high", WHO_PG,
+    TO_PG,
+    [
+        "Read the sidebar. Under \"Pods and Groups\": Overview, Requests to join and Meetings.",
+        "On \"What you lead\", find \"Waiting for you\" (requests to join what you lead) and a card for each Pod or Group you lead, with \"Manage\".",
+        "Open \"Requests to join\" and \"Meetings\".",
+        "To go back to the member side, use the same \"ExpatPreneurs\" box and choose \"Member space\".",
+        "On a phone, the bottom bar shows \"Overview\", \"Requests\", \"Meetings\" and \"Member view\". Look at each page there too.",
+    ],
+    [
+        "That every page opens and shows only what you lead.",
+        "That switching between \"Pods and Groups\" and \"Member space\" works both ways.",
+    ] + VISUAL_LOOK,
+    expected="You can switch into the Pods and Groups workspace, open every page in it, and it shows only what you lead.",
+))
+
+T.append(task(
+    "Lead a Pod: accept, decline and look after members", PF, "/pods-and-groups", "high",
+    WHO_PG + " For this task it must be a Pod. A second tester asks to join it.",
+    TO_PG,
+    [
+        "On \"What you lead\", find your TEST Pod and its request under \"Waiting for you\".",
+        "Press \"Add a line\", write a short welcome, then press \"Accept\".",
+        "Ask the second tester to withdraw and ask again, or ask a third to ask. This time press \"Decline\".",
+        "Open your Pod with \"Manage\". Under \"In it\", press \"Remove\" next to one person, then \"Take out\".",
+        "Under \"Settings\", change \"Places\", \"How often it meets\" and \"Ends on\", and press \"Save\".",
+        "Press \"Schedule a meeting\" and schedule one for next week.",
+    ],
+    ["Whether people from other Villages show their Village beside their name.", "Whether accepting fills a place and declining tells the person, with your line.", "Whether a full Pod refuses another accept.", "Whether the meeting appears under \"Coming up\"."],
+    expected="Requests arrive with the person's Village, accepting and declining work and each person is told, removing works, settings save, and the meeting is scheduled for the people in the Pod.",
+))
+
+T.append(task(
+    "Lead an Industry Group: requests, members and settings", PF, "/pods-and-groups", "normal",
+    WHO_PG + " For this task it must be an Industry Group. A second tester asks to join it (see \"Ask to join an Industry Group, then leave it\").",
+    TO_PG,
+    [
+        "Open \"Requests to join\". Find the request under \"Waiting for you\" and press \"Accept\".",
+        "Open your Group with \"Manage\" on \"What you lead\". Check the person is now under \"In it\".",
+        "Under \"Settings\", change \"What it is about\", paste a link under \"WhatsApp group link\", and set \"Status\" to \"Paused, no new requests\". Press \"Save\".",
+        "Ask the second tester to open the Group page: they should see the WhatsApp link, and a person not in it should not be able to ask to join while it is paused.",
+        "Set \"Status\" back to \"Open, taking requests\" and save.",
+        "If you are not in the Group yourself, press \"Add myself\".",
+    ],
+    [
+        "Whether the answered request moves under \"Answered\".",
+        "Whether the WhatsApp link shows only to people in the Group.",
+        "Whether \"Paused\" stops new requests.",
+    ],
+    expected="Accepting puts the person in the Group, settings save, the WhatsApp link shows only to people in it, and pausing stops new requests.",
+))
+
 # ------------------------------------------------------------------ SQL
 
 # Titles changed from the first version, old title first.
@@ -1321,6 +1458,11 @@ PODS_ROUND = {"Ask to join an Industry Group, then leave it", "Propose a Pod, th
 if "--pods" in sys.argv:
     T = [t for t in T if t["title"] in PODS_ROUND]
 
+# python3 tasks_round_1.py --levels prints only the Educator and Pods and
+# Groups tasks, for the change that shows testers only their own levels.
+if "--levels" in sys.argv:
+    T = [t for t in T if t["area"].split(" · ")[0] in ("Educator", "Pods and Groups")]
+
 rows = []
 for t in T:
     for ch in "–—":
@@ -1331,14 +1473,27 @@ for t in T:
     )
 
 joined = ",\n".join(rows)
-print(f"""-- Tester program, round 1, third version: the top of each task names only
+HEAD = """-- Tester program, round 1, third version: the top of each task names only
 -- the role (Visitor, Member, Local Admin, Global Admin); anything else to
 -- arrange first, such as the private window, is under Before you start. The
 -- way in is two short steps, and the reporting line is one sentence.
 --
 -- Existing tasks are updated in place (their reports are kept); tasks that
 -- are not there yet are added. Safe to run more than once.
+"""
+if "--levels" in sys.argv:
+    HEAD = """-- Tester program: tasks for the Educator and Pods and Groups levels.
+-- Testers now see only the tasks for what they test (0109), so these two
+-- spaces get tasks of their own: four for the Educator workspace, three
+-- for Pods and Groups. "Lead a Pod: accept, decline and look after
+-- members" moves here from Member, with its report kept.
+--
+-- Existing tasks are updated in place (their reports are kept); tasks that
+-- are not there yet are added. Safe to run more than once. Run after
+-- 0109_testers_see_their_spaces.sql.
+"""
 
+print(HEAD + f"""
 with v(old_title, title, area, instructions, expected, start_path, priority) as (values
 {joined}
 ),

@@ -6,7 +6,18 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { timeAgo } from "@/lib/member";
 import { readableDate } from "@/lib/labels";
-import { TASK_COLUMNS, RUN_COLUMNS, RESULT_WORD, stage, groupTasks, LEVEL_ABOUT, type TestTask, type TestRun } from "@/lib/testing";
+import {
+  TASK_COLUMNS,
+  RUN_COLUMNS,
+  RESULT_WORD,
+  stage,
+  groupTasks,
+  LEVEL_ABOUT,
+  rolesOf,
+  levelsFor,
+  type TestTask,
+  type TestRun,
+} from "@/lib/testing";
 import { TaskForm, AddTesterForm } from "./forms";
 import { EndRole } from "../forms";
 
@@ -44,6 +55,9 @@ export default async function GlobalTestingPage({
     .map((r) => ({ role: r, person: who(r.profile_id as string) }))
     .filter((t) => t.person);
   const testerIds = new Set(testers.map((t) => t.person!.id));
+  // What each tester tests, from the roles they hold.
+  const roles = await rolesOf([...testerIds]);
+  const testsOf = (id: string) => levelsFor(roles.get(id) ?? []);
   const taskOf = (id: string) => all.find((t) => t.id === id);
   const groups = groupTasks(all, (t) => t);
 
@@ -161,7 +175,7 @@ export default async function GlobalTestingPage({
         <section className="tg-sec">
           <AddPanel label="New task">
             <div className="panel">
-              <TaskForm testers={testers.map((t) => ({ id: t.person!.id, full_name: t.person!.full_name }))} />
+              <TaskForm testers={testers.map((t) => ({ id: t.person!.id, full_name: t.person!.full_name, tests: testsOf(t.person!.id) }))} />
             </div>
           </AddPanel>
           {all.length === 0 ? (
@@ -236,6 +250,9 @@ export default async function GlobalTestingPage({
             <AddTesterForm people={(people ?? []).filter((p) => !testerIds.has(p.id))} />
             <p className="muted small" style={{ marginTop: 10 }}>
               Any member can be a tester, whatever else they do. You can also give the role from their page in Members and roles.
+              What a tester sees follows their other roles: the Global team tests everything, a Local Admin tests Local Admin and
+              Educator tasks, an Educator tests Educator tasks, a Pod or Group lead tests Pods and Groups tasks, and everybody else
+              tests Visitor and Member tasks. A task given to chosen testers reaches them whatever they test.
             </p>
           </div>
           {testers.length === 0 ? (
@@ -254,7 +271,11 @@ export default async function GlobalTestingPage({
                         <b>{person!.full_name}</b>
                       </Link>
                       <small>
-                        {[person!.headline, role.starts_on ? `tester since ${readableDate(role.starts_on as string)}` : null]
+                        {[
+                          `Tests ${testsOf(person!.id).join(", ")}`,
+                          person!.headline,
+                          role.starts_on ? `tester since ${readableDate(role.starts_on as string)}` : null,
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </small>
