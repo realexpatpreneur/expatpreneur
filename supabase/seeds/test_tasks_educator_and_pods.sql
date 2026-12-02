@@ -1,7 +1,8 @@
 -- Tester program: tasks for the Educator and Pods and Groups levels.
 -- Testers now see only the tasks for what they test (0109), so these two
 -- spaces get tasks of their own: four for the Educator workspace, six
--- for Pods and Groups. Every tester also tests the Member tasks (0110).
+-- for Pods and Groups. Every tester also tests the Visitor and Member
+-- tasks (0110).
 -- "Lead a Pod: accept, decline and look after members" moves here from
 -- Member, with its report kept.
 --

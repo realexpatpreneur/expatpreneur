@@ -250,10 +250,9 @@ export default async function GlobalTestingPage({
             <AddTesterForm people={(people ?? []).filter((p) => !testerIds.has(p.id))} />
             <p className="muted small" style={{ marginTop: 10 }}>
               Any member can be a tester, whatever else they do. You can also give the role from their page in Members and roles.
-              Every tester tests the member space. Beyond that, what a tester sees follows their other roles: the Global team tests
-              everything, a Local Admin also tests Local Admin and Educator tasks, an Educator also tests Educator tasks, a Pod or
-              Group lead also tests Pods and Groups tasks, and everybody else also tests Visitor tasks. A task given to chosen
-              testers reaches them whatever they test.
+              Every tester tests Visitor and Member tasks. Beyond that, what a tester sees follows their other roles: the Global team
+              tests everything, a Local Admin also tests Local Admin and Educator tasks, an Educator also tests Educator tasks, and a
+              Pod or Group lead also tests Pods and Groups tasks. A task given to chosen testers reaches them whatever they test.
             </p>
           </div>
           {testers.length === 0 ? (
