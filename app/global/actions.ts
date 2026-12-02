@@ -71,6 +71,28 @@ export async function assignRole(
   const profileId = String(formData.get("profile_id"));
   const role = String(formData.get("role"));
   const scopeId = String(formData.get("scope_id") ?? "") || null;
+
+  // A Pod Lead or an Industry Lead is the lead named on that Pod or
+  // Group. Naming them there gives the role for it (and ends the role of
+  // whoever led it before), so the two can never disagree.
+  if (role === "pod_lead" || role === "industry_lead") {
+    const thingId = String(formData.get("thing_id") ?? "");
+    if (!thingId) return { error: role === "pod_lead" ? "Choose the Pod they lead." : "Choose the Industry Group they lead." };
+    const table = role === "pod_lead" ? "pods" : "industry_groups";
+    const { data: changed, error: leadError } = await supabase
+      .from(table)
+      .update({ lead_id: profileId })
+      .eq("id", thingId)
+      .select("id, slug")
+      .maybeSingle();
+    if (leadError || !changed) return { error: "That did not save. Check the 0107 Pods and Groups update has been run." };
+    await record(admin.userId, "role.given", "profile", profileId, { role, scope: role === "pod_lead" ? "pod" : "group", scope_id: thingId });
+    revalidatePath("/global/roles");
+    revalidatePath("/global/groups");
+    revalidatePath(`/global/members/${profileId}`);
+    return { done: "given" };
+  }
+
   // A Global Admin and a Tester hold their role across the whole network.
   const scope = role === "global_admin" || role === "tester" ? "global" : scopeId ? "village" : "global";
 

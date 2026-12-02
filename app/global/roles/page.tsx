@@ -7,7 +7,7 @@ import { readableDate } from "@/lib/labels";
 export default async function GlobalRolesPage() {
   const supabase = await createClient();
 
-  const [{ data: roles }, { data: people }, { data: villages }] =
+  const [{ data: roles }, { data: people }, { data: villages }, { data: pods }, { data: groups }] =
     await Promise.all([
       supabase
         .from("member_roles")
@@ -21,12 +21,19 @@ export default async function GlobalRolesPage() {
         .order("full_name")
         .limit(300),
       supabase.from("villages").select("id, name").order("name"),
+      supabase.from("pods").select("id, name").order("name"),
+      supabase.from("industry_groups").select("id, name").order("name"),
     ]);
 
   const nameOf = (id: string) =>
     people?.find((p) => p.id === id)?.full_name ?? "A member";
-  const villageName = (id: string | null) =>
-    villages?.find((v) => v.id === id)?.name ?? "Global";
+  // Where a role applies: a Village, or the Pod or Group it leads.
+  const whereOf = (scope: string, id: string | null) =>
+    scope === "pod"
+      ? `Pod: ${pods?.find((p) => p.id === id)?.name ?? "a Pod"}`
+      : scope === "group"
+        ? `Industry Group: ${groups?.find((g) => g.id === id)?.name ?? "a Group"}`
+        : villages?.find((v) => v.id === id)?.name ?? "Global";
 
   const label: Record<string, string> = {
     local_admin: "Local Admin",
@@ -48,7 +55,7 @@ export default async function GlobalRolesPage() {
           held forever.
         </p>
         <AddPanel label="Give a role">
-          <RoleForm people={people ?? []} villages={villages ?? []} />
+          <RoleForm people={people ?? []} villages={villages ?? []} pods={pods ?? []} groups={groups ?? []} />
         </AddPanel>
       </section>
 
@@ -65,7 +72,7 @@ export default async function GlobalRolesPage() {
                       <b>{nameOf(role.profile_id)}</b>
                       <div className="muted small">
                         {label[role.role] ?? role.role}.{" "}
-                        {villageName(role.scope_id)}. Since{" "}
+                        {whereOf(role.scope, role.scope_id)}. Since{" "}
                         {readableDate(role.starts_on)}
                         {role.review_on ? `, review ${readableDate(role.review_on)}` : ""}.
                       </div>

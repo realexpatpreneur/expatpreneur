@@ -17,6 +17,7 @@ const WORKSPACE_NAME: Record<string, string> = {
   admin: "Local Admin",
   global: "Global team",
   lead: "Leader tools",
+  pg: "Pods and Groups",
   edu: "Educator",
 };
 
@@ -31,7 +32,7 @@ export async function WorkspaceShell({
   switchTo,
   children,
 }: {
-  kind?: "member" | "admin" | "global" | "lead" | "edu";
+  kind?: "member" | "admin" | "global" | "lead" | "pg" | "edu";
   nav?: string;
   name?: string;
   searchHref?: string;

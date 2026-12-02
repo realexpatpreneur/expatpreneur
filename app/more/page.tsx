@@ -21,8 +21,8 @@ export default async function MemberMorePage() {
 
   const has = (role: string) => (roles ?? []).some((r) => r.role === role);
   const isAdmin = has("local_admin") || has("global_admin");
-  const leads =
-    has("circle_host") || has("industry_lead") || has("pod_lead");
+  const leads = has("circle_host");
+  const runsPodsOrGroups = has("pod_lead") || has("industry_lead");
 
   type Item = [string, string, string];
   const groups: [string, Item[]][] = [
@@ -75,6 +75,7 @@ export default async function MemberMorePage() {
       "Your workspaces",
       [
         ...(leads ? ([["/lead", "What you run", "star"]] as Item[]) : []),
+        ...(runsPodsOrGroups ? ([["/pods-and-groups", "Pods and Groups you lead", "users"]] as Item[]) : []),
         ...(has("educator") ? ([["/educator", "Your teaching", "book"]] as Item[]) : []),
         ...(isAdmin ? ([["/admin", "Admin workspace", "shield"]] as Item[]) : []),
         ...(has("global_admin") ? ([["/global", "The Global team", "globe"]] as Item[]) : []),

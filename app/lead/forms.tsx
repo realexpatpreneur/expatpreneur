@@ -1,14 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
-import { openRoomForMine, saveMyGroup, saveMyPod, type LeadState } from "./actions";
+import { openRoomForMine, type LeadState } from "./actions";
 import { Combo } from "@/components/combo";
 import { TIMEZONES } from "@/lib/lists/timezones";
 
 export function OpenRoomForm({
   things,
+  back,
 }: {
   things: { value: string; label: string }[];
+  // Where to go once it is scheduled, when it is not Leader tools.
+  back?: string;
 }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(
     openRoomForMine,
@@ -19,6 +22,7 @@ export function OpenRoomForm({
     <form action={action} className="panel">
       <h3>Open a room</h3>
       {state.error ? <div className="flag hold">{state.error}</div> : null}
+      {back ? <input type="hidden" name="back" value={back} /> : null}
 
       <label className="field" style={{ marginTop: 12 }}>
         <span>For</span>
@@ -83,82 +87,6 @@ export function OpenRoomForm({
 
       <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Opening" : "Schedule it"}
-      </button>
-    </form>
-  );
-}
-
-export function GroupForm({
-  group,
-}: {
-  group: { id: string; name: string; description: string | null; whatsapp_url: string | null };
-}) {
-  const [state, action, pending] = useActionState<LeadState, FormData>(
-    saveMyGroup,
-    {}
-  );
-
-  return (
-    <form action={action}>
-      {state.error ? <div className="flag hold">{state.error}</div> : null}
-      {state.done ? <div className="flag ok">Saved.</div> : null}
-      <input type="hidden" name="group_id" value={group.id} />
-      <label className="field">
-        <span>What it is for</span>
-        <textarea name="description" rows={2} defaultValue={group.description ?? ""} />
-      </label>
-      <label className="field">
-        <span>WhatsApp group link</span>
-        <input name="whatsapp_url" defaultValue={group.whatsapp_url ?? ""} />
-      </label>
-      <button className="btn btn-ghost" type="submit" disabled={pending}>
-        {pending ? "Saving" : "Save"}
-      </button>
-    </form>
-  );
-}
-
-export function PodForm({
-  pod,
-}: {
-  pod: {
-    id: string;
-    name: string;
-    purpose: string | null;
-    whatsapp_url: string | null;
-    cadence: string;
-  };
-}) {
-  const [state, action, pending] = useActionState<LeadState, FormData>(
-    saveMyPod,
-    {}
-  );
-
-  return (
-    <form action={action}>
-      {state.error ? <div className="flag hold">{state.error}</div> : null}
-      {state.done ? <div className="flag ok">Saved.</div> : null}
-      <input type="hidden" name="pod_id" value={pod.id} />
-      <label className="field">
-        <span>What it is for</span>
-        <textarea name="purpose" rows={2} defaultValue={pod.purpose ?? ""} />
-      </label>
-      <div className="g2">
-        <label className="field">
-          <span>How often</span>
-          <select name="cadence" defaultValue={pod.cadence}>
-            <option value="weekly">weekly</option>
-            <option value="fortnightly">fortnightly</option>
-            <option value="monthly">monthly</option>
-          </select>
-        </label>
-        <label className="field">
-          <span>WhatsApp group link</span>
-          <input name="whatsapp_url" defaultValue={pod.whatsapp_url ?? ""} />
-        </label>
-      </div>
-      <button className="btn btn-ghost" type="submit" disabled={pending}>
-        {pending ? "Saving" : "Save"}
       </button>
     </form>
   );

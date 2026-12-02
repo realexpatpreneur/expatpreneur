@@ -10,6 +10,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // itself or something underneath it, which is what the slash does.
 const MEMBER_ONLY = [
   "/home",
+  "/pods-and-groups",
   "/welcome",
   "/village", // Ask & Offer. Not /villages, which is public.
   "/my-village",

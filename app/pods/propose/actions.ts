@@ -23,15 +23,8 @@ export async function proposePod(
     return { error: "A name and what it is for are both needed." };
   }
 
-  const { data: me } = await supabase
-    .from("profiles")
-    .select("village_id")
-    .eq("id", user.id)
-    .maybeSingle();
-
   const { error } = await supabase.from("pod_proposals").insert({
     proposer_id: user.id,
-    village_id: me?.village_id ?? null,
     name,
     purpose,
     cadence: String(formData.get("cadence") ?? "monthly"),

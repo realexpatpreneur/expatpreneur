@@ -14,7 +14,7 @@ export default async function NewSessionPage() {
       supabase.from("villages").select("id, name").neq("status", "archived").order("name"),
       supabase.from("circles").select("id, name, village_id").order("name"),
       supabase.from("industry_groups").select("id, name").order("name"),
-      supabase.from("pods").select("id, name, village_id").order("name"),
+      supabase.from("pods").select("id, name").order("name"),
       supabase
         .from("events")
         .select("id, title, starts_at")
@@ -42,10 +42,10 @@ export default async function NewSessionPage() {
     ...(circles ?? [])
       .filter((c) => admin.isGlobal || admin.villageIds.includes(c.village_id))
       .map((c) => ({ value: `circle:${c.id}`, label: c.name })),
-    ...(groups ?? []).map((g) => ({ value: `group:${g.id}`, label: g.name })),
-    ...(pods ?? [])
-      .filter((p) => admin.isGlobal || !p.village_id || admin.villageIds.includes(p.village_id))
-      .map((p) => ({ value: `pod:${p.id}`, label: p.name })),
+    // Pods and Industry Groups run across every Village, so their rooms
+    // are opened by their leads, or by the Global team, not a Local Admin.
+    ...(admin.isGlobal ? (groups ?? []).map((g) => ({ value: `group:${g.id}`, label: g.name })) : []),
+    ...(admin.isGlobal ? (pods ?? []).map((p) => ({ value: `pod:${p.id}`, label: p.name })) : []),
   ];
 
   return (

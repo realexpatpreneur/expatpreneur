@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { saveGroup, savePod, type GroupAdminState } from "./actions";
 
 type Person = { id: string; full_name: string };
-type Village = { id: string; name: string };
 
 export function GroupForm({
   people,
@@ -85,18 +84,16 @@ export function GroupForm({
 
 export function PodForm({
   people,
-  villages,
   pod,
 }: {
   people: Person[];
-  villages: Village[];
   pod?: {
     id: string;
     name: string;
     purpose: string | null;
-    village_id: string | null;
     lead_id: string | null;
     capacity: number;
+    ends_on?: string | null;
     cadence: string;
     whatsapp_url: string | null;
     status: string;
@@ -125,17 +122,6 @@ export function PodForm({
 
       <div className="g2">
         <label className="field">
-          <span>Village</span>
-          <select name="village_id" defaultValue={pod?.village_id ?? ""}>
-            <option value="">Every Village</option>
-            {villages.map((village) => (
-              <option key={village.id} value={village.id}>
-                {village.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
           <span>Lead</span>
           <select name="lead_id" defaultValue={pod?.lead_id ?? ""}>
             <option value="">Nobody yet</option>
@@ -145,6 +131,12 @@ export function PodForm({
               </option>
             ))}
           </select>
+          <span className="hint">They get the Pod Lead role for this Pod and accept who joins.</span>
+        </label>
+        <label className="field">
+          <span>Ends on</span>
+          <input name="ends_on" type="date" defaultValue={pod?.ends_on ?? ""} />
+          <span className="hint">Leave empty if it carries on.</span>
         </label>
       </div>
 

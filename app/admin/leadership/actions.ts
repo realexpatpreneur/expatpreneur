@@ -21,6 +21,11 @@ export async function suggestLeader(
   const profileId = String(formData.get("profile_id"));
   const role = String(formData.get("role"));
   const why = String(formData.get("why") ?? "").trim() || null;
+  // Pods and Industry Groups run across every Village, so their leads are
+  // the Global team's to choose, not a Village's to put forward.
+  if (!["circle_host", "educator", "local_admin"].includes(role)) {
+    return { error: "That role is not one a Village puts people forward for." };
+  }
 
   const { error } = await supabase.from("leadership_suggestions").insert({
     profile_id: profileId,

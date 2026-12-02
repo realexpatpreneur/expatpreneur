@@ -11,11 +11,11 @@ export default async function GlobalRequestsPage() {
   await requireGlobal();
   const supabase = await createClient();
 
-  const [{ data: proposals }, { data: dataRequests }, { data: villages }] =
+  const [{ data: proposals }, { data: dataRequests }] =
     await Promise.all([
       supabase
         .from("pod_proposals")
-        .select("id, proposer_id, village_id, name, purpose, cadence, ends_on, status, created_at")
+        .select("id, proposer_id, name, purpose, cadence, ends_on, status, created_at")
         // The cap used to be applied before the open check below, so once
         // forty settled proposals were newer than the oldest open one,
         // the section said nothing was waiting while something was. The
@@ -30,7 +30,6 @@ export default async function GlobalRequestsPage() {
         .not("status", "in", "(done,refused)")
         .order("created_at", { ascending: false })
         .limit(200),
-      supabase.from("villages").select("id, name"),
     ]);
 
   // What the public sent through the contact page: questions,
@@ -57,8 +56,6 @@ export default async function GlobalRequestsPage() {
 
   const nameOf = (id: string) =>
     people?.find((p) => p.id === id)?.full_name ?? "A member";
-  const villageName = (id: string | null) =>
-    villages?.find((v) => v.id === id)?.name ?? "";
 
   const openPods = (proposals ?? []).filter(
     (p) => !["actioned", "not_now"].includes(p.status)
@@ -131,9 +128,6 @@ export default async function GlobalRequestsPage() {
                   <h3>{proposal.name}</h3>
                   <p className="muted small" style={{ marginTop: 8 }}>
                     {nameOf(proposal.proposer_id)}
-                    {villageName(proposal.village_id)
-                      ? `, ${villageName(proposal.village_id)}`
-                      : ""}
                     . {proposal.cadence}
                     {proposal.ends_on ? `, until ${proposal.ends_on}` : ""}.{" "}
                     {timeAgo(proposal.created_at)}.{" "}

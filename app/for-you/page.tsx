@@ -88,7 +88,7 @@ export default async function ForYouPage({
       .limit(20),
     supabase
       .from("pods")
-      .select("id, slug, name, purpose, cadence, village_id, status")
+      .select("id, slug, name, purpose, cadence, status")
       .eq("status", "forming")
       .limit(10),
     supabase.from("group_members").select("group_id").eq("profile_id", member.id),

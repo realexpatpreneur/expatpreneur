@@ -12,30 +12,34 @@ export default async function PodsPage() {
   const member = await requireMember("/pods");
   const supabase = await createClient();
 
-  const [{ data: pods }, { data: sizes }, { data: mine }, { data: villages }] =
+  const [{ data: pods }, { data: sizes }, { data: mine }, { data: asked }] =
     await Promise.all([
       supabase
         .from("pods")
-        .select("id, slug, name, purpose, cadence, status, village_id")
+        .select("id, slug, name, purpose, cadence, status")
         .neq("status", "closed")
         .order("name"),
       supabase.from("pod_sizes").select("pod_id, members, places_left"),
       supabase.from("pod_members").select("pod_id").eq("profile_id", member.id),
-      supabase.from("villages").select("id, name"),
+      supabase
+        .from("join_requests")
+        .select("thing_id")
+        .eq("kind", "pod")
+        .eq("profile_id", member.id)
+        .eq("status", "waiting"),
     ]);
 
   const paid = isPaid(member);
   const joined = new Set((mine ?? []).map((p) => p.pod_id));
   const sizeOf = (id: string) =>
     sizes?.find((s) => s.pod_id === id) ?? { members: 0, places_left: 0 };
-  const villageName = (id: string | null) =>
-    villages?.find((v) => v.id === id)?.name ?? "Every Village";
+  const waiting = new Set((asked ?? []).map((a) => a.thing_id));
 
   return (
     <WorkspaceShell kind="member" nav="/pods">
         <PageTop
           title="Pods"
-          lead="A few members who meet on a rhythm and keep each other going."
+          lead="A few members, from any Village, who meet on a rhythm and keep each other going. Ask to join one and its lead will answer."
           action={
             paid ? (
               <Link className="btn btn-primary" href="/pods/propose">
@@ -66,7 +70,7 @@ export default async function PodsPage() {
                     key={pod.id}
                     href={`/pods/${pod.slug}`}
                     mark={<Monogram name={pod.name} />}
-                    kicker={villageName(pod.village_id)}
+                    kicker="Every Village"
                     title={pod.name}
                     text={pod.purpose}
                     foot={
@@ -74,7 +78,7 @@ export default async function PodsPage() {
                         <Ic name="clock" />
                         {`Meets ${pod.cadence}`}
                         {paid ? ` · ${size.places_left} places left` : ""}
-                        {joined.has(pod.id) ? " · You are in" : ""}
+                        {joined.has(pod.id) ? " · You are in" : waiting.has(pod.id) ? " · You asked to join" : ""}
                       </>
                     }
                   />

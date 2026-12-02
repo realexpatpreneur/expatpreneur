@@ -102,17 +102,76 @@ export function VillageForm({
   );
 }
 
+type Named = { id: string; name: string };
+
+// A Pod Lead leads a Pod and an Industry Lead leads a Group, wherever
+// their members live, so those two are given for the Pod or Group, not
+// for a Village.
+function WhereField({
+  role,
+  villages,
+  pods,
+  groups,
+  homeVillageId,
+}: {
+  role: string;
+  villages: Named[];
+  pods: Named[];
+  groups: Named[];
+  homeVillageId?: string | null;
+}) {
+  if (role === "global_admin" || role === "tester") return null;
+  if (role === "pod_lead" || role === "industry_lead") {
+    const list = role === "pod_lead" ? pods : groups;
+    return (
+      <label className="field">
+        <span>{role === "pod_lead" ? "Pod" : "Industry Group"}</span>
+        {list.length ? (
+          <select name="thing_id" key={role} defaultValue={list[0]?.id}>
+            {list.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="hint">
+            {role === "pod_lead" ? "There are no Pods yet." : "There are no Industry Groups yet."} Make one under Groups and Pods first.
+          </span>
+        )}
+      </label>
+    );
+  }
+  return (
+    <label className="field">
+      <span>Village</span>
+      <select name="scope_id" defaultValue={homeVillageId ?? villages[0]?.id}>
+        {villages.map((v) => (
+          <option key={v.id} value={v.id}>
+            {v.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function RoleForm({
   people,
   villages,
+  pods = [],
+  groups = [],
 }: {
   people: { id: string; full_name: string }[];
   villages: { id: string; name: string }[];
+  pods?: Named[];
+  groups?: Named[];
 }) {
   const [state, action, pending] = useActionState<GlobalState, FormData>(
     assignRole,
     {}
   );
+  const [role, setRole] = useState("local_admin");
 
   return (
     <form action={action} className="panel">
@@ -132,7 +191,7 @@ export function RoleForm({
 
       <label className="field">
         <span>Role</span>
-        <select name="role" defaultValue="local_admin">
+        <select name="role" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="local_admin">Local Admin</option>
           <option value="circle_host">Circle Host</option>
           <option value="industry_lead">Industry Lead</option>
@@ -143,17 +202,7 @@ export function RoleForm({
         </select>
       </label>
 
-      <label className="field">
-        <span>Village</span>
-        <select name="scope_id" defaultValue={villages[0]?.id}>
-          {villages.map((village) => (
-            <option key={village.id} value={village.id}>
-              {village.name}
-            </option>
-          ))}
-        </select>
-        <span className="hint">Ignored for a Global Admin.</span>
-      </label>
+      <WhereField role={role} villages={villages} pods={pods} groups={groups} />
 
       <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Saving" : "Give the role"}
@@ -181,8 +230,8 @@ const ROLE_CHOICES: [string, string, string][] = [
   ["tester", "Tester", "Takes test tasks at /testing and reports what they find."],
   ["local_admin", "Local Admin", "Runs a Village: members, events, Circles."],
   ["circle_host", "Circle Host", "Looks after one Circle."],
-  ["industry_lead", "Industry Lead", "Leads an Industry Group."],
-  ["pod_lead", "Pod Lead", "Leads a Pod."],
+  ["industry_lead", "Industry Lead", "Leads an Industry Group across every Village and accepts who joins it. Replaces the Group's current lead."],
+  ["pod_lead", "Pod Lead", "Leads a Pod across every Village and accepts who joins it. Replaces the Pod's current lead."],
   ["global_admin", "Global Admin", "Everything, in every Village."],
 ];
 
@@ -190,11 +239,15 @@ const ROLE_CHOICES: [string, string, string][] = [
 export function MemberRoleForm({
   profileId,
   villages,
+  pods = [],
+  groups = [],
   homeVillageId,
   held,
 }: {
   profileId: string;
   villages: { id: string; name: string }[];
+  pods?: Named[];
+  groups?: Named[];
   homeVillageId: string | null;
   held: string[];
 }) {
@@ -221,18 +274,7 @@ export function MemberRoleForm({
             ))}
           </select>
         </label>
-        {role === "global_admin" || role === "tester" ? null : (
-          <label className="field">
-            <span>Village</span>
-            <select name="scope_id" defaultValue={homeVillageId ?? villages[0]?.id}>
-              {villages.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <WhereField role={role} villages={villages} pods={pods} groups={groups} homeVillageId={homeVillageId} />
       </div>
       {note ? <p className="am-give-note">{note}</p> : null}
       <button className="btn btn-primary" type="submit" disabled={pending}>

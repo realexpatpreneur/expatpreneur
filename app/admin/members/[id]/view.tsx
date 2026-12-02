@@ -38,7 +38,7 @@ export async function MemberView({
   // The money is readable by the Global team only, which is what
   // subscriptions_own and payments_own in 0002 say, so a Local Admin
   // gets the verdict without the figures behind it.
-  const [{ data: village }, { data: circles }, { data: roles }, subscription, payment, { data: allVillages }] =
+  const [{ data: village }, { data: circles }, { data: roles }, subscription, payment, { data: allVillages }, { data: allPods }, { data: allGroups }] =
     await Promise.all([
       member.village_id
         ? supabase
@@ -76,6 +76,13 @@ export async function MemberView({
         : Promise.resolve({ data: [] }),
       isGlobal
         ? supabase.from("villages").select("id, name").neq("status", "archived").order("name")
+        : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+      // Pod Lead and Industry Lead are given for a Pod or a Group.
+      isGlobal
+        ? supabase.from("pods").select("id, name").neq("status", "closed").order("name")
+        : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+      isGlobal
+        ? supabase.from("industry_groups").select("id, name").neq("status", "closed").order("name")
         : Promise.resolve({ data: [] as { id: string; name: string }[] }),
     ]);
 
@@ -356,7 +363,11 @@ export async function MemberView({
                           {[
                             r.scope === "global"
                               ? "Every Village"
-                              : `${(allVillages ?? []).find((v) => v.id === r.scope_id)?.name ?? "A"} Village`,
+                              : r.scope === "pod"
+                                ? `${(allPods ?? []).find((p) => p.id === r.scope_id)?.name ?? "A Pod"}, every Village`
+                                : r.scope === "group"
+                                  ? `${(allGroups ?? []).find((g) => g.id === r.scope_id)?.name ?? "An Industry Group"}, every Village`
+                                  : `${(allVillages ?? []).find((v) => v.id === r.scope_id)?.name ?? "A"} Village`,
                             r.starts_on ? `since ${readableDate(r.starts_on)}` : null,
                           ]
                             .filter(Boolean)
@@ -373,6 +384,8 @@ export async function MemberView({
               <MemberRoleForm
                 profileId={id}
                 villages={allVillages ?? []}
+                pods={allPods ?? []}
+                groups={allGroups ?? []}
                 homeVillageId={member.village_id ?? null}
                 held={held}
               />

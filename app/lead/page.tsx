@@ -1,13 +1,12 @@
 import { bannerStyle, circleBanner } from "@/lib/banner";
-import { EditList, EditRow, AddPanel } from "@/components/edit-row";
-import { Monogram } from "@/components/tile";
+import { AddPanel } from "@/components/edit-row";
 import { WorkspaceShell, PageHead } from "@/components/workspace-shell";
 import { Ic } from "@/components/icon";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/member";
 import { sessionWhen } from "@/lib/live";
-import { OpenRoomForm, GroupForm, PodForm } from "./forms";
+import { OpenRoomForm } from "./forms";
 
 export const metadata = { title: "What you run, ExpatPreneurs Global" };
 
@@ -28,7 +27,7 @@ export default async function LeadPage({
   const member = await requireMember("/lead");
   const supabase = await createClient();
 
-  const [{ data: leadership }, { data: roles }] = await Promise.all([
+  const [{ data: everything }, { data: roles }] = await Promise.all([
     supabase
       .from("my_leadership")
       .select("role, kind, thing_id, thing_name, people")
@@ -40,6 +39,10 @@ export default async function LeadPage({
       .is("ended_at", null),
   ]);
 
+  // Pods and Industry Groups have their own workspace now, so Leader
+  // tools is the Circles a member hosts.
+  const leadership = (everything ?? []).filter((l) => l.kind !== "pod" && l.kind !== "group");
+
   const isEducator = (roles ?? []).some((r) =>
     ["educator", "global_admin"].includes(r.role)
   );
@@ -49,7 +52,7 @@ export default async function LeadPage({
       <WorkspaceShell kind="lead">
         <PageHead
           title="Nothing to run yet"
-          sub="This is where Circle Hosts, Industry Leads, Pod Leads and Educators find what they are responsible for. Roles are given by the Global team, and reviewed once a year."
+          sub="This is where Circle Hosts and Educators find what they are responsible for. Pod and Industry Group leads have the Pods and Groups workspace. Roles are given by the Global team, and reviewed once a year."
         />
         <Link className="btn btn-ghost" href="/home">
           Back to home
@@ -61,66 +64,22 @@ export default async function LeadPage({
   const circleIds = (leadership ?? [])
     .filter((l) => l.kind === "circle")
     .map((l) => l.thing_id);
-  const groupIds = (leadership ?? [])
-    .filter((l) => l.kind === "group")
-    .map((l) => l.thing_id);
-  const podIds = (leadership ?? [])
-    .filter((l) => l.kind === "pod")
-    .map((l) => l.thing_id);
-
-  const [{ data: circleMembers }, { data: groups }, { data: pods }, { data: sessions }] =
-    await Promise.all([
-      circleIds.length
-        ? supabase
-            .from("profiles")
-            .select("id, full_name, headline, circle_id, status")
-            .in("circle_id", circleIds)
-            .eq("status", "active")
-        : Promise.resolve({ data: [] }),
-      groupIds.length
-        ? supabase
-            .from("industry_groups")
-            .select("id, slug, name, description")
-            .in("id", groupIds)
-        : Promise.resolve({ data: [] }),
-      podIds.length
-        ? supabase
-            .from("pods")
-            .select("id, slug, name, purpose, cadence")
-            .in("id", podIds)
-        : Promise.resolve({ data: [] }),
-      supabase
-        .from("live_sessions")
-        .select("id, slug, title, scheduled_start, scheduled_end, timezone, status")
-        .eq("created_by", member.id)
-        .in("status", ["scheduled", "live"])
-        .order("scheduled_start")
-        .limit(5),
-    ]);
-
-  // whatsapp_url is no longer readable from either table. A lead is one
-  // of the three people group_rooms and pod_rooms answer, so the link
-  // comes from there and is merged back on.
-  const [{ data: groupRooms }, { data: podRooms }] = await Promise.all([
-    groupIds.length
-      ? supabase.from("group_rooms").select("id, whatsapp_url").in("id", groupIds)
-      : Promise.resolve({ data: [] as { id: string; whatsapp_url: string | null }[] }),
-    podIds.length
-      ? supabase.from("pod_rooms").select("id, whatsapp_url").in("id", podIds)
-      : Promise.resolve({ data: [] as { id: string; whatsapp_url: string | null }[] }),
+  const [{ data: circleMembers }, { data: sessions }] = await Promise.all([
+    circleIds.length
+      ? supabase
+          .from("profiles")
+          .select("id, full_name, headline, circle_id, status")
+          .in("circle_id", circleIds)
+          .eq("status", "active")
+      : Promise.resolve({ data: [] }),
+    supabase
+      .from("live_sessions")
+      .select("id, slug, title, scheduled_start, scheduled_end, timezone, status")
+      .eq("created_by", member.id)
+      .in("status", ["scheduled", "live"])
+      .order("scheduled_start")
+      .limit(5),
   ]);
-
-  const groupLink = new Map((groupRooms ?? []).map((r) => [r.id, r.whatsapp_url]));
-  const podLink = new Map((podRooms ?? []).map((r) => [r.id, r.whatsapp_url]));
-
-  const myGroups = (groups ?? []).map((g) => ({
-    ...g,
-    whatsapp_url: groupLink.get(g.id) ?? null,
-  }));
-  const myPods = (pods ?? []).map((p) => ({
-    ...p,
-    whatsapp_url: podLink.get(p.id) ?? null,
-  }));
 
   const things = (leadership ?? []).map((l) => ({
     value: `${l.kind}:${l.thing_id}`,
@@ -200,28 +159,6 @@ export default async function LeadPage({
                 </div>
               ) : null}
 
-              {myGroups.length || myPods.length ? (
-                <EditList>
-                  {myGroups.map((group) => (
-                    <EditRow
-                      key={group.id}
-                      mark={<Monogram name={group.name} />}
-                      title={group.name}
-                      meta="Industry Group"
-                    >
-                      <p className="muted small" style={{ margin: "0 0 12px" }}>
-                        <Link href={`/groups/${group.slug}`}>See it as a member</Link>
-                      </p>
-                      <GroupForm group={group} />
-                    </EditRow>
-                  ))}
-                  {myPods.map((pod) => (
-                    <EditRow key={pod.id} mark={<Monogram name={pod.name} />} title={pod.name} meta="Pod">
-                      <PodForm pod={pod} />
-                    </EditRow>
-                  ))}
-                </EditList>
-              ) : null}
             </div>
 
             <div className="stack">

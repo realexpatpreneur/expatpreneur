@@ -23,7 +23,7 @@ export async function decideOnPod(
 
   const { data: proposal } = await supabase
     .from("pod_proposals")
-    .select("id, proposer_id, village_id, name, purpose, cadence, ends_on")
+    .select("id, proposer_id, name, purpose, cadence, ends_on")
     .eq("id", id)
     .maybeSingle();
 
@@ -37,7 +37,9 @@ export async function decideOnPod(
         name: proposal.name,
         purpose: proposal.purpose,
         cadence: proposal.cadence,
-        village_id: proposal.village_id,
+        ends_on: proposal.ends_on,
+        // Naming the lead gives them the Pod Lead role for this Pod, and
+        // with it the Pods and Groups workspace.
         lead_id: proposal.proposer_id,
         status: "forming",
       })

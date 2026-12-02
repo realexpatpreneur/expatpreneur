@@ -2,8 +2,8 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { GroupLayout } from "@/components/group-layout";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requireMember } from "@/lib/member";
-import { JoinGroupButton } from "../forms";
+import { requireMember, isPaid } from "@/lib/member";
+import { JoinBox } from "../forms";
 
 export default async function GroupPage({
   params,
@@ -35,7 +35,7 @@ export default async function GroupPage({
     .eq("id", group.id)
     .maybeSingle();
 
-  const [{ data: members }, { data: lead }] = await Promise.all([
+  const [{ data: members }, { data: lead }, { data: asks }] = await Promise.all([
     supabase.from("group_members").select("profile_id").eq("group_id", group.id),
     group.lead_id
       ? supabase
@@ -44,7 +44,16 @@ export default async function GroupPage({
           .eq("id", group.lead_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from("join_requests")
+      .select("id, status, answer, created_at")
+      .eq("kind", "group")
+      .eq("thing_id", group.id)
+      .eq("profile_id", member.id)
+      .order("created_at", { ascending: false })
+      .limit(1),
   ]);
+  const latest = (asks ?? [])[0];
 
   const ids = (members ?? []).map((m) => m.profile_id);
   const { data: people } = ids.length
@@ -82,7 +91,17 @@ export default async function GroupPage({
         }}
         action={
           <>
-            <JoinGroupButton groupId={group.id} slug={group.slug} joined={joined} />
+            <JoinBox
+              kind="group"
+              thingId={group.id}
+              slug={group.slug}
+              joined={joined}
+              waiting={latest?.status === "waiting" ? { id: latest.id, at: latest.created_at } : null}
+              declined={latest?.status === "declined" ? latest.answer || "-" : null}
+              closed={group.status === "closed" || group.status === "paused"}
+              isLead={group.lead_id === member.id}
+              paid={isPaid(member)}
+            />
             {joined && room?.whatsapp_url ? (
               <a className="btn btn-ghost" href={room.whatsapp_url} target="_blank" rel="noreferrer">
                 Open the WhatsApp group

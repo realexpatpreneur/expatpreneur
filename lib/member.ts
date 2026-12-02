@@ -244,7 +244,8 @@ export const currentRoles = cache(async function currentRoles(): Promise<string[
 export function workspacesFor(roles: string[]): string[] {
   const has = (role: string) => roles.includes(role);
   const out = ["member"];
-  if (has("circle_host") || has("industry_lead") || has("pod_lead")) out.push("lead");
+  if (has("circle_host")) out.push("lead");
+  if (has("pod_lead") || has("industry_lead")) out.push("pg");
   if (has("educator") || has("global_admin")) out.push("edu");
   if (has("local_admin") || has("global_admin")) out.push("admin");
   if (has("global_admin")) out.push("global");

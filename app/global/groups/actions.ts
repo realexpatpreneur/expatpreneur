@@ -55,9 +55,9 @@ export async function savePod(
   const row = {
     name,
     purpose: String(formData.get("purpose") ?? "").trim() || null,
-    village_id: String(formData.get("village_id") ?? "") || null,
     lead_id: String(formData.get("lead_id") ?? "") || null,
     capacity: Number(formData.get("capacity") ?? 8),
+    ends_on: String(formData.get("ends_on") ?? "") || null,
     cadence: String(formData.get("cadence") ?? "monthly"),
     whatsapp_url: String(formData.get("whatsapp_url") ?? "").trim() || null,
     status: String(formData.get("status") ?? "forming"),

@@ -14,7 +14,7 @@ export default async function GlobalGroupsPage({
   const { done } = await searchParams;
   const supabase = await createClient();
 
-  const [{ data: groups }, { data: pods }, { data: people }, { data: villages }] =
+  const [{ data: groups }, { data: pods }, { data: people }] =
     await Promise.all([
       // whatsapp_url lives behind group_rooms and pod_rooms now. The
       // Global team is admitted to both, so the forms still pre-fill.
@@ -24,7 +24,7 @@ export default async function GlobalGroupsPage({
         .order("name"),
       supabase
         .from("pods")
-        .select("id, slug, name, purpose, village_id, lead_id, capacity, cadence, status, created_at, updated_at")
+        .select("id, slug, name, purpose, lead_id, capacity, cadence, ends_on, status, created_at, updated_at")
         .order("name"),
       supabase
         .from("profiles")
@@ -32,7 +32,6 @@ export default async function GlobalGroupsPage({
         .eq("status", "active")
         .order("full_name")
         .limit(300),
-      supabase.from("villages").select("id, name").order("name"),
     ]);
 
   // The links themselves, which only the two views serve.
@@ -61,7 +60,7 @@ export default async function GlobalGroupsPage({
     <main className="wrap">
       <PageTop
         title="Groups and Pods"
-        lead="Industry Groups gather a trade across every Village. Pods are small and meet on a rhythm."
+        lead="Both run across every Village. Industry Groups gather a trade; Pods are small and meet on a rhythm. Each lead accepts who joins, from the Pods and Groups workspace."
       />
       {done ? <div className="flag ok" style={{ marginBottom: 16 }}>Saved.</div> : null}
 
@@ -102,7 +101,7 @@ export default async function GlobalGroupsPage({
         <div className="sechead">
           <h2>Pods</h2>
           <AddPanel label="New Pod">
-            <PodForm people={people ?? []} villages={villages ?? []} />
+            <PodForm people={people ?? []} />
           </AddPanel>
         </div>
         {podsWithLinks.length === 0 ? (
@@ -124,7 +123,7 @@ export default async function GlobalGroupsPage({
                   </span>
                 }
               >
-                <PodForm people={people ?? []} villages={villages ?? []} pod={pod} />
+                <PodForm people={people ?? []} pod={pod} />
               </EditRow>
             ))}
           </EditList>

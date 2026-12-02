@@ -8,141 +8,106 @@ import { notify } from "@/lib/notify";
 
 export type JoinState = { error?: string; done?: string };
 
-// Joining tells the lead. The forms said "You are in. The lead will
-// share the WhatsApp group." and "the lead will be in touch about the
-// first meeting" while neither action told anybody anything, so the lead
-// found out by opening the page and counting.
-//
-// The service connection, because a member cannot read another member's
-// name and does not need to in order to be announced to their lead.
-async function tellTheLead(
-  kind: "group" | "pod",
-  table: "industry_groups" | "pods",
-  id: string,
-  joinerId: string,
-  slug: string
-) {
+type Kind = "pod" | "group";
+const TABLE = { pod: "pods", group: "industry_groups" } as const;
+const MEMBERS = { pod: "pod_members", group: "group_members" } as const;
+const KEY = { pod: "pod_id", group: "group_id" } as const;
+const PAGE = { pod: "pods", group: "groups" } as const;
+
+const kindOf = (v: FormDataEntryValue | null): Kind => (v === "group" ? "group" : "pod");
+
+// Pods and Industry Groups run across every Village, and their lead
+// decides who joins. A member asks; the lead accepts or declines from the
+// Pods and Groups workspace.
+export async function askToJoin(_prev: JoinState, formData: FormData): Promise<JoinState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const kind = kindOf(formData.get("kind"));
+  const slug = String(formData.get("slug") ?? "");
+  if (!user) redirect(`/login?next=/${PAGE[kind]}/${slug}`);
+
+  const id = String(formData.get("thing_id") ?? "");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 600) || null;
+
+  const { data: thing } = await supabase.from(TABLE[kind]).select("id, name, status, lead_id").eq("id", id).maybeSingle();
+  if (!thing) return { error: "That is not there any more." };
+  if (thing.status === "closed" || thing.status === "paused")
+    return { error: `This ${kind === "pod" ? "Pod" : "Group"} is not taking anybody at the moment.` };
+
+  if (kind === "pod") {
+    const { data: seats } = await supabase.from("pod_sizes").select("places_left").eq("pod_id", id).maybeSingle();
+    if ((seats?.places_left ?? 0) <= 0) return { error: "This Pod is full. Pods stay small on purpose." };
+  }
+
+  const { error } = await supabase.from("join_requests").insert({ kind, thing_id: id, profile_id: user.id, note });
+  if (error) {
+    return {
+      error:
+        error.code === "23505"
+          ? "You have already asked. The lead will answer."
+          : "That did not send. Joining is part of Village Membership.",
+    };
+  }
+
+  // Tell the lead, with their name and the note.
   try {
-    const service = createAdminClient();
-    const [{ data: thing }, { data: joiner }] = await Promise.all([
-      service.from(table).select("name, lead_id").eq("id", id).maybeSingle(),
-      service.from("profiles").select("full_name").eq("id", joinerId).maybeSingle(),
-    ]);
-
-    if (!thing?.lead_id || thing.lead_id === joinerId) return;
-
-    await notify(
-      thing.lead_id,
-      kind,
-      `${joiner?.full_name ?? "Somebody"} joined ${thing.name}`,
-      kind === "group"
-        ? "They are waiting on the group link."
-        : "They are waiting to hear about the first meeting.",
-      `/${kind === "group" ? "groups" : "pods"}/${slug}`
-    );
+    if (thing.lead_id && thing.lead_id !== user.id) {
+      const { data: me } = await createAdminClient().from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+      await notify(
+        thing.lead_id,
+        kind,
+        `${me?.full_name ?? "A member"} asked to join ${thing.name}`,
+        note ?? "Accept or decline from the Pods and Groups workspace.",
+        `/pods-and-groups/${kind}/${id}`
+      );
+    }
   } catch {
-    // Joining worked. Not telling the lead is not worth undoing it for.
-  }
-}
-
-export async function joinGroup(
-  _prev: JoinState,
-  formData: FormData
-): Promise<JoinState> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const slug = String(formData.get("slug"));
-  if (!user) redirect(`/login?next=/groups/${slug}`);
-
-  const groupId = String(formData.get("group_id"));
-  const { error } = await supabase
-    .from("group_members")
-    .insert({ group_id: groupId, profile_id: user.id });
-
-  if (error) return { error: "You are already in this Group." };
-
-  await tellTheLead("group", "industry_groups", groupId, user.id, slug);
-
-  revalidatePath(`/groups/${slug}`);
-  return { done: "joined" };
-}
-
-export async function leaveGroup(
-  _prev: JoinState,
-  formData: FormData
-): Promise<JoinState> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const slug = String(formData.get("slug"));
-  if (!user) redirect(`/login?next=/groups/${slug}`);
-
-  await supabase
-    .from("group_members")
-    .delete()
-    .eq("group_id", String(formData.get("group_id")))
-    .eq("profile_id", user.id);
-
-  revalidatePath(`/groups/${slug}`);
-  return { done: "left" };
-}
-
-// A Pod is small on purpose, so the seats are checked before anyone joins.
-export async function joinPod(
-  _prev: JoinState,
-  formData: FormData
-): Promise<JoinState> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const slug = String(formData.get("slug"));
-  if (!user) redirect(`/login?next=/pods/${slug}`);
-
-  const podId = String(formData.get("pod_id"));
-
-  const { data: seats } = await supabase
-    .from("pod_sizes")
-    .select("places_left")
-    .eq("pod_id", podId)
-    .maybeSingle();
-
-  if ((seats?.places_left ?? 0) <= 0) {
-    return { error: "This Pod is full. The next one forms shortly." };
+    // The request is in. Not telling the lead is not worth undoing it for.
   }
 
-  const { error } = await supabase
-    .from("pod_members")
-    .insert({ pod_id: podId, profile_id: user.id });
-
-  if (error) return { error: "You are already in this Pod." };
-
-  await tellTheLead("pod", "pods", podId, user.id, slug);
-
-  revalidatePath(`/pods/${slug}`);
-  return { done: "joined" };
+  revalidatePath(`/${PAGE[kind]}/${slug}`);
+  revalidatePath("/pods-and-groups");
+  return { done: "asked" };
 }
 
-export async function leavePod(
-  _prev: JoinState,
-  formData: FormData
-): Promise<JoinState> {
+export async function withdrawRequest(_prev: JoinState, formData: FormData): Promise<JoinState> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const slug = String(formData.get("slug"));
-  if (!user) redirect(`/login?next=/pods/${slug}`);
+  const kind = kindOf(formData.get("kind"));
+  const slug = String(formData.get("slug") ?? "");
+  if (!user) redirect(`/login?next=/${PAGE[kind]}/${slug}`);
 
   await supabase
-    .from("pod_members")
+    .from("join_requests")
+    .update({ status: "withdrawn" })
+    .eq("id", String(formData.get("request_id") ?? ""))
+    .eq("profile_id", user.id)
+    .eq("status", "waiting");
+
+  revalidatePath(`/${PAGE[kind]}/${slug}`);
+  revalidatePath("/pods-and-groups");
+  return { done: "withdrawn" };
+}
+
+export async function leave(_prev: JoinState, formData: FormData): Promise<JoinState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const kind = kindOf(formData.get("kind"));
+  const slug = String(formData.get("slug") ?? "");
+  if (!user) redirect(`/login?next=/${PAGE[kind]}/${slug}`);
+
+  await supabase
+    .from(MEMBERS[kind])
     .delete()
-    .eq("pod_id", String(formData.get("pod_id")))
+    .eq(KEY[kind], String(formData.get("thing_id") ?? ""))
     .eq("profile_id", user.id);
 
-  revalidatePath(`/pods/${slug}`);
+  revalidatePath(`/${PAGE[kind]}/${slug}`);
   return { done: "left" };
 }

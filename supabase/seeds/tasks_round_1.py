@@ -675,27 +675,44 @@ T.append(task(
 ))
 
 T.append(task(
-    "Join and leave an Industry Group", MF, "/groups", "low", WHO_MEMBER + " Joining needs Village Membership.",
+    "Ask to join an Industry Group, then leave it", MF, "/groups", "low", WHO_MEMBER + " Joining needs Village Membership. You need a second tester who leads a TEST Industry Group (the Global team names the lead), or the Global team to accept for you.",
     LOGIN + ["In the sidebar, open \"Your groups\" and click \"Industry Groups\"."],
     [
-        "Open a group and press \"Join the Group\".",
-        "Find yourself in its members.",
+        "Open the TEST group and press \"Ask to join\". Write a line for the lead and press \"Send the request\".",
+        "Check the page now says \"You asked to join\". Press \"Withdraw\", then ask again.",
+        "Wait for the lead to accept (you get a notification). Open the group again and find yourself in its members.",
         "Press \"Leave the Group\".",
     ],
-    ["Whether joining and leaving work at once.", "What happens if your account does not have Village Membership."],
-    expected="Joining and leaving work at once and the members list agrees. Without Village Membership, the page explains why.",
+    ["Whether asking, withdrawing and asking again all work.", "Whether the notification arrives when the lead answers.", "What happens if your account does not have Village Membership."],
+    expected="You ask, can withdraw and ask again, are told when the lead accepts, then appear in the members and can leave. Without Village Membership, the page explains why.",
 ))
 
 T.append(task(
-    "Propose a Pod, then join one", MF, "/pods/propose", "low", WHO_MEMBER,
+    "Propose a Pod, then ask to join one", MF, "/pods/propose", "low", WHO_MEMBER,
     LOGIN + ["In the sidebar, open \"Your groups\" and click \"Pods\"."],
     [
         "Press \"Propose a Pod\".",
         "Fill in \"What would you call it?\" (start with TEST), \"What is it for?\", \"How often would you meet?\" and \"When would it end?\". Press \"Propose it\".",
-        "Back on Pods, open one that is forming and press \"Join the Pod\".",
+        "Back on Pods, check that no Pod shows a Village: each says \"Every Village\".",
+        "Open a Pod that is forming and press \"Ask to join\", then \"Send the request\".",
     ],
-    ["Whether your proposal is received.", "Whether joining takes a seat, and a full Pod says \"This Pod is full\"."],
-    expected="The proposal is received and waits for the Global team, and joining a forming Pod takes a seat.",
+    ["Whether your proposal is received.", "Whether the Pod page then says you asked, and the Pods list shows \"You asked to join\".", "Whether a full Pod says \"This Pod is full\" instead of offering to ask."],
+    expected="The proposal waits for the Global team, and asking to join a Pod leaves a request for its lead rather than putting you straight in.",
+))
+
+T.append(task(
+    "Lead a Pod: accept, decline and look after members", MF, "/pods-and-groups", "high", WHO_MEMBER + " You must be the lead of a TEST Pod: the Global team names you under Groups and Pods, or approves a Pod you proposed. A second tester asks to join it.",
+    LOGIN + ["Click the \"ExpatPreneurs\" box at the top of the sidebar and choose \"Pods and Groups\". On a phone: tap \"More\", then \"Pods and Groups you lead\"."],
+    [
+        "On \"What you lead\", find your TEST Pod and its request under \"Waiting for you\".",
+        "Press \"Add a line\", write a short welcome, then press \"Accept\".",
+        "Ask the second tester to withdraw and ask again, or ask a third to ask. This time press \"Decline\".",
+        "Open your Pod with \"Manage\". Under \"In it\", press \"Remove\" next to one person, then \"Take out\".",
+        "Under \"Settings\", change \"Places\", \"How often it meets\" and \"Ends on\", and press \"Save\".",
+        "Press \"Schedule a meeting\" and schedule one for next week.",
+    ],
+    ["Whether people from other Villages show their Village beside their name.", "Whether accepting fills a place and declining tells the person, with your line.", "Whether a full Pod refuses another accept.", "Whether the meeting appears under \"Coming up\"."],
+    expected="Requests arrive with the person's Village, accepting and declining work and each person is told, removing works, settings save, and the meeting is scheduled for the people in the Pod.",
 ))
 
 T.append(task(
@@ -1276,6 +1293,8 @@ T.append(task(
 
 # Titles changed from the first version, old title first.
 RENAMED = {
+    "Ask to join an Industry Group, then leave it": "Join and leave an Industry Group",
+    "Propose a Pod, then ask to join one": "Propose a Pod, then join one",
     "Create an event through every step": "Create an event through all six steps",
     "Footer, legal pages and the smaller pages": "Footer, legal pages and the look of small pages",
     "Admin overview on a computer and a phone": "Admin overview and sidebar",
@@ -1294,6 +1313,13 @@ def q(s):
     assert "$t$" not in s
     return f"$t${s}$t$"
 
+
+# python3 tasks_round_1.py --pods prints only the tasks changed for the
+# Pods and Groups workspace, so nothing else the team edited is touched.
+import sys
+PODS_ROUND = {"Ask to join an Industry Group, then leave it", "Propose a Pod, then ask to join one", "Lead a Pod: accept, decline and look after members"}
+if "--pods" in sys.argv:
+    T = [t for t in T if t["title"] in PODS_ROUND]
 
 rows = []
 for t in T:

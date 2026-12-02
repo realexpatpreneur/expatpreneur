@@ -2,8 +2,9 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { GroupLayout } from "@/components/group-layout";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requireMember } from "@/lib/member";
-import { JoinPodButton } from "../../groups/forms";
+import { requireMember, isPaid } from "@/lib/member";
+import { readableDate } from "@/lib/labels";
+import { JoinBox } from "../../groups/forms";
 
 export default async function PodPage({
   params,
@@ -18,7 +19,7 @@ export default async function PodPage({
     .from("pods")
     // whatsapp_url comes from pod_rooms now: the lead, the Global team,
     // and a paying member who has joined.
-    .select("id, slug, name, purpose, village_id, lead_id, capacity, cadence, status, created_at, updated_at")
+    .select("id, slug, name, purpose, lead_id, capacity, cadence, ends_on, status, created_at, updated_at")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -31,7 +32,7 @@ export default async function PodPage({
     .eq("id", pod.id)
     .maybeSingle();
 
-  const [{ data: members }, { data: size }, { data: lead }] = await Promise.all([
+  const [{ data: members }, { data: size }, { data: lead }, { data: asks }] = await Promise.all([
     supabase.from("pod_members").select("profile_id").eq("pod_id", pod.id),
     supabase
       .from("pod_sizes")
@@ -45,7 +46,17 @@ export default async function PodPage({
           .eq("id", pod.lead_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    // The member's own requests to join, newest first.
+    supabase
+      .from("join_requests")
+      .select("id, status, answer, created_at")
+      .eq("kind", "pod")
+      .eq("thing_id", pod.id)
+      .eq("profile_id", member.id)
+      .order("created_at", { ascending: false })
+      .limit(1),
   ]);
+  const latest = (asks ?? [])[0];
 
   const ids = (members ?? []).map((m) => m.profile_id);
   const { data: people } = ids.length
@@ -61,7 +72,7 @@ export default async function PodPage({
     <WorkspaceShell kind="member" nav="/pods">
       <GroupLayout
         back={["/pods", "Pods"]}
-        kicker={`Meets ${pod.cadence}`}
+        kicker={`Meets ${pod.cadence}, members from every Village${pod.ends_on ? `, until ${readableDate(pod.ends_on)}` : ""}`}
         status={pod.status}
         name={pod.name}
         about={pod.purpose}
@@ -70,7 +81,7 @@ export default async function PodPage({
         hiddenNote={
           joined
             ? null
-            : "Who is in a Pod is shown to the people in it. Join and you will see them."
+            : "Who is in a Pod is shown to the people in it. Once the lead accepts you, you will see them."
         }
         lead={lead}
         explainer={{
@@ -79,11 +90,17 @@ export default async function PodPage({
         }}
         action={
           <>
-            <JoinPodButton
-              podId={pod.id}
+            <JoinBox
+              kind="pod"
+              thingId={pod.id}
               slug={pod.slug}
               joined={joined}
+              waiting={latest?.status === "waiting" ? { id: latest.id, at: latest.created_at } : null}
+              declined={latest?.status === "declined" ? latest.answer || "-" : null}
               full={(size?.places_left ?? 0) <= 0}
+              closed={pod.status === "closed" || pod.status === "paused"}
+              isLead={pod.lead_id === member.id}
+              paid={isPaid(member)}
             />
             {joined && room?.whatsapp_url ? (
               <a className="btn btn-ghost" href={room.whatsapp_url} target="_blank" rel="noreferrer">

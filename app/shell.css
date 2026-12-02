@@ -2430,3 +2430,80 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 /* The workspace name when there is nothing to switch to. */
 .mapp.ws .ws-brand{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;text-decoration:none;color:inherit}
 .mapp.ws .ws-brand:hover{background:var(--s-hover)}
+
+/* Pods and Groups: the workspace for the people who lead them. */
+.mapp.ws .pgx-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mapp.ws .pgx-head a{font-size:13.5px;font-weight:600}
+.mapp.ws .pgx-asks{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mapp.ws .pgx-ask{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 18px;border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF}
+.mapp.ws .pgx-who{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.mapp.ws .pgx-who-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mapp.ws .pgx-who-t b{font-size:15px}
+.mapp.ws .pgx-who-t small{font-size:12.5px;color:#667085}
+.mapp.ws .pgx-for{font-size:12.5px;font-weight:600;color:#2F6FED;margin-top:2px}
+.mapp.ws .pgx-note{margin:0;padding:10px 12px;border-radius:10px;background:#F7F8FA;font-size:14px;line-height:1.5;color:#344054;white-space:pre-wrap}
+.mapp.ws .pgx-ask-f{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.mapp.ws .pgx-decide{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:1;min-width:240px}
+.mapp.ws .pgx-decide textarea{width:100%;box-sizing:border-box;border:1px solid var(--s-line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;resize:vertical}
+.mapp.ws .pgx-decide-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mapp.ws .pgx-done{font-size:13px;font-weight:600;color:#667085}
+.mapp.ws .pgx-done.ok{color:#17765F}
+.mapp.ws .pgx-err{color:#B42318;font-size:12px}
+.mapp.ws .pgx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.mapp.ws .pgx-card{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF;color:var(--s-ink);text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s;min-width:0}
+.mapp.ws .pgx-card:hover{border-color:var(--s-ink);box-shadow:0 8px 24px rgba(15,20,25,.08);transform:translateY(-2px)}
+.mapp.ws .pgx-card > b{font-size:17px;letter-spacing:-.01em}
+.mapp.ws .pgx-card-top{display:flex;gap:6px;flex-wrap:wrap}
+.mapp.ws .pgx-kind,.mapp.ws .pgx-status,.mapp.ws .pgx-res{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;background:#F2F4F7;color:#475467;white-space:nowrap}
+.mapp.ws .pgx-kind.pod{background:#EAF6F3;color:#1E5E4E}
+.mapp.ws .pgx-kind.group{background:#EEF4FF;color:#2153B8}
+.mapp.ws .pgx-status.open,.mapp.ws .pgx-res.accepted{background:#E3F5EF;color:#17765F}
+.mapp.ws .pgx-status.forming{background:#FFF3E3;color:#9A5B12}
+.mapp.ws .pgx-status.closed,.mapp.ws .pgx-status.paused,.mapp.ws .pgx-res.declined{background:#FEF1F0;color:#B42318}
+.mapp.ws .pgx-about{font-size:13.5px;color:#475467;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mapp.ws .pgx-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#667085}
+.mapp.ws .pgx-meta span{display:inline-flex;align-items:center;gap:5px}
+.mapp.ws .pgx-meta .ic{width:14px;height:14px}
+.mapp.ws .pgx-card-f{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #EEF0F3}
+.mapp.ws .pgx-wait{font-style:normal;font-size:12.5px;font-weight:700;color:#9A5B12}
+.mapp.ws .pgx-calm{font-size:12.5px;color:#98A2B3}
+.mapp.ws .pgx-go{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600}
+.mapp.ws .pgx-go .ic{width:15px;height:15px}
+.mapp.ws .pgx-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:8px 0 8px}
+.mapp.ws .pgx-top h1{margin:8px 0 4px;font-size:28px;letter-spacing:-.02em}
+.mapp.ws .pgx-sub{margin:0;color:#475467;font-size:14px}
+.mapp.ws .pgx-top-b{display:flex;gap:8px;flex-wrap:wrap}
+.mapp.ws .pgx-joinme{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:12px 14px;border-radius:12px;background:#FFF8EE;border:1px solid #F4D7B6;font-size:13.5px;color:#7A4A17}
+.mapp.ws .pgx-member .btn{flex:none}
+.mapp.ws .pgx-remove{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+.mapp.ws .pgx-remove .btn,.mapp.ws .pgx-joinme .btn,.mapp.ws .pgx-decide .btn,.mapp.ws .jb .btn{margin:0}
+.mapp.ws .pgx-sure{font-size:12.5px;font-weight:600;color:#B42318}
+.mapp.ws .btn-danger{background:#B42318;color:#FFFFFF;border-color:#B42318}
+.mapp.ws .pgx-panel{padding:18px 20px;border:1px solid var(--s-line);border-radius:14px;background:#FFFFFF}
+.mapp.ws .pgx-form{display:flex;flex-direction:column;gap:12px}
+.mapp.ws .pgx-foot{font-size:12.5px;color:#667085;margin:12px 0 0}
+.mapp.ws .pgx-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:start}
+.mapp.ws .pgx-ic{width:36px;height:36px;border-radius:10px;background:#F2F4F7;display:grid;place-items:center;flex:none}
+.mapp.ws .pgx-ic .ic{width:17px;height:17px}
+@container app (max-width: 1100px){
+  .mapp.ws .pgx-two{grid-template-columns:minmax(0,1fr)}
+}
+@container app (max-width: 860px){
+  .mapp.ws .pgx-top-b{width:100%}
+  .mapp.ws .pgx-top-b .btn{flex:1;justify-content:center}
+  .mapp.ws .pgx-ask-f{flex-direction:column-reverse;align-items:stretch}
+  .mapp.ws .pgx-ask-f > .btn{justify-content:center}
+  .mapp.ws .pgx-decide{align-items:stretch;min-width:0;width:100%}
+  .mapp.ws .pgx-decide-b{justify-content:stretch;flex-wrap:nowrap}
+  .mapp.ws .pgx-decide-b .btn{flex:1 1 0;justify-content:center;padding-left:6px;padding-right:6px}
+  .mapp.ws .pgx-member{flex-wrap:wrap}
+}
+
+/* Asking to join, on a Pod's or Group's page. */
+.mapp.ws .jb-ask{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px}
+.mapp.ws .jb-row{display:flex;gap:8px;flex-wrap:wrap}
+.mapp.ws .jb-wait{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#FFF8EE;border:1px solid #F4D7B6;max-width:560px}
+.mapp.ws .jb-dot{width:9px;height:9px;border-radius:50%;background:#F2A65A;flex:none}
+.mapp.ws .jb-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.mapp.ws .jb-t b{font-size:14px}
+.mapp.ws .jb-t small{font-size:12.5px;color:#7A4A17}

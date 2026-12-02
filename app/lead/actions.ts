@@ -60,47 +60,11 @@ export async function openRoomForMine(
     };
   }
 
+  const back = String(formData.get("back") ?? "");
+  if (back.startsWith("/pods-and-groups")) {
+    revalidatePath(back);
+    redirect(`${back}?done=1`);
+  }
   revalidatePath("/lead");
   redirect("/lead?done=1");
-}
-
-export async function saveMyGroup(
-  _prev: LeadState,
-  formData: FormData
-): Promise<LeadState> {
-  const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("industry_groups")
-    .update({
-      description: String(formData.get("description") ?? "").trim() || null,
-      whatsapp_url: String(formData.get("whatsapp_url") ?? "").trim() || null,
-    })
-    .eq("id", String(formData.get("group_id")));
-
-  if (error) return { error: "Only the lead of that Group can change it." };
-
-  revalidatePath("/lead");
-  return { done: "saved" };
-}
-
-export async function saveMyPod(
-  _prev: LeadState,
-  formData: FormData
-): Promise<LeadState> {
-  const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("pods")
-    .update({
-      purpose: String(formData.get("purpose") ?? "").trim() || null,
-      whatsapp_url: String(formData.get("whatsapp_url") ?? "").trim() || null,
-      cadence: String(formData.get("cadence") ?? "monthly"),
-    })
-    .eq("id", String(formData.get("pod_id")));
-
-  if (error) return { error: "Only the lead of that Pod can change it." };
-
-  revalidatePath("/lead");
-  return { done: "saved" };
 }

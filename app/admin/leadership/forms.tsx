@@ -39,8 +39,6 @@ export function SuggestLeaderForm({
         <span>Could become</span>
         <select name="role" defaultValue="circle_host">
           <option value="circle_host">Circle Host</option>
-          <option value="industry_lead">Industry Lead</option>
-          <option value="pod_lead">Pod Lead</option>
           <option value="educator">Educator</option>
           <option value="local_admin">Local Admin</option>
         </select>

@@ -200,6 +200,22 @@ export const LEAD_SPACES: Space[] = [
   },
 ];
 
+// Pods and Industry Groups, for the people who lead them. Both run
+// across every Village, so this is a workspace of its own rather than a
+// part of a Village's.
+export const PG_SPACES: Space[] = [
+  {
+    id: "pg",
+    label: "Pods and Groups",
+    icon: "users",
+    items: [
+      ["/pods-and-groups", "grid", "Overview"],
+      ["/pods-and-groups/requests", "inbox", "Requests to join"],
+      ["/pods-and-groups/rooms", "video", "Meetings"],
+    ],
+  },
+];
+
 export const EDU_SPACES: Space[] = [
   {
     id: "teach",
@@ -220,6 +236,7 @@ export const SPACES: Record<string, Space[]> = {
   admin: ADMIN_SPACES,
   global: GLOBAL_SPACES,
   lead: LEAD_SPACES,
+  pg: PG_SPACES,
   edu: EDU_SPACES,
 };
 
@@ -246,6 +263,12 @@ export const TABS: Record<string, NavItem[]> = {
     ["/global/members", "users", "Members"],
     ["/global/more", "menu", "More"],
   ],
+  pg: [
+    ["/pods-and-groups", "grid", "Overview"],
+    ["/pods-and-groups/requests", "inbox", "Requests"],
+    ["/pods-and-groups/rooms", "video", "Meetings"],
+    ["/home", "home", "Member view"],
+  ],
   lead: [
     ["/lead", "rings", "What you run"],
     ["/home", "home", "Member view"],
@@ -263,6 +286,7 @@ export const TABS: Record<string, NavItem[]> = {
 export const OTHER_WORKSPACES: [string, string, string][] = [
   ["member", "home", "Member space"],
   ["lead", "rings", "Leader tools"],
+  ["pg", "users", "Pods and Groups"],
   ["edu", "star", "Educator"],
   ["admin", "pin", "Local Admin"],
   ["global", "globe", "Global team"],
@@ -271,6 +295,7 @@ export const OTHER_WORKSPACES: [string, string, string][] = [
 export const WORKSPACE_START: Record<string, string> = {
   member: "/home",
   lead: "/lead",
+  pg: "/pods-and-groups",
   edu: "/educator",
   admin: "/admin",
   global: "/global",
