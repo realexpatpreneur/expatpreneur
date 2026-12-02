@@ -134,6 +134,7 @@ export const GLOBAL_SPACES: Space[] = [
     items: [
       ["/global", "grid", "Overview"],
       ["/admin/applications", "inbox", "Invitation requests"],
+      ["/global/add-people", "star", "Add someone"],
       ["/global/villages", "pin", "Villages"],
       ["/global/events", "cal", "Events"],
       ["/global/cities", "plus", "City suggestions"],

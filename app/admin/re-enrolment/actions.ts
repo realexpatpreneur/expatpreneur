@@ -112,6 +112,7 @@ export async function importList(
   }
 
   revalidatePath("/admin/re-enrolment");
+  revalidatePath("/global/add-people");
 
   const withoutEmail = (added ?? []).length - sent;
   const tail = !emailReady
@@ -143,6 +144,7 @@ export async function setComplimentary(
 
   if (error) return { error: error.message };
   revalidatePath("/admin/re-enrolment");
+  revalidatePath("/global/add-people");
   return { done: on ? "complimentary" : "paying" };
 }
 
@@ -186,6 +188,7 @@ export async function remind(
   }
 
   revalidatePath("/admin/re-enrolment");
+  revalidatePath("/global/add-people");
   return {
     done: person.email
       ? emailReady
@@ -212,6 +215,7 @@ export async function setDeadline(
 
   if (error) return { error: error.message };
   revalidatePath("/admin/re-enrolment");
+  revalidatePath("/global/add-people");
   return { done: "deadline" };
 }
 
@@ -267,6 +271,7 @@ export async function closeOut(
   }
 
   revalidatePath("/admin/re-enrolment");
+  revalidatePath("/global/add-people");
   revalidatePath("/admin/whatsapp");
   return { done: "closed" };
 }
