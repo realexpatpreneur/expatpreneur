@@ -32,6 +32,13 @@ export default async function AdminCirclesPage({
     (v) => admin.isGlobal || admin.villageIds.includes(v.id)
   );
   const villageOf = (id: string) => villages?.find((v) => v.id === id)?.name ?? "";
+  // Who hosts each Circle. The Global team names hosts, from Members and
+  // roles; this shows who it is.
+  const hostIds = [...new Set(mine.map((c) => c.host_id).filter(Boolean))] as string[];
+  const { data: hosts } = hostIds.length
+    ? await supabase.from("profiles").select("id, full_name").in("id", hostIds)
+    : { data: [] as { id: string; full_name: string }[] };
+  const hostOf = (id: string | null) => (hosts ?? []).find((h) => h.id === id)?.full_name ?? null;
   const countFor = (id: string) =>
     capacity?.find((c) => c.circle_id === id) ?? { members: 0, places_left: 50 };
 
@@ -82,6 +89,9 @@ export default async function AdminCirclesPage({
                     <i style={{ width: `${Math.max(pct, members ? 3 : 0)}%` }} />
                   </div>
                   <div className="cc-foot">
+                    <span className={`ed-status ${circle.host_id ? "on" : "off"}`}>
+                      {hostOf(circle.host_id) ? `Hosted by ${hostOf(circle.host_id)}` : "No host yet. The Global team names one"}
+                    </span>
                     <span className={`ed-status ${circle.whatsapp_url ? "on" : "off"}`}>
                       {circle.whatsapp_url ? "WhatsApp group linked" : "No WhatsApp group yet"}
                     </span>

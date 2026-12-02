@@ -75,20 +75,29 @@ export async function assignRole(
   // A Pod Lead or an Industry Lead is the lead named on that Pod or
   // Group. Naming them there gives the role for it (and ends the role of
   // whoever led it before), so the two can never disagree.
-  if (role === "pod_lead" || role === "industry_lead") {
+  // A Circle Host is the host named on the Circle, the same way.
+  if (role === "pod_lead" || role === "industry_lead" || role === "circle_host") {
     const thingId = String(formData.get("thing_id") ?? "");
-    if (!thingId) return { error: role === "pod_lead" ? "Choose the Pod they lead." : "Choose the Industry Group they lead." };
-    const table = role === "pod_lead" ? "pods" : "industry_groups";
+    if (!thingId)
+      return {
+        error: role === "pod_lead" ? "Choose the Pod they lead." : role === "industry_lead" ? "Choose the Industry Group they lead." : "Choose the Circle they host.",
+      };
+    const table = role === "pod_lead" ? "pods" : role === "industry_lead" ? "industry_groups" : "circles";
     const { data: changed, error: leadError } = await supabase
       .from(table)
-      .update({ lead_id: profileId })
+      .update(role === "circle_host" ? { host_id: profileId } : { lead_id: profileId })
       .eq("id", thingId)
-      .select("id, slug")
+      .select("id")
       .maybeSingle();
-    if (leadError || !changed) return { error: "That did not save. Check the 0107 Pods and Groups update has been run." };
-    await record(admin.userId, "role.given", "profile", profileId, { role, scope: role === "pod_lead" ? "pod" : "group", scope_id: thingId });
+    if (leadError || !changed) return { error: "That did not save. Check the 0107 and 0108 updates have been run." };
+    await record(admin.userId, "role.given", "profile", profileId, {
+      role,
+      scope: role === "pod_lead" ? "pod" : role === "industry_lead" ? "group" : "circle",
+      scope_id: thingId,
+    });
     revalidatePath("/global/roles");
     revalidatePath("/global/groups");
+    revalidatePath("/admin/circles");
     revalidatePath(`/global/members/${profileId}`);
     return { done: "given" };
   }

@@ -112,15 +112,44 @@ function WhereField({
   villages,
   pods,
   groups,
+  circles = [],
   homeVillageId,
 }: {
   role: string;
   villages: Named[];
   pods: Named[];
   groups: Named[];
+  circles?: (Named & { village_id: string })[];
   homeVillageId?: string | null;
 }) {
   if (role === "global_admin" || role === "tester") return null;
+  // A Circle Host hosts one Circle, chosen here, grouped by Village.
+  if (role === "circle_host") {
+    const inVillages = villages.filter((v) => circles.some((c) => c.village_id === v.id));
+    const first = circles.find((c) => c.village_id === homeVillageId)?.id ?? circles[0]?.id;
+    return (
+      <label className="field">
+        <span>Circle</span>
+        {circles.length ? (
+          <select name="thing_id" key={role} defaultValue={first}>
+            {inVillages.map((v) => (
+              <optgroup key={v.id} label={`${v.name} Village`}>
+                {circles
+                  .filter((c) => c.village_id === v.id)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        ) : (
+          <span className="hint">There are no Circles yet. A Local Admin creates them under Circles.</span>
+        )}
+      </label>
+    );
+  }
   if (role === "pod_lead" || role === "industry_lead") {
     const list = role === "pod_lead" ? pods : groups;
     return (
@@ -161,11 +190,13 @@ export function RoleForm({
   villages,
   pods = [],
   groups = [],
+  circles = [],
 }: {
   people: { id: string; full_name: string }[];
   villages: { id: string; name: string }[];
   pods?: Named[];
   groups?: Named[];
+  circles?: (Named & { village_id: string })[];
 }) {
   const [state, action, pending] = useActionState<GlobalState, FormData>(
     assignRole,
@@ -202,7 +233,7 @@ export function RoleForm({
         </select>
       </label>
 
-      <WhereField role={role} villages={villages} pods={pods} groups={groups} />
+      <WhereField role={role} villages={villages} pods={pods} groups={groups} circles={circles} />
 
       <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Saving" : "Give the role"}
@@ -229,7 +260,7 @@ const ROLE_CHOICES: [string, string, string][] = [
   ["educator", "Educator", "Writes and sells courses, once each is approved."],
   ["tester", "Tester", "Takes test tasks at /testing and reports what they find."],
   ["local_admin", "Local Admin", "Runs a Village: members, events, Circles."],
-  ["circle_host", "Circle Host", "Looks after one Circle."],
+  ["circle_host", "Circle Host", "Looks after one Circle and gets Leader tools for it. Replaces the Circle's current host."],
   ["industry_lead", "Industry Lead", "Leads an Industry Group across every Village and accepts who joins it. Replaces the Group's current lead."],
   ["pod_lead", "Pod Lead", "Leads a Pod across every Village and accepts who joins it. Replaces the Pod's current lead."],
   ["global_admin", "Global Admin", "Everything, in every Village."],
@@ -241,6 +272,7 @@ export function MemberRoleForm({
   villages,
   pods = [],
   groups = [],
+  circles = [],
   homeVillageId,
   held,
 }: {
@@ -248,6 +280,7 @@ export function MemberRoleForm({
   villages: { id: string; name: string }[];
   pods?: Named[];
   groups?: Named[];
+  circles?: (Named & { village_id: string })[];
   homeVillageId: string | null;
   held: string[];
 }) {
@@ -274,7 +307,7 @@ export function MemberRoleForm({
             ))}
           </select>
         </label>
-        <WhereField role={role} villages={villages} pods={pods} groups={groups} homeVillageId={homeVillageId} />
+        <WhereField role={role} villages={villages} pods={pods} groups={groups} circles={circles} homeVillageId={homeVillageId} />
       </div>
       {note ? <p className="am-give-note">{note}</p> : null}
       <button className="btn btn-primary" type="submit" disabled={pending}>

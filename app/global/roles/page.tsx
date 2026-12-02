@@ -7,7 +7,7 @@ import { readableDate } from "@/lib/labels";
 export default async function GlobalRolesPage() {
   const supabase = await createClient();
 
-  const [{ data: roles }, { data: people }, { data: villages }, { data: pods }, { data: groups }] =
+  const [{ data: roles }, { data: people }, { data: villages }, { data: pods }, { data: groups }, { data: circles }] =
     await Promise.all([
       supabase
         .from("member_roles")
@@ -23,13 +23,18 @@ export default async function GlobalRolesPage() {
       supabase.from("villages").select("id, name").order("name"),
       supabase.from("pods").select("id, name").order("name"),
       supabase.from("industry_groups").select("id, name").order("name"),
+      supabase.from("circles").select("id, name, village_id").neq("status", "closed").order("name"),
     ]);
 
   const nameOf = (id: string) =>
     people?.find((p) => p.id === id)?.full_name ?? "A member";
   // Where a role applies: a Village, or the Pod or Group it leads.
-  const whereOf = (scope: string, id: string | null) =>
-    scope === "pod"
+  const whereOf = (scope: string, id: string | null, role?: string) =>
+    scope === "circle"
+      ? `Circle: ${circles?.find((c) => c.id === id)?.name ?? "a Circle"}`
+      : role === "circle_host"
+        ? `${villages?.find((v) => v.id === id)?.name ?? "A"} Village, no Circle chosen. End it and give it again for a Circle`
+        : scope === "pod"
       ? `Pod: ${pods?.find((p) => p.id === id)?.name ?? "a Pod"}`
       : scope === "group"
         ? `Industry Group: ${groups?.find((g) => g.id === id)?.name ?? "a Group"}`
@@ -55,7 +60,7 @@ export default async function GlobalRolesPage() {
           held forever.
         </p>
         <AddPanel label="Give a role">
-          <RoleForm people={people ?? []} villages={villages ?? []} pods={pods ?? []} groups={groups ?? []} />
+          <RoleForm people={people ?? []} villages={villages ?? []} pods={pods ?? []} groups={groups ?? []} circles={circles ?? []} />
         </AddPanel>
       </section>
 
@@ -72,7 +77,7 @@ export default async function GlobalRolesPage() {
                       <b>{nameOf(role.profile_id)}</b>
                       <div className="muted small">
                         {label[role.role] ?? role.role}.{" "}
-                        {whereOf(role.scope, role.scope_id)}. Since{" "}
+                        {whereOf(role.scope, role.scope_id, role.role)}. Since{" "}
                         {readableDate(role.starts_on)}
                         {role.review_on ? `, review ${readableDate(role.review_on)}` : ""}.
                       </div>
