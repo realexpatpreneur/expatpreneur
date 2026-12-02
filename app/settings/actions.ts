@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { record } from "@/lib/audit";
 import { addToNewsletter, removeFromNewsletter } from "@/lib/flodesk";
+import { blockWhileSignedInAs, signedInAs } from "@/lib/sign-in-as";
 
 const list = (value: FormDataEntryValue | null) =>
   String(value ?? "")
@@ -29,6 +30,8 @@ export async function saveAccount(
 
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  // Only the member changes how they sign in.
+  if ((email && email !== user.email) || password) await blockWhileSignedInAs();
 
   // Email and password belong to the sign in system, not to the profile.
   if (email && email !== user.email) {
@@ -229,6 +232,9 @@ export async function unblockMember(
 }
 
 export async function signOut() {
+  // Signed in as a member: signing out means going back to their own
+  // account.
+  if (await signedInAs()) redirect("/as/end");
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
@@ -238,6 +244,7 @@ export async function leaveCommunity(
   _prev: SettingsState,
   formData: FormData
 ): Promise<SettingsState> {
+  await blockWhileSignedInAs();
   const supabase = await createClient();
   const {
     data: { user },

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe, siteUrl, stripeReady } from "@/lib/stripe";
+import { blockWhileSignedInAs } from "@/lib/sign-in-as";
 
 export type BuyState = { error?: string };
 
@@ -13,6 +14,7 @@ export async function buyCourse(
   _prev: BuyState,
   formData: FormData
 ): Promise<BuyState> {
+  await blockWhileSignedInAs();
   if (!stripeReady) return { error: "Payments are not switched on yet." };
 
   const slug = String(formData.get("slug"));
@@ -90,6 +92,7 @@ export async function askForRefund(
   _prev: BuyState,
   formData: FormData
 ): Promise<BuyState> {
+  await blockWhileSignedInAs();
   const supabase = await createClient();
   const {
     data: { user },

@@ -13,6 +13,7 @@ import "./course.css";
 import "./pb.css";
 import { siteUrl, siteName, siteDescription } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
+import { SignedInAsBar } from "@/components/signed-in-as-bar";
 
 export const metadata: Metadata = {
   // Every page's own title and description hang off this one.
@@ -66,6 +67,7 @@ export default function RootLayout({
         <div className="app">
           <SiteHeader />
           {children}
+          <SignedInAsBar />
         </div>
       </body>
     </html>

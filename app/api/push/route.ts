@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { signedInAs } from "@/lib/sign-in-as";
 
 // A browser or phone turning message alerts on (POST) or off (DELETE).
 // Each one is saved against the member who is signed in, and the access
@@ -11,6 +12,9 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  // A Global Admin signed in as a member must not take the member's
+  // alerts away with them on their own browser.
+  if (await signedInAs()) return NextResponse.json({ ok: true });
 
   const body = await request.json().catch(() => null);
   const endpoint = body?.endpoint;

@@ -10,6 +10,7 @@ import { getStripe, siteUrl, stripeReady } from "@/lib/stripe";
 import { ticketPrice } from "@/lib/events";
 import { roleCarriesMembership, STATUSES_IN_PLACE } from "@/lib/member";
 import { rateOf, type Pricing } from "@/lib/pricing";
+import { blockWhileSignedInAs } from "@/lib/sign-in-as";
 
 export type CheckoutState = { error?: string };
 
@@ -19,6 +20,7 @@ export async function startMembershipCheckout(
   _prev: CheckoutState,
   formData: FormData
 ): Promise<CheckoutState> {
+  await blockWhileSignedInAs();
   if (!stripeReady) {
     return { error: "Payments are not switched on yet." };
   }
@@ -140,6 +142,7 @@ export async function startTicketCheckout(
   _prev: CheckoutState,
   formData: FormData
 ): Promise<CheckoutState> {
+  await blockWhileSignedInAs();
   if (!stripeReady) return { error: "Payments are not switched on yet." };
 
   const eventId = String(formData.get("event_id"));
@@ -274,6 +277,7 @@ export async function cancelMembership(
   _prev: CheckoutState,
   _formData: FormData
 ): Promise<CheckoutState> {
+  await blockWhileSignedInAs();
   if (!stripeReady) return { error: "Payments are not switched on yet." };
 
   const supabase = await createClient();
@@ -308,6 +312,7 @@ export async function openBillingPortal(
   _prev: CheckoutState,
   _formData: FormData
 ): Promise<CheckoutState> {
+  await blockWhileSignedInAs();
   if (!stripeReady) return { error: "Payments are not switched on yet." };
 
   const supabase = await createClient();

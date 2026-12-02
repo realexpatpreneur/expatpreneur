@@ -240,6 +240,12 @@ export async function MemberView({
             {profileOf(member.full_name)}
             <Ic name="arrowr" />
           </Link>
+          {isGlobal && base === "/global/members" && !(roles ?? []).some((r) => r.role === "global_admin") ? (
+            <Link className="btn btn-ghost" href={`/global/members/${id}/sign-in-as`}>
+              <Ic name="user" />
+              Sign in as {member.full_name.split(" ")[0]}
+            </Link>
+          ) : null}
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { AS_COOKIE, readSignedInAs } from "@/lib/sign-in-as-shared";
 
 // The member area, by exact address. Matching on the start of a string
 // was what closed the public site: "/villages" starts with "/village",
@@ -77,6 +78,19 @@ const inArea = (path: string, list: string[]) =>
 // Keeps the session cookie fresh, and sends signed out people away from
 // the member space and the workspaces.
 export async function updateSession(request: NextRequest) {
+  // A Global Admin signed in as a member goes back to their own account
+  // once the hour is up (lib/sign-in-as.ts).
+  const signedInAs = request.cookies.get(AS_COOKIE)?.value;
+  if (signedInAs && request.nextUrl.pathname !== "/as/end") {
+    const as = readSignedInAs(signedInAs);
+    if (!as || as.until < Date.now()) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/as/end";
+      url.search = "?why=time";
+      return NextResponse.redirect(url);
+    }
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

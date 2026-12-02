@@ -16,6 +16,8 @@ const plain: Record<string, string> = {
   "member.updated": "changed a membership",
   "member.left": "left the community",
   "member.transferred": "moved a member to another Village",
+  "member.signed_in_as": "signed in as a member",
+  "member.signed_in_as_ended": "went back to their own account after signing in as a member",
   "role.given": "gave a role",
   "test_task.created": "wrote a test task",
   "test_task.changed": "changed a test task",

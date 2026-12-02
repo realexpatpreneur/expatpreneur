@@ -285,3 +285,20 @@
   .evf-row.three > :first-child{grid-column:1 / -1}
   .evf-row > .evf-aside{margin:-8px 0 0}
 }
+
+/* A Global Admin signed in as a member (lib/sign-in-as.ts). Sits above
+   everything, and above the phone's bottom bar. */
+.sia-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;
+  width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:10px 10px 10px 16px;border-radius:14px;
+  background:#0F1419;color:#FFFFFF;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13.5px;line-height:1.3}
+.sia-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#F5A524;box-shadow:0 0 0 4px rgba(245,165,36,.25)}
+.sia-t{display:flex;flex-direction:column;min-width:0}
+.sia-t b{font-weight:700}
+.sia-t small{color:rgba(255,255,255,.72);font-size:12px}
+.sia-bar form{margin:0;flex:none}
+.sia-bar button{margin:0;border:0;border-radius:10px;padding:9px 12px;background:#FFFFFF;color:#0F1419;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.sia-bar button:hover{background:#EEF1F3}
+@media (max-width:760px){
+  .sia-bar{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+.sia-list{margin:0;padding-left:18px;display:grid;gap:8px;color:inherit;line-height:1.5}

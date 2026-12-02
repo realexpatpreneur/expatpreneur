@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getStripe, stripeReady } from "@/lib/stripe";
+import { blockWhileSignedInAs } from "@/lib/sign-in-as";
 
 export type RenewState = { error?: string };
 
@@ -13,6 +14,7 @@ export async function answerRenewal(
   _prev: RenewState,
   formData: FormData
 ): Promise<RenewState> {
+  await blockWhileSignedInAs();
   const supabase = await createClient();
   const {
     data: { user },
