@@ -5,11 +5,12 @@
 export const LEVELS = ["Visitor", "Member", "Local Admin", "Educator", "Pods and Groups", "Global Admin"] as const;
 export const KINDS = ["Start here", "Visual flow", "Functionality"];
 
-// Which levels a tester tests, from the roles they hold. The Global team
-// tests everything; a Local Admin tests their Village and the Educator
-// space; an Educator tests the Educator space; a Pod or Group lead tests
-// Pods and Groups. A tester with none of these tests as a visitor and a
-// member. Kept the same as tester_levels() in 0109.
+// Which levels a tester tests, from the roles they hold. Every tester
+// tests the member space. On top of that, the Global team tests
+// everything; a Local Admin tests their Village and the Educator space;
+// an Educator tests the Educator space; a Pod or Group lead tests Pods
+// and Groups. A tester with none of these also tests as a visitor. Kept
+// the same as tester_levels() in 0110.
 export function levelsFor(roles: string[]): string[] {
   if (roles.includes("global_admin")) return [...LEVELS];
   const out = new Set<string>();
@@ -19,10 +20,8 @@ export function levelsFor(roles: string[]): string[] {
   }
   if (roles.includes("educator")) out.add("Educator");
   if (roles.includes("pod_lead") || roles.includes("industry_lead")) out.add("Pods and Groups");
-  if (!out.size) {
-    out.add("Visitor");
-    out.add("Member");
-  }
+  if (!out.size) out.add("Visitor");
+  out.add("Member");
   return LEVELS.filter((l) => out.has(l));
 }
 

@@ -1426,6 +1426,65 @@ T.append(task(
     expected="Accepting puts the person in the Group, settings save, the WhatsApp link shows only to people in it, and pausing stops new requests.",
 ))
 
+T.append(task(
+    "Schedule and run a meeting for your Pod or Group", PF, "/pods-and-groups/rooms", "normal",
+    WHO_PG + " Agree a time with a second tester who is in your Pod or Group, and a third who is not in it.",
+    TO_PG + ["In the sidebar, click \"Meetings\"."],
+    [
+        TEST_NAMES,
+        "Under \"For\", choose your TEST Pod or Group. Fill in \"Title\", \"What it is for\", \"Date\", \"Time\" and \"Time zone\". Keep \"Use a lobby\" ticked and choose \"Do not record\". Press \"Open a room\".",
+        "Check the meeting shows under \"Coming up\".",
+        "Ask the tester who is in it to open their Live page and find the meeting. Ask the tester who is not in it to look too: they should not see it.",
+        "At the agreed time, open the meeting from \"Coming up\" and go in. Let the second tester in when they knock.",
+        "Leave the room when you are done.",
+    ],
+    [
+        "Whether the meeting reaches only the people in your Pod or Group.",
+        "Whether they get a reminder before it starts.",
+        "Whether \"Live now\" shows on Meetings while it is running.",
+    ],
+    expected="The meeting is scheduled, only the people in the Pod or Group see it and are reminded, and you can run it and let them in.",
+))
+
+T.append(task(
+    "A full Pod, a paused Pod and a closed Pod", PF, "/pods-and-groups", "normal",
+    WHO_PG + " For this task it must be a Pod with at least three people in it. A second tester, not in the Pod, helps.",
+    TO_PG + ["On \"What you lead\", open your TEST Pod with \"Manage\"."],
+    [
+        "Under \"Settings\", set \"Places\" to the number of people already in it, and press \"Save\".",
+        "Ask the second tester to open the Pod's page. It should say \"This Pod is full\", with no way to ask.",
+        "If somebody asked before it filled up, try to \"Accept\" them. It should be refused and say the Pod is full.",
+        "Give it one more place and save. Set \"Status\" to \"Paused, no new requests\" and save. Ask the second tester to look again.",
+        "Set \"Status\" to \"Closed\" and save. Check how the Pod now shows on the member Pods page.",
+        "Put \"Status\" back to \"Open, taking requests\" and save.",
+    ],
+    [
+        "Whether a full Pod refuses another accept and says why.",
+        "Whether a paused or closed Pod stops new requests.",
+        "Whether the wording on the member side matches what you set.",
+    ],
+    expected="A full Pod takes nobody else and says so, a paused or closed Pod stops new requests, and opening it again lets people ask.",
+))
+
+T.append(task(
+    "You only see and change what you lead", PF, "/pods-and-groups", "normal",
+    WHO_PG + " You need a Global Admin tester for the last steps, and it helps if another tester leads a different TEST Pod or Group.",
+    TO_PG,
+    [
+        "On \"What you lead\" and \"Requests to join\", check that only your own Pods and Groups, and their requests, are listed.",
+        "Open your Pod or Group with \"Manage\". Check there is no way to change who leads it: only the Global team names a lead.",
+        "Ask the other lead for the address of their \"Manage\" page and open it yourself. You should not be able to see or change anything there.",
+        "Ask the Global Admin tester to end your lead role under Members and roles.",
+        "Reload the page. The \"Pods and Groups\" workspace should be gone from the \"ExpatPreneurs\" box, and the address should no longer show what you led.",
+        "Ask the Global Admin tester to name you as lead again.",
+    ],
+    [
+        "Whether anything that is not yours can be seen or changed.",
+        "Whether losing the role takes the workspace away straight after a reload.",
+    ],
+    expected="You see and change only what you lead, you cannot change who leads, and the workspace goes when the Global team ends the role.",
+))
+
 # ------------------------------------------------------------------ SQL
 
 # Titles changed from the first version, old title first.
@@ -1484,13 +1543,14 @@ HEAD = """-- Tester program, round 1, third version: the top of each task names 
 if "--levels" in sys.argv:
     HEAD = """-- Tester program: tasks for the Educator and Pods and Groups levels.
 -- Testers now see only the tasks for what they test (0109), so these two
--- spaces get tasks of their own: four for the Educator workspace, three
--- for Pods and Groups. "Lead a Pod: accept, decline and look after
--- members" moves here from Member, with its report kept.
+-- spaces get tasks of their own: four for the Educator workspace, six
+-- for Pods and Groups. Every tester also tests the Member tasks (0110).
+-- "Lead a Pod: accept, decline and look after members" moves here from
+-- Member, with its report kept.
 --
 -- Existing tasks are updated in place (their reports are kept); tasks that
--- are not there yet are added. Safe to run more than once. Run after
--- 0109_testers_see_their_spaces.sql.
+-- are not there yet are added. Safe to run more than once, including
+-- after the earlier version of this file. Run after 0110.
 """
 
 print(HEAD + f"""
