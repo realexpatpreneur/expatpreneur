@@ -54,7 +54,7 @@ select u.id::text, u.id, jsonb_build_object('sub', u.id::text, 'email', u.email,
 -- ------------------------------------------------------------ the Village and its Circle
 
 insert into villages (id, slug, name, city, country, timezone, status, summary, welcome_message, launched_on)
-values ('7e570000-0000-4000-8000-0000000000a1', 'test-village', 'TEST Village', 'Lisbon', 'Portugal', 'Europe/Lisbon', 'paused',
+values ('7e570000-0000-4000-8000-0000000000a1', 'test-village', 'TEST', 'Lisbon', 'Portugal', 'Europe/Lisbon', 'paused',
         'A TEST Village for filming the workspace videos.',
         'Welcome to TEST Village. Say hello on the feed and come to the next meetup.', current_date - 120)
 on conflict (id) do nothing;
@@ -69,7 +69,7 @@ insert into profiles (
   id, full_name, email, headline, bio, village_id, circle_id, status, plan,
   complimentary, complimentary_reason, complimentary_at, industry, business_name,
   nationalities, languages, lived_in, markets_known, can_help_with, looking_for,
-  public_profile, findable_elsewhere, joined_on, time_zone
+  public_profile, findable_elsewhere, joined_on, time_zone, scope
 )
 values
   ('7e570000-0000-4000-8000-000000000001', 'Amara Okafor (TEST)', 'realexpatpreneur+test-member@gmail.com',
@@ -79,56 +79,56 @@ values
    '{Nigerian}', '{English,Portuguese}', '{Nigeria,United Kingdom,Portugal}', '{Portugal,Nigeria}',
    'Catering for events, and what it takes to open a food business in Portugal.',
    'A good accountant, and a supplier for West African spices in Europe.',
-   false, false, current_date - 90, 'Europe/Lisbon'),
+   false, false, current_date - 90, 'Europe/Lisbon', 'both'),
   ('7e570000-0000-4000-8000-000000000002', 'Daniel Moreau (TEST)', 'realexpatpreneur+test-circlehost@gmail.com',
    'Brand designer (TEST)', 'A TEST member who hosts TEST Circle 1.',
    '7e570000-0000-4000-8000-0000000000a1', '7e570000-0000-4000-8000-0000000000c1', 'active', 'member',
    true, 'TEST account for the workspace videos', now(), 'Design', 'Moreau Studio (TEST)',
    '{French}', '{French,English}', '{France,Portugal}', '{France,Portugal}',
    'Brand identity, logos and packaging.', 'Clients launching in Portugal.',
-   false, false, current_date - 110, 'Europe/Lisbon'),
+   false, false, current_date - 110, 'Europe/Lisbon', 'both'),
   ('7e570000-0000-4000-8000-000000000003', 'Priya Raman (TEST)', 'realexpatpreneur+test-podlead@gmail.com',
    'Growth consultant (TEST)', 'A TEST member who leads the TEST Pod and the TEST Industry Group.',
    '7e570000-0000-4000-8000-0000000000a1', '7e570000-0000-4000-8000-0000000000c1', 'active', 'member',
    true, 'TEST account for the workspace videos', now(), 'Consulting', 'Raman Growth (TEST)',
    '{Indian}', '{English,Hindi}', '{India,Singapore,Portugal}', '{India,Portugal}',
    'Go to market plans and pricing.', 'Founders ready to grow past their first market.',
-   false, false, current_date - 100, 'Europe/Lisbon'),
+   false, false, current_date - 100, 'Europe/Lisbon', 'both'),
   ('7e570000-0000-4000-8000-000000000004', 'Lucas Ferreira (TEST)', 'realexpatpreneur+test-educator@gmail.com',
    'Accountant and Educator (TEST)', 'A TEST Educator who teaches tax and bookkeeping for new businesses in Portugal.',
    '7e570000-0000-4000-8000-0000000000a1', '7e570000-0000-4000-8000-0000000000c1', 'active', 'member',
    true, 'TEST account for the workspace videos', now(), 'Finance', 'Ferreira Contas (TEST)',
    '{Brazilian}', '{Portuguese,English}', '{Brazil,Portugal}', '{Brazil,Portugal}',
    'Setting up a company in Portugal, VAT and bookkeeping.', 'Members who want to learn the basics properly.',
-   false, false, current_date - 95, 'Europe/Lisbon'),
+   false, false, current_date - 95, 'Europe/Lisbon', 'both'),
   ('7e570000-0000-4000-8000-000000000005', 'Sofia Lindqvist (TEST)', 'realexpatpreneur+test-localadmin@gmail.com',
    'Community builder (TEST)', 'The TEST Local Admin of TEST Village.',
    '7e570000-0000-4000-8000-0000000000a1', '7e570000-0000-4000-8000-0000000000c1', 'active', 'member',
    true, 'TEST account for the workspace videos', now(), 'Events', 'Lindqvist Events (TEST)',
    '{Swedish}', '{Swedish,English,Portuguese}', '{Sweden,Portugal}', '{Sweden,Portugal}',
    'Events, venues and meeting people in Lisbon.', 'Speakers for the Village meetups.',
-   false, false, current_date - 118, 'Europe/Lisbon'),
+   false, false, current_date - 118, 'Europe/Lisbon', 'both'),
   ('7e570000-0000-4000-8000-000000000006', 'Kwame Mensah (TEST)', 'realexpatpreneur+test-kwame@gmail.com',
    'Software developer (TEST)', 'A TEST member.',
    '7e570000-0000-4000-8000-0000000000a1', '7e570000-0000-4000-8000-0000000000c1', 'active', 'member',
    true, 'TEST account for the workspace videos', now(), 'Technology', 'Mensah Apps (TEST)',
    '{Ghanaian}', '{English}', '{Ghana,Germany,Portugal}', '{Ghana,Portugal}',
    'Websites and apps.', 'A co-founder for a fintech idea.',
-   false, false, current_date - 80, 'Europe/Lisbon'),
+   false, false, current_date - 80, 'Europe/Lisbon', 'both'),
   ('7e570000-0000-4000-8000-000000000007', 'Mei Tanaka (TEST)', 'realexpatpreneur+test-mei@gmail.com',
    'Photographer (TEST)', 'A TEST member.',
    '7e570000-0000-4000-8000-0000000000a1', '7e570000-0000-4000-8000-0000000000c1', 'active', 'member',
    true, 'TEST account for the workspace videos', now(), 'Media', 'Tanaka Photo (TEST)',
    '{Japanese}', '{Japanese,English}', '{Japan,Portugal}', '{Japan,Portugal}',
    'Portraits and product photography.', 'Brands to work with.',
-   false, false, current_date - 60, 'Europe/Lisbon'),
+   false, false, current_date - 60, 'Europe/Lisbon', 'both'),
   ('7e570000-0000-4000-8000-000000000008', 'Omar Haddad (TEST)', 'realexpatpreneur+test-omar@gmail.com',
    'Import and export (TEST)', 'A TEST member who has just joined and is not in a Circle yet.',
    '7e570000-0000-4000-8000-0000000000a1', null, 'active', 'member',
    true, 'TEST account for the workspace videos', now(), 'Trade', 'Haddad Trading (TEST)',
    '{Lebanese}', '{Arabic,French,English}', '{Lebanon,France,Portugal}', '{Lebanon,Portugal}',
    'Shipping and customs.', 'Buyers in Portugal.',
-   false, false, current_date - 5, 'Europe/Lisbon')
+   false, false, current_date - 5, 'Europe/Lisbon', 'both')
 on conflict (id) do nothing;
 
 -- ------------------------------------------------------------ roles
