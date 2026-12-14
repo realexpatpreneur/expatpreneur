@@ -2422,6 +2422,20 @@ body:has(.mapp.ws),.app:has(> .mapp.ws){background:#F6F7F9}
 .mapp.ws .tq-kind + .tq-kind{border-top:1px dashed var(--s-line)}
 .mapp.ws .tq-kind h3{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#667085}
 .mapp.ws .tq-kind .tg-rows{border-radius:10px}
+/* Walkthrough videos pinned to the top of a Testing section (0111). */
+.mapp.ws .wt-pin{padding:16px 18px 4px;display:grid;gap:14px}
+.mapp.ws .wt-card{border:1px solid #F5D08A;background:#FFFBF2;border-radius:12px;padding:12px;display:grid;gap:10px}
+.mapp.ws .wt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mapp.ws .wt-head b{font-size:15px}
+.mapp.ws .wt-head small{color:#667085}
+.mapp.ws .wt-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B45309;background:#FEF3C7;border-radius:999px;padding:3px 9px}
+.mapp.ws .wt-tag .ic{width:12px;height:12px}
+.mapp.ws .wt-extra{margin-left:auto}
+.mapp.ws .wt-video{width:100%;max-height:70vh;aspect-ratio:16/9;background:#0F1419;border-radius:10px;display:block}
+.mapp.ws .wt-missing{margin:0;color:#B42318;font-size:13px}
+.mapp.ws .tg-adds{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.mapp.ws .tg-adds > .ed-add{flex:1 1 320px}
+@media (max-width:640px){.mapp.ws .wt-pin{padding:12px 12px 2px}.mapp.ws .wt-card{padding:10px}}
 @container app (max-width: 860px){
   .mapp.ws .tq-group > summary{flex-wrap:wrap}
   .mapp.ws .tq-prog{align-items:flex-start;width:100%;padding-left:24px}

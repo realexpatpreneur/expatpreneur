@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveTask, reviewRun, type TaskState } from "./actions";
+import { saveTask, reviewRun, addWalkthrough, type TaskState } from "./actions";
+import { createClient } from "@/lib/supabase/client";
 import { assignRole, type GlobalState } from "../actions";
 import { LEVELS, KINDS } from "@/lib/testing-levels";
 
@@ -217,6 +218,88 @@ export function AddTesterForm({ people }: { people: Person[] }) {
       </button>
       {state.error ? <div className="flag hold">{state.error}</div> : null}
       {state.done ? <div className="flag ok">Added. They will see Testing in their menu.</div> : null}
+    </form>
+  );
+}
+
+// Adding a walkthrough video to the top of a level on the Testing page.
+// The files go straight from the browser to private storage, then the
+// form records where they are.
+export function WalkthroughForm() {
+  const [state, action, pending] = useActionState<TaskState, FormData>(addWalkthrough, {});
+  const [video, setVideo] = useState<{ path: string; name: string } | null>(null);
+  const [captions, setCaptions] = useState<{ path: string; name: string } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function upload(e: React.ChangeEvent<HTMLInputElement>, kind: "video" | "captions") {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setBusy(kind === "video" ? "Uploading the video. A large one can take a few minutes." : "Uploading the captions.");
+    try {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-80);
+      const path = `${kind}/${Date.now()}-${safe}`;
+      const contentType = kind === "video" ? "video/mp4" : "text/vtt";
+      const { error: up } = await createClient().storage.from("walkthroughs").upload(path, file, { contentType, upsert: false });
+      if (up) throw up;
+      (kind === "video" ? setVideo : setCaptions)({ path, name: file.name });
+    } catch {
+      e.target.value = "";
+      setError(
+        kind === "video"
+          ? "The video did not upload. It needs to be an MP4, and under the size limit of your storage plan."
+          : "The captions did not upload. They need to be a WebVTT file, ending in .vtt."
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <form action={action} className="stack">
+      <div className="g2">
+        <label className="field">
+          <span>Section</span>
+          <select name="level" defaultValue="Member" required>
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <small>It is pinned to the top of this section for testers.</small>
+        </label>
+        <label className="field">
+          <span>Minutes</span>
+          <input name="minutes" type="number" min={1} max={600} inputMode="numeric" />
+        </label>
+      </div>
+      <label className="field">
+        <span>Title</span>
+        <input name="title" required minLength={3} placeholder="Walkthrough: the Member space" />
+      </label>
+      <label className="field">
+        <span>Video file</span>
+        <input type="file" accept="video/mp4" onChange={(e) => upload(e, "video")} disabled={!!busy} />
+        <small>{video ? `Uploaded: ${video.name}` : "An MP4 file."}</small>
+      </label>
+      <label className="field">
+        <span>Captions, optional</span>
+        <input type="file" accept=".vtt,text/vtt" onChange={(e) => upload(e, "captions")} disabled={!!busy} />
+        <small>{captions ? `Uploaded: ${captions.name}` : "A WebVTT file (.vtt), shown under the video."}</small>
+      </label>
+      <input type="hidden" name="video_path" value={video?.path ?? ""} />
+      <input type="hidden" name="captions_path" value={captions?.path ?? ""} />
+      {busy ? <p className="muted small">{busy}</p> : null}
+      {error ? <div className="flag hold">{error}</div> : null}
+      {state.error ? <div className="flag hold">{state.error}</div> : null}
+      {state.done ? <div className="flag ok">{state.done}</div> : null}
+      <div>
+        <button className="btn btn-primary" disabled={pending || !!busy || !video}>
+          {pending ? "Pinning" : "Pin the video"}
+        </button>
+      </div>
     </form>
   );
 }

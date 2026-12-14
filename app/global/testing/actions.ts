@@ -150,3 +150,58 @@ export async function reviewRun(_prev: TaskState, formData: FormData): Promise<T
   revalidatePath(`/testing/${run.task_id}`);
   return { done: decision };
 }
+
+// A walkthrough video pinned to the top of a level on the Testing page
+// (0111). The file is uploaded from the browser first; this records it.
+export async function addWalkthrough(_prev: TaskState, formData: FormData): Promise<TaskState> {
+  const admin = await requireGlobal();
+  const supabase = await createClient();
+  const level = String(formData.get("level") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const minutes = Number(formData.get("minutes") ?? "") || null;
+  const video = String(formData.get("video_path") ?? "");
+  const captions = String(formData.get("captions_path") ?? "") || null;
+  if (!(LEVELS as readonly string[]).includes(level)) return { error: "Choose the section it goes at the top of." };
+  if (title.length < 3) return { error: "Give the video a title." };
+  if (!video) return { error: "Choose the video file and wait for it to finish uploading." };
+
+  const { count } = await supabase.from("walkthrough_videos").select("id", { count: "exact", head: true }).eq("level", level);
+  const { data, error } = await supabase
+    .from("walkthrough_videos")
+    .insert({
+      level,
+      title,
+      minutes: minutes && minutes > 0 && minutes <= 600 ? Math.round(minutes) : null,
+      video_path: video,
+      captions_path: captions,
+      position: count ?? 0,
+      created_by: admin.userId,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { error: "That did not save. Try again." };
+  await record(admin.userId, "walkthrough.added", "walkthrough_video", data.id, { level, title });
+  revalidatePath("/global/testing");
+  revalidatePath("/testing");
+  return { done: `Pinned to the top of ${level}.` };
+}
+
+// Taking a walkthrough video down removes its files as well.
+export async function removeWalkthrough(formData: FormData) {
+  const admin = await requireGlobal();
+  const supabase = await createClient();
+  const id = String(formData.get("id") ?? "");
+  const { data: row } = await supabase
+    .from("walkthrough_videos")
+    .select("id, level, title, video_path, captions_path")
+    .eq("id", id)
+    .maybeSingle();
+  if (!row) return;
+  await supabase.from("walkthrough_videos").delete().eq("id", row.id);
+  await supabase.storage
+    .from("walkthroughs")
+    .remove([row.video_path, row.captions_path].filter(Boolean) as string[]);
+  await record(admin.userId, "walkthrough.removed", "walkthrough_video", row.id, { level: row.level, title: row.title });
+  revalidatePath("/global/testing");
+  revalidatePath("/testing");
+}

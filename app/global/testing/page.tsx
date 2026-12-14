@@ -18,7 +18,10 @@ import {
   type TestTask,
   type TestRun,
 } from "@/lib/testing";
-import { TaskForm, AddTesterForm } from "./forms";
+import { TaskForm, AddTesterForm, WalkthroughForm } from "./forms";
+import { removeWalkthrough } from "./actions";
+import { walkthroughsByLevel } from "@/lib/walkthroughs";
+import { WalkthroughVideos } from "@/components/walkthrough-videos";
 import { EndRole } from "../forms";
 
 export const metadata = { title: "Testing, the Global team" };
@@ -36,7 +39,7 @@ export default async function GlobalTestingPage({
   // Who holds the Tester role, read with the service connection, with
   // everybody who could become one.
   const service = createAdminClient();
-  const [{ data: tasks }, { data: runs }, { data: roleRows }, { data: people }] = await Promise.all([
+  const [{ data: tasks }, { data: runs }, { data: roleRows }, { data: people }, walkthroughs] = await Promise.all([
     supabase.from("test_tasks").select(TASK_COLUMNS).order("created_at", { ascending: false }),
     supabase.from("test_runs").select(RUN_COLUMNS).order("submitted_at", { ascending: false, nullsFirst: false }),
     service.from("member_roles").select("id, profile_id, starts_on").eq("role", "tester").is("ended_at", null),
@@ -46,6 +49,7 @@ export default async function GlobalTestingPage({
       .in("status", ["active", "onboarding"])
       .order("full_name")
       .limit(500),
+    walkthroughsByLevel(supabase),
   ]);
 
   const all = (tasks ?? []) as TestTask[];
@@ -173,11 +177,18 @@ export default async function GlobalTestingPage({
 
       {show === "tasks" ? (
         <section className="tg-sec">
-          <AddPanel label="New task">
-            <div className="panel">
-              <TaskForm testers={testers.map((t) => ({ id: t.person!.id, full_name: t.person!.full_name, tests: testsOf(t.person!.id) }))} />
-            </div>
-          </AddPanel>
+          <div className="tg-adds">
+            <AddPanel label="New task">
+              <div className="panel">
+                <TaskForm testers={testers.map((t) => ({ id: t.person!.id, full_name: t.person!.full_name, tests: testsOf(t.person!.id) }))} />
+              </div>
+            </AddPanel>
+            <AddPanel label="Pin a walkthrough video">
+              <div className="panel">
+                <WalkthroughForm />
+              </div>
+            </AddPanel>
+          </div>
           {all.length === 0 ? (
             <p className="tt-none">No tasks yet. Write the first one with New task.</p>
           ) : (
@@ -205,6 +216,15 @@ export default async function GlobalTestingPage({
                       </small>
                     </span>
                   </summary>
+                  <WalkthroughVideos
+                    videos={walkthroughs.get(g.level)}
+                    extra={(v) => (
+                      <form action={removeWalkthrough}>
+                        <input type="hidden" name="id" value={v.id} />
+                        <button className="btn btn-ghost btn-sm">Take it down</button>
+                      </form>
+                    )}
+                  />
                   {g.kinds.map((k) => (
                     <section className="tq-kind" key={k.kind}>
                       <h3>{k.kind}</h3>

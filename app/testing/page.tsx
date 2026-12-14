@@ -4,6 +4,8 @@ import { Ic } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
 import { requireMember, currentRoles, timeAgo } from "@/lib/member";
 import { readableDate } from "@/lib/labels";
+import { walkthroughsByLevel } from "@/lib/walkthroughs";
+import { WalkthroughVideos } from "@/components/walkthrough-videos";
 import {
   TASK_COLUMNS,
   RUN_COLUMNS,
@@ -49,9 +51,10 @@ export default async function TestingPage() {
     );
   }
 
-  const [{ data: tasks }, { data: runs }] = await Promise.all([
+  const [{ data: tasks }, { data: runs }, walkthroughs] = await Promise.all([
     supabase.from("test_tasks").select(TASK_COLUMNS).order("created_at", { ascending: false }),
     supabase.from("test_runs").select(RUN_COLUMNS).eq("tester_id", member.id),
+    walkthroughsByLevel(supabase),
   ]);
 
   const all = (tasks ?? []) as TestTask[];
@@ -191,6 +194,7 @@ export default async function TestingPage() {
                 </span>
               </span>
             </summary>
+            <WalkthroughVideos videos={walkthroughs.get(g.level)} />
             {g.kinds.map((k) => (
               <section className="tq-kind" key={k.kind}>
                 <h3>{k.kind}</h3>
